@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.89)
+## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.89 et la revue de l'interface)
+
+**28 novembre, 19 h 07 : revue de l'interface faite** ([REVUE_INTERFACE.md](REVUE_INTERFACE.md), V7.81 à V7.89), à la demande de Tristan, avant ses essais. Neuf constats en deux lots proposés (V7.90 : place du graphe avec My Blueprint et la fiche, onglets de graphes trop petits au doigt, Debug Object, Macros, « Montre-moi » en portrait ; V7.91 : pastille de Révision, « Étape suivante », trois solutions, docs) et quatre questions. **Rien n'est lancé** : attendre ses réponses et son feu vert. Ensuite : la marche B de la 3D, sur son feu vert.
 
 **Pause demandée par Tristan le 28 novembre à 19 h 04 (« Met a jour le backlog on arête ici ») : rien n'est en cours, tout est poussé et déployé (7.89.0, page de test à jour).** La phase 3 de la [feuille de route](FEUILLE_DE_ROUTE_3D_UI.md) est terminée (UI-2 : V7.84, V7.85 ; UI-3 : V7.86, V7.87 ; UI-5 : V7.88, V7.89). **À la reprise** : ses essais des V7.81 à V7.89 (voir « Ce qui attend Tristan », point 0), puis la **revue de l'interface** (V7.84 à V7.89), puis la **marche B** de la 3D (la hauteur : Z dans le modèle, gravité, saut), sur son feu vert à chaque fois. Noté pendant UI-3 et UI-5, rien de lancé : Diff laissé hors de la barre du Blueprint Editor (contrôle de source d'UE, place) ; le fil d'Ariane, le zoom et le filigrane passent sous la fiche de leçon quand elle est ouverte ; la fiche ouverte se ferme quand Details s'ouvre (un seul panneau à droite) ; le Prédis n'a pas d'écran de fin (sa réponse se lit dans la fiche).
 

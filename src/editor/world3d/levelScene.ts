@@ -402,7 +402,7 @@ export class LevelScene {
     this.scene.add(this.refs);
   }
 
-  /** Line Traces as UE draws them: red up to the hit, green beyond; at the height of the player's chest. */
+  /** Line Traces as UE draws them: red up to the hit, green beyond; at their own heights (V7.94), a hair above. */
   private placeTraces(lines: readonly DebugLine[]): void {
     if (this.traces) {
       this.scene.remove(this.traces);
@@ -414,24 +414,28 @@ export class LevelScene {
     const col: number[] = [];
     const red = new Color(WORLD.traceMiss),
       green = new Color(WORLD.traceHit);
-    const h = 60;
-    const seg = (x1: number, y1: number, x2: number, y2: number, c: Color) => {
-      pos.push(x1, h, y1, x2, h, y2);
+    // A trace at Z = 0 runs on the floor: drawn just above it.
+    const lift = 1.5;
+    const seg = (x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, c: Color) => {
+      pos.push(x1, z1 + lift, y1, x2, z2 + lift, y2);
       col.push(c.r, c.g, c.b, c.r, c.g, c.b);
     };
     for (const l of lines) {
-      if (!l.hit) seg(l.x1, l.y1, l.x2, l.y2, red);
+      const z1 = l.z1 ?? 0,
+        z2 = l.z2 ?? 0;
+      if (!l.hit) seg(l.x1, l.y1, z1, l.x2, l.y2, z2, red);
       else {
-        seg(l.x1, l.y1, l.hit.x, l.hit.y, red);
-        seg(l.hit.x, l.hit.y, l.x2, l.y2, green);
+        const hz = l.hit.z ?? 0;
+        seg(l.x1, l.y1, z1, l.hit.x, l.hit.y, hz, red);
+        seg(l.hit.x, l.hit.y, hz, l.x2, l.y2, z2, green);
         // The hit point: a small square, as UE draws it.
         const r = 8,
           x = l.hit.x,
           y = l.hit.y;
-        seg(x - r, y - r, x + r, y - r, red);
-        seg(x + r, y - r, x + r, y + r, red);
-        seg(x + r, y + r, x - r, y + r, red);
-        seg(x - r, y + r, x - r, y - r, red);
+        seg(x - r, y - r, hz, x + r, y - r, hz, red);
+        seg(x + r, y - r, hz, x + r, y + r, hz, red);
+        seg(x + r, y + r, hz, x - r, y + r, hz, red);
+        seg(x - r, y + r, hz, x - r, y - r, hz, red);
       }
     }
     const g = new BufferGeometry();

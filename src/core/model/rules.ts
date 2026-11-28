@@ -67,6 +67,13 @@ export const RULE_CHANGES: readonly RuleChange[] = [
     text:
       'La hauteur (Z) compte : Get Actor Location, Get World Location et Get Actor Transform la rendent, Set Actor Location, Add Actor World Offset, Set Relative Location et Spawn Actor la changent, et Get Distance To la compte, comme dans UE. Un vecteur dont tu avais rempli le Z déplace maintenant l’acteur en hauteur. Les collisions et les overlaps ne la regardent pas encore.',
   },
+  {
+    version: 9,
+    since: Date.parse('2026-11-28T20:40:00+01:00'),
+    app: '7.94',
+    text:
+      'Les overlaps, les collisions et les Line Trace regardent la hauteur, comme dans UE : une Box Collision ou un mesh monté plus haut que le joueur ne le touche plus, le joueur passe sous un mesh assez haut, un rayon passe au-dessus d’un mur plus bas que lui. Le sol du niveau (Floor, à Z = 0) arrête un rayon qui descend dessous.',
+  },
 ];
 
 export const RULES_VERSION = RULE_CHANGES[RULE_CHANGES.length - 1].version;

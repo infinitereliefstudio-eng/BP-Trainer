@@ -350,7 +350,7 @@ describe('Line Trace By Channel', () => {
       const sim = new Simulation(pb.project);
       sim.pressKey('E');
       expect(sim.debugLines.length).toBe(debug === 0 ? 0 : 1);
-      if (debug) expect(sim.debugLines[0].hit).toEqual({ x: 180, y: 0 });
+      if (debug) expect(sim.debugLines[0].hit).toEqual({ x: 180, y: 0, z: 0 });
       run(sim, 1);
       expect(sim.debugLines.length).toBe(at1);
       run(sim, 5);

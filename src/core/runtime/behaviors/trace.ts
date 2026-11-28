@@ -23,14 +23,15 @@ export const traceBehaviors: Record<string, Behavior> = {
       const debug = toInt(cx.num('debug'));
       if (debug > 0) {
         const until = debug === 1 ? cx.world.time + cx.world.deltaSeconds : debug === 2 ? cx.world.time + DRAW_TIME : Number.POSITIVE_INFINITY;
-        cx.world.debugLine({ x1: start.x, y1: start.y, x2: end.x, y2: end.y, hit: hit && { x: hit.x, y: hit.y }, until });
+        cx.world.debugLine({ x1: start.x, y1: start.y, z1: start.z, x2: end.x, y2: end.y, z2: end.z, hit: hit && { x: hit.x, y: hit.y, z: hit.z }, until });
       }
-      const vec = (x: number, y: number): RValue => ({ x, y, z: 0 });
+      const zero: RValue = { x: 0, y: 0, z: 0 };
       cx.out('result', !!hit);
       cx.out('hitActor', hit ? { ref: 'actor', id: hit.actor.id } : null);
       cx.out('hitComponent', hit?.comp ? { ref: 'component', actor: hit.actor.id, id: hit.comp.id } : null);
-      cx.out('location', hit ? vec(hit.x, hit.y) : vec(0, 0));
-      cx.out('normal', hit ? vec(hit.nx, hit.ny) : vec(0, 0));
+      // In 3D (V7.94): the hit's height, and a normal that can point up (the top of a mesh, the floor).
+      cx.out('location', hit ? { x: hit.x, y: hit.y, z: hit.z } : zero);
+      cx.out('normal', hit ? { x: hit.nx, y: hit.ny, z: hit.nz } : zero);
       cx.out('distance', hit ? hit.distance : 0);
       return ['then'];
     },

@@ -165,6 +165,11 @@ export class Simulation implements InterpreterHost {
   quit = false;
   /** The level's Player Starts, as actors of the native class PlayerStart (V7.53). */
   private readonly starts: ActorRT[];
+  /**
+   * The level's floor (V7.94), as the Floor of a new level in UE: a Static Mesh actor at Z = 0 that Line Traces hit
+   * once they go below it (Hit Actor = Floor). Not among the level's actors: it is always there, under every level.
+   */
+  readonly floor: ActorRT = { ...blank('floor', 'Floor', 'Floor', 'StaticMeshActor') };
   /** Event Init is running: no GameMode, Player Controller nor pawn yet, as in UE. */
   beforePlayers = false;
   /** Actors (and components) that already got Event End Play: never twice. */
@@ -980,6 +985,7 @@ export class Simulation implements InterpreterHost {
 
   private findActor(id: string): ActorRT | undefined {
     if (id === this.gameInstance.id) return this.gameInstance;
+    if (id === this.floor.id) return this.floor;
     const start = this.starts.find((s) => s.id === id);
     if (start) return start;
     if (id === this.gameMode.id) return this.gameMode;
@@ -1171,8 +1177,8 @@ export class Simulation implements InterpreterHost {
     return a;
   }
 
-  lineTrace(start: { x: number; y: number }, end: { x: number; y: number }, channel: number, ignore: Set<string>): TraceHit | undefined {
-    return lineTrace(this.allActors(), start, end, channel, ignore);
+  lineTrace(start: { x: number; y: number; z: number }, end: { x: number; y: number; z: number }, channel: number, ignore: Set<string>): TraceHit | undefined {
+    return lineTrace(this.allActors(), start, end, channel, ignore, this.floor);
   }
 
   debugLine(line: DebugLine): void {

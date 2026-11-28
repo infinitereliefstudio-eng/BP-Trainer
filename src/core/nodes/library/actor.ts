@@ -114,7 +114,7 @@ export const actorNodes: NodeDefinition[] = [
     title: 'Set Actor Location',
     category: TRANSFORM,
     kind: 'function',
-    description: "Téléporte l'acteur à New Location, sa hauteur (Z) comprise. Les overlaps sont mis à jour à la frame suivante ; ils ne regardent pas encore la hauteur.",
+    description: "Téléporte l'acteur à New Location, sa hauteur (Z) comprise. Les overlaps sont mis à jour à la frame suivante, hauteur comprise.",
     keywords: ['location', 'position', 'deplacer', 'teleporter', 'move'],
     pins: [
       execIn(),

@@ -131,7 +131,7 @@ describe('Z in the game (V7.92)', () => {
   });
 
   it('is a change of the simulation rules: older projects are told', () => {
-    expect(RULES_VERSION).toBe(8);
+    expect(RULES_VERSION).toBeGreaterThanOrEqual(8);
   });
 });
 

@@ -26,7 +26,7 @@ export interface WorldApi {
   /** Duration of the frame being played (Get World Delta Seconds). */
   readonly deltaSeconds: number;
   /** First thing blocking `channel` between two points, skipping the actors of `ignore`. */
-  lineTrace(start: { x: number; y: number }, end: { x: number; y: number }, channel: number, ignore: Set<string>): TraceHit | undefined;
+  lineTrace(start: { x: number; y: number; z: number }, end: { x: number; y: number; z: number }, channel: number, ignore: Set<string>): TraceHit | undefined;
   /** Keep a trace's debug line on screen. */
   debugLine(line: DebugLine): void;
   random(): number;

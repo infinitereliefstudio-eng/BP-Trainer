@@ -54,4 +54,6 @@ Bonne nouvelle pour les étapes à touche : le modèle Third Person d'UE fait to
 | 3D-2, seconde partie : relecture des textes des étapes ; UI-6 (barre principale de l'éditeur de niveau d'UE 5.8, Eject / Possess) | V7.80 | **fait** : **phase 2 (marche A) terminée** |
 | Revue de la marche A ([REVUE_MARCHE_A.md](REVUE_MARCHE_A.md)) | V7.81 à V7.83 | **faite le 27 nov.**, corrections faites (V7.81 à V7.83, dont Scale comme dans UE) ; essais de Tristan avant la revue : « la navigation est fluide et naturelle » |
 | UI-2, première partie : rail Apprendre / Consulter / Créer / Réglages, accueil « Aujourd'hui », Mes projets en page | V7.84 | **fait** (lancée le 27 nov. à 14 h 09) |
-| UI-2, seconde partie : parcours en niveaux et chapitres repliables, recherche, filtres, légende des codes | V7.85 | **fait** ; prochaine étape : UI-3 (fiche de leçon en tiroir, écran de fin d'étape), sur son feu vert |
+| UI-2, seconde partie : parcours en niveaux et chapitres repliables, recherche, filtres, légende des codes | V7.85 | **fait** |
+| UI-3, première partie : la fiche de leçon en panneau à droite (graphe visible et utilisable à gauche), Agrandir, en portrait par le bas | V7.86 | **fait** (lancée le 28 nov. à 17 h 12) |
+| UI-3, seconde partie : l'écran de fin d'étape (bilan court, À retenir, Le refaire dans UE5, Étape suivante, Revoir ma solution, Bilan détaillé) | V7.87 | **fait** ; prochaine étape : UI-5 (Blueprint Editor façon UE 5.8), sur son feu vert |

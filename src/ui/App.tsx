@@ -31,7 +31,9 @@ import { viewType } from './viewportSettings';
 import type { ViewportHandle, ViewportRequests } from '@editor/viewport/ViewportCanvas';
 import { StoreContext, useStore } from './hooks';
 import { GoalStrip } from './lesson/GoalStrip';
-import { LessonSheet, type LessonCheck } from './lesson/LessonSheet';
+import { LessonSheet, type LessonCheck, type LessonTab } from './lesson/LessonSheet';
+import { FinishScreen } from './lesson/FinishScreen';
+import { finishSummary } from '@core/lessons/finish';
 import { actorMenu, linkMenu, moreMenu, nodeMenu, pinMenu, placeMenu } from './menus';
 import type { Overlay } from './overlayTypes';
 import { ContentDrawer } from './content/ContentDrawer';
@@ -144,9 +146,21 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
   const [lastRun, setLastRun] = useState<Simulation | undefined>(undefined);
   const [check, setCheck] = useState<LessonCheck | null>(null);
   const scratch = !!alternative || !!solution;
+  // UI-3 (V7.86): the lesson sheet is a panel at the right of the editor, apart from the modal layers, so the
+  // palette, a menu or a dialog open over it without closing it. `n` remounts it on the tab asked for.
+  const [sheet, setSheet] = useState<{ tab?: LessonTab; n: number } | null>(null);
+  const [sheetWide, setSheetWide] = useState(false);
+  const openSheet = (tab?: LessonTab) => {
+    setDetails(false);
+    setSheet((s) => ({ tab, n: (s?.n ?? 0) + 1 }));
+  };
+  const closeSheet = () => {
+    setSheet(null);
+    setSheetWide(false);
+  };
 
   useEffect(() => {
-    if (lesson && workspace.fresh && !scratch) setOverlay({ kind: 'lesson' });
+    if (lesson && workspace.fresh && !scratch) openSheet();
   }, []);
   useEffect(() => () => session?.dispose(), [session]);
 
@@ -193,7 +207,12 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
     onHelp?.((h) => ({ ...h, tried: true, fails: run.passed ? h.fails : (h.fails ?? 0) + 1 }));
     if (run.sim) setLastRun(run.sim);
     haptic(run.passed ? 'success' : 'fail');
-    if (run.passed) onLessonPassed();
+    if (run.passed) {
+      onLessonPassed();
+      // UI-3 (V7.87): a passed step gets its end screen; the sheet, if open, shows the results under it.
+      setOverlay({ kind: 'finish', verdict: quality?.verdict, run, hints: help?.hints ?? 0, fails: help?.fails ?? 0 });
+      if (sheet) setSheet((s) => ({ tab: 'goals', n: (s?.n ?? 0) + 1 }));
+    }
     return run.passed;
   };
 
@@ -201,6 +220,8 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
     setLevelPanel('details');
     setDetails(true);
     setLeft(false);
+    // Details and the lesson sheet share the right of the editor, as one panel at a time.
+    setSheet(null);
   };
 
   const openClass = (classId: string) => {
@@ -271,6 +292,18 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
     }
     store.openGraph(graphId);
     requestAnimationFrame(() => canvas.current?.focusNode(nodeId, inset));
+  };
+
+  /** « Montre-moi » and « Voir le nœud » from the lesson sheet: the node is centred in the part of the graph left visible. */
+  const focusBesideSheet = (graphId: string, nodeId: string, classId?: string) => {
+    // Widened, the sheet goes back to its side first; it is measured once drawn so.
+    setSheetWide(false);
+    requestAnimationFrame(() => {
+      const panel = document.querySelector('.lesson-panel');
+      const portrait = window.matchMedia('(orientation: portrait)').matches;
+      const right = panel && !portrait ? panel.getBoundingClientRect().width : 0;
+      focusNode(graphId, nodeId, classId, right ? { right } : undefined);
+    });
   };
 
   // A breakpoint shows the node where execution stopped, like UE does,
@@ -367,7 +400,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
           onHome();
         }}
         lessonLabel={lesson ? lessonLabel(lesson) : undefined}
-        onLesson={lesson ? () => setOverlay({ kind: 'lesson' }) : undefined}
+        onLesson={lesson ? () => (sheet ? closeSheet() : openSheet()) : undefined}
         onMoreMenu={(sx, sy) =>
           setOverlay({
             kind: 'menu',
@@ -481,10 +514,8 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
           lesson={lesson}
           check={check}
           done={lessonDone}
-          onVerify={() => {
-            if (verify()) setOverlay({ kind: 'lesson', tab: 'goals' });
-          }}
-          onDetails={() => setOverlay({ kind: 'lesson', tab: 'goals' })}
+          onVerify={verify}
+          onDetails={() => openSheet('goals')}
         />
       )}
       {alternative && (
@@ -505,7 +536,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
       )}
       <div class="editor-body">
       <EdgeHandle side="left" hint="leftPanel" label={leftTitle} aria={designer ? "Ouvrir la Palette et la Hierarchy" : "Ouvrir My Blueprint"} hidden={playing || view !== 'graph'} onClick={() => setLeft((v) => !v)} />
-      <main class={`workspace${bottom ? ' bottom-open' : ''}`}>
+      <main class={`workspace${bottom ? ' bottom-open' : ''}${sheet && lesson && !playing && !sheetWide ? ' with-sheet' : ''}`}>
         {designer ? (
           <DesignerView
             ref={designerView}
@@ -705,6 +736,53 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
           )}
         </aside>
 
+        {sheet && lesson && !playing && (
+          <LessonSheet
+            key={sheet.n}
+            lesson={lesson}
+            next={nextLesson}
+            done={lessonDone}
+            onClose={closeSheet}
+            wide={sheetWide}
+            onWide={setSheetWide}
+            onPassed={onLessonPassed}
+            hints={help?.hints ?? 0}
+            tried={!!help?.tried}
+            fails={help?.fails ?? 0}
+            onHint={(n) => onHelp?.((h) => ({ ...h, hints: Math.max(h.hints, n) }))}
+            hypothesis={help?.hypothesis}
+            onHypothesis={(choice) => {
+              // Where the project points now: the last check if it failed, otherwise a check run for this.
+              store.commit();
+              const run = check && !check.run.passed ? check.run : runLesson(lesson, structuredClone(store.project));
+              const found = diagnose(run);
+              onHelp?.((h) => ({ ...h, hints: Math.max(h.hints, 1), hypothesis: { choice, ...(found ? { found: found.hypothesis, evidence: found.evidence } : {}) } }));
+            }}
+            check={check}
+            onVerify={verify}
+            initialTab={sheet.tab}
+            onOpenSolution={() => {
+              stop();
+              onOpen({ kind: 'solution', lessonId: lesson.id });
+            }}
+            onNext={() => nextLesson && onOpen({ kind: 'lesson', lessonId: nextLesson.id })}
+            onReset={() => {
+              stop();
+              resetLesson(workspace);
+              onHelpReset?.();
+              setCheck(null);
+              setView('level');
+              closeSheet();
+            }}
+            openOverlay={setOverlay}
+            onFocusNode={focusBesideSheet}
+            onOpenAlternative={(index) => {
+              stop();
+              onOpen({ kind: 'alternative', lessonId: lesson.id, index });
+            }}
+          />
+        )}
+
         <div class={`bottom-wrap${bottom ? ' open' : ''}${playing ? ' playing' : ''}`}>
           <BottomBar
             open={bottom}
@@ -745,6 +823,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
         onClick={() => {
           // In the level: the selection's Details if there is one, else the Outliner.
           if (!details && view === 'level') setLevelPanel(store.focus.kind === 'none' ? 'outliner' : 'details');
+          if (!details) setSheet(null);
           setDetails((v) => !v);
         }}
       />
@@ -771,46 +850,32 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
       )}
       {overlay?.kind === 'about' && <AboutDialog onClose={close} />}
       {overlay?.kind === 'timeline' && <TimelineEditor nodeId={overlay.nodeId} onClose={close} />}
-      {overlay?.kind === 'lesson' && lesson && (
-        <LessonSheet
-          lesson={lesson}
+      {overlay?.kind === 'finish' && lesson && (
+        <FinishScreen
+          summary={finishSummary({ lesson, run: overlay.run, verdict: overlay.verdict, done: lessonDone, hints: overlay.hints, fails: overlay.fails })}
+          verdict={overlay.verdict}
           next={nextLesson}
-          done={lessonDone}
-          onClose={close}
-          onPassed={onLessonPassed}
-          hints={help?.hints ?? 0}
-          tried={!!help?.tried}
-          fails={help?.fails ?? 0}
-          onHint={(n) => onHelp?.((h) => ({ ...h, hints: Math.max(h.hints, n) }))}
-          hypothesis={help?.hypothesis}
-          onHypothesis={(choice) => {
-            // Where the project points now: the last check if it failed, otherwise a check run for this.
-            store.commit();
-            const run = check && !check.run.passed ? check.run : runLesson(lesson, structuredClone(store.project));
-            const found = diagnose(run);
-            onHelp?.((h) => ({ ...h, hints: Math.max(h.hints, 1), hypothesis: { choice, ...(found ? { found: found.hypothesis, evidence: found.evidence } : {}) } }));
-          }}
-          check={check}
-          onVerify={verify}
-          initialTab={overlay.tab}
-          onOpenSolution={() => {
-            stop();
-            onOpen({ kind: 'solution', lessonId: lesson.id });
-          }}
+          practice={!!practice}
           onNext={() => nextLesson && onOpen({ kind: 'lesson', lessonId: nextLesson.id })}
-          onReset={() => {
-            stop();
-            resetLesson(workspace);
-            onHelpReset?.();
-            setCheck(null);
-            setView('level');
+          onReview={() => {
             close();
+            closeSheet();
           }}
-          openOverlay={setOverlay}
-          onFocusNode={focusNode}
-          onOpenAlternative={(index) => {
+          onDetails={() => {
+            close();
+            openSheet('goals');
+          }}
+          onNextMilestone={() => {
+            close();
+            openSheet('learn');
+          }}
+          onQueue={() => {
             stop();
-            onOpen({ kind: 'alternative', lessonId: lesson.id, index });
+            onHome();
+          }}
+          onHome={() => {
+            stop();
+            onHome();
           }}
         />
       )}

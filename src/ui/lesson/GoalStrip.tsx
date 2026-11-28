@@ -1,7 +1,8 @@
 /**
  * The lesson's objectives, visible while building: one line under the
  * toolbar with the objective in view, a Vérifier button, and the result of
- * the last check. The lesson sheet covers the screen; this does not.
+ * the last check. The lesson sheet (a panel at the right since UI-3) gives
+ * the detail; this stays above the graph.
  */
 import { useState } from 'preact/hooks';
 import type { Lesson } from '@core/lessons/types';

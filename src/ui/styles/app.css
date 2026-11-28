@@ -266,7 +266,6 @@ select.field { padding-right: 4px; }
 .li-text span { color: var(--muted); font-size: var(--fs-sm); line-height: 1.35; }
 
 /* Lesson sheet */
-.sheet.lesson { width: min(760px, 97vw); height: min(620px, 95vh); }
 .lesson-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lesson-tabs { display: flex; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--line); }
 .lesson-tabs button { height: 38px; padding: 0 12px; color: var(--muted); border-bottom: 2px solid transparent; font-weight: 600; }
@@ -916,3 +915,45 @@ select.field { padding-right: 4px; }
   .band-head { min-height: 44px; }
 }
 @media (max-width: 560px) { .chapter .lesson-list { margin-left: 0; } .code-legend dl { grid-template-columns: 1fr; } }
+
+/* The lesson sheet (UI-3, V7.86): a panel at the right of the editor, as Details, the graph in view on the left;
+   widened, the whole editor; in portrait (a tablet: a phone turns to landscape), it rises from the bottom. */
+.lesson-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: var(--sheet-w); z-index: 12; background: var(--panel);
+  border-left: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.6); padding-right: env(safe-area-inset-right);
+}
+.lesson-panel.wide { width: 100%; border-left: 0; }
+.lesson-panel .lesson-title strong { overflow-wrap: anywhere; }
+.lesson-panel .lesson-tabs { flex: none; }
+.workspace.with-sheet .fabs { right: calc(var(--sheet-w) + 8px); }
+.workspace.with-sheet .toasts { right: calc(var(--sheet-w) + 12px); width: min(420px, 50%); }
+@media (orientation: portrait) {
+  .lesson-panel { top: auto; left: 0; width: auto; height: 58%; border-left: 0; border-top: 1px solid var(--line); border-radius: var(--r-2) var(--r-2) 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .lesson-panel.wide { height: 100%; border-radius: 0; }
+  .workspace.with-sheet .fabs { right: max(8px, env(safe-area-inset-right)); bottom: calc(58% + 8px); }
+  .workspace.with-sheet .toasts { right: 8px; bottom: calc(58% + 8px); }
+}
+
+/* The end of a step (UI-3, V7.87): its own moment after a passed Vérifier. */
+.finish-backdrop { z-index: 55; }
+.dialog.finish { width: min(560px, 94vw); display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.finish-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+.finish-sum, .finish-keep { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.finish-head { display: flex; align-items: center; gap: 10px; }
+.finish-head h2 { margin: 0; font-size: calc(19px * var(--ts)); overflow-wrap: anywhere; }
+.finish-badge { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ok); color: #0b2a12; display: inline-flex; align-items: center; justify-content: center; font-size: calc(18px * var(--ts)); }
+.finish-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: var(--fs-sm); }
+.finish-facts li { display: inline-flex; align-items: center; gap: 5px; }
+.finish-look { display: flex; flex-direction: column; gap: 4px; }
+.finish-look-head { margin: 0; }
+.finish-redo { border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 6px 10px; background: var(--recessed); }
+.finish-redo summary { min-height: 34px; display: flex; align-items: center; font-weight: 700; color: var(--orange); cursor: pointer; }
+.finish-actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+/* A phone in landscape: two columns, the buttons always in view. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .dialog.finish { width: min(860px, 96vw); padding: 10px 14px; gap: 8px; }
+  .finish-body { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .finish-badge { width: 30px; height: 30px; }
+}
+.finish-actions .finish-next { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

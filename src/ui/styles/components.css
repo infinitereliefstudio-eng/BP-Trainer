@@ -91,7 +91,8 @@ button.chip-stat.link { display: inline-flex; gap: 6px; margin-left: 0; text-dec
 .pb-level[data-origin='app'], .pb-time[data-origin='app'] { color: var(--app-text-soft); }
 .menu-item[data-origin='app'] .menu-label { color: var(--app-text); }
 .why-btn[data-origin='app'] { color: var(--app-text); }
-.sheet.lesson[data-origin='app'] { border-top: 3px solid var(--app-line); }
+.lesson-panel[data-origin='app'] { border-top: 3px solid var(--app-line); }
+.dialog.finish[data-origin='app'] { border-top: 3px solid var(--app-line); }
 .app-tag { display: inline-flex; align-items: center; gap: 4px; }
 
 /* The attribute is repeated to win over the state colours (.fab.on, .key.down) without !important. */

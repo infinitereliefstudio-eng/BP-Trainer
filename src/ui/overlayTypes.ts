@@ -1,5 +1,7 @@
 /** The modal layers App can show above the editor, as plain data. */
+import type { LessonRun } from '@core/lessons/runner';
 import type { PinSpec } from '@core/nodes/definition';
+import type { Verdict } from '@core/quality/review';
 import type { PaletteRequest } from '@editor/GraphCanvas';
 
 export interface MenuItem {
@@ -27,7 +29,8 @@ export type Overlay =
   | { kind: 'confirm'; title: string; text: string; confirmLabel: string; onConfirm: () => void }
   | { kind: 'content' }
   | { kind: 'about' }
-  | { kind: 'lesson'; tab?: 'learn' | 'goals' | 'help' }
+  /** The end of a step (UI-3, V7.87), after a passed Vérifier: the run, and the help used until then. */
+  | { kind: 'finish'; run: LessonRun; verdict?: Verdict; hints: number; fails: number }
   /** Construction advice on the whole project. */
   | { kind: 'advice' }
   /** Project Settings › Maps & Modes. */

@@ -96,6 +96,13 @@ async def open_step(page, text, first=False, search=None, sel='.lesson-item'):
     await (loc.first if first else loc).tap()
 
 
+async def close_finish(page):
+    """UI-3 (V7.87): a passed Vérifier opens the end screen; « Revoir ma solution » goes back to the graph."""
+    if await page.locator('.finish').count():
+        await page.locator('.finish .btn', has_text='Revoir ma solution').tap()
+        await page.wait_for_timeout(200)
+
+
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
@@ -347,8 +354,8 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, 'Accessed None', first=True)
         await page.wait_for_timeout(500)
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await page.locator('.tb.play').tap()
         await page.wait_for_timeout(400)
         await page.locator('.key', has_text='E').first.dispatch_event('pointerdown')
@@ -384,7 +391,7 @@ async def main():
             if await page.locator('.hint-card h4', has_text='Indice').count() != 1:
                 errs.append('Débogue : le premier indice ne s’ouvre pas après l’hypothèse')
             await shot('16c_hypothesis_answer')
-        await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await page.wait_for_timeout(200)
 
         # Step C of V2: the home by level, and a "Complète" exercise with its gaps
@@ -395,8 +402,19 @@ async def main():
         await open_step(page, 'La lampe torche')
         await page.wait_for_timeout(500)
         await shot('18_complete_sheet')
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        # UI-3 (V7.86): the sheet is a panel at the right, the graph in view beside it; widened, the whole editor.
+        size = await page.evaluate("""() => { const r = (q) => document.querySelector(q)?.getBoundingClientRect(); const p = r('.lesson-panel'), w = r('.workspace'); return p && w ? { panel: p.width, ws: w.width, left: p.left - w.left } : null; }""")
+        if not size or size['panel'] > size['ws'] * 0.6 or size['left'] < 200:
+            errs.append(f'Fiche de leçon : pas un panneau à droite qui laisse le graphe visible ({size})')
+        await page.locator('.lesson-panel .lesson-wide').tap()
+        await page.wait_for_timeout(200)
+        if await page.locator('.lesson-panel.wide').count() != 1:
+            errs.append('Fiche de leçon : « Agrandir » ne l’étend pas à tout l’éditeur')
+        await shot('18b_sheet_wide')
+        await page.locator('.lesson-panel .lesson-wide').tap()
+        await page.wait_for_timeout(200)
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await graph(page)
         await page.wait_for_timeout(300)
         await shot('19_complete_graph')
@@ -446,8 +464,8 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, 'L’héritage')
         await page.wait_for_timeout(500)
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await page.evaluate(OPEN, 'BP_Clignotante')
         await graph(page)
         await page.locator('button[aria-label="Ouvrir My Blueprint"]').tap()
@@ -467,8 +485,8 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, 'Le ticket de caisse')
         await page.wait_for_timeout(500)
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await page.evaluate("""() => { const s = window.bpStore; s.openGraph(s.cls.graphs.find(g => g.name === 'AjouterArticle').id); }""")
         await page.wait_for_timeout(200)
         await page.locator('.doc-tab.current .doc-open').tap()
@@ -490,8 +508,8 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, re.compile(r'Le terminal(?! muet| à badge| de la station)'), search='Le terminal')
         await page.wait_for_timeout(500)
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await page.evaluate(OPEN, 'BP_Joueur')
         await graph(page)
         await page.wait_for_timeout(300)
@@ -516,8 +534,8 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, 'Les codes des portes')
         await page.wait_for_timeout(500)
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await graph(page)
         await page.wait_for_timeout(300)
         await shot('31_map_find_graph')
@@ -531,8 +549,8 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, 'La fiche de l’objet')
         await page.wait_for_timeout(500)
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await graph(page)
         await page.wait_for_timeout(300)
         await shot('33_struct_graph')
@@ -551,8 +569,8 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, 'Les badges')
         await page.wait_for_timeout(500)
-        if await page.locator('.sheet .btn', has_text='Fermer').count():
-            await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+        if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+            await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
         await page.evaluate(OPEN, 'BP_Joueur')
         await page.evaluate("""() => { const s = window.bpStore; s.setFocus({ kind: 'variable', id: s.cls.variables.find(v => v.name === 'Badges').id }); }""")
         await page.locator('button[aria-label="Ouvrir Details"]').tap()
@@ -569,8 +587,8 @@ async def main():
         home = (ROOT / 'dist' / 'index.html').as_uri() + '?e2e'
 
         async def close_sheet():
-            if await page.locator('.sheet .btn', has_text='Fermer').count():
-                await page.locator('.sheet .btn', has_text='Fermer').first.tap()
+            if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
+                await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
                 await page.wait_for_timeout(200)
 
         await page.goto(home)
@@ -617,6 +635,12 @@ async def main():
         await page.wait_for_timeout(600)
         if await page.locator('.success').count() == 0:
             errs.append('La porte qui glisse : la solution de référence ne passe pas dans l’appli')
+        # UI-3 (V7.87): the end screen, then « Bilan détaillé » back to the sheet's Objectifs.
+        if await page.locator('.finish', has_text='Leçon réussie').count() != 1 or await page.locator('.finish .finish-next', has_text='Étape suivante').count() != 1:
+            errs.append('Fin d’étape : pas d’écran « Leçon réussie » avec « Étape suivante » après la réussite')
+        await shot('40a_finish_screen')
+        await page.locator('.finish .btn', has_text='Bilan détaillé').tap()
+        await page.wait_for_timeout(300)
         if await page.locator('.result.notion.ok').count() != 1:
             errs.append('Fiche de leçon : la notion visée n’est pas affichée à part')
         if await page.locator('.quality .result.ok', has_text='Marche aussi si').count() != 1:
@@ -1511,7 +1535,7 @@ async def main():
         if await page.get_by_text('Jalon réussi').count() == 0:
             errs.append('Arène : le jalon 1 de la solution de référence ne passe pas dans l’appli')
         await shot('98d_arena_milestone')
-        await page.locator('.btn', has_text='Fermer').first.tap()
+        await close_finish(page)
         await page.wait_for_timeout(300)
         await page.evaluate(OPEN, 'BP_Blinde')
         await page.wait_for_timeout(400)
@@ -1540,7 +1564,7 @@ async def main():
         if await page.get_by_text('Jalon réussi').count() == 0:
             errs.append('La ronde : le jalon 1 de la solution de référence ne passe pas dans l’appli')
         await shot('98f_round_milestone')
-        await page.locator('.btn', has_text='Fermer').first.tap()
+        await close_finish(page)
         await page.wait_for_timeout(300)
         await page.evaluate('() => { const s = window.bpStore; const c = s.project.classes.find(c => c.name === "BP_Sentinelle"); const l = s.project.levels[0]; s.openLevel(l.id); const a = l.actors.find(a => a.classId === c.id); s.setFocus({ kind: "actor", id: a.id }); }')
         await page.wait_for_timeout(400)
@@ -1572,7 +1596,7 @@ async def main():
         if await page.get_by_text('Jalon réussi').count() == 0:
             errs.append('Le réseau : le jalon 1 de la solution de référence ne passe pas dans l’appli')
         await shot('98i_network_milestone')
-        await page.locator('.btn', has_text='Fermer').first.tap()
+        await close_finish(page)
         await page.wait_for_timeout(300)
         await page.locator('.doc-tab.level').tap()
         await page.locator('.tb.play').tap()
@@ -1614,7 +1638,7 @@ async def main():
         if await page.get_by_text('Jalon réussi').count() == 0:
             errs.append('Le réveil : le jalon 1 de la solution de référence ne passe pas dans l’appli')
         await shot('98m_wakeup_milestone')
-        await page.locator('.btn', has_text='Fermer').first.tap()
+        await close_finish(page)
         await page.wait_for_timeout(300)
         await page.locator('.doc-tab.level').tap()
         await page.locator('.tb.play').tap()
@@ -1676,7 +1700,7 @@ async def main():
             errs.append('Arriver par la bonne porte : la solution de référence ne passe pas dans l’appli')
         await shot('121_lesson_right_door_passed')
         # V7.53: the workshop's three Player Starts, PlayerStart3's Details (its Player Start Tag), then BP_GameMode's Choose Player Start.
-        await page.locator('.btn', has_text='Fermer').first.tap()
+        await close_finish(page)
         await page.wait_for_timeout(300)
         await page.evaluate('() => { const s = window.bpStore; const l = s.project.levels.find(l => l.name === "Lvl_Atelier"); s.openLevel(l.id); s.setFocus({ kind: "none" }); }')
         await page.wait_for_timeout(400)

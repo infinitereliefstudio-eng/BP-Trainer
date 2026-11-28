@@ -69,6 +69,8 @@
   --fs-sm: calc(13px * var(--ts));
   --fs-md: calc(14px * var(--ts));
   --fs-lg: calc(16px * var(--ts));
+  /* The lesson sheet's width at the right of the editor (UI-3, V7.86). */
+  --sheet-w: clamp(320px, 38vw, 460px);
 
   /* Spacing and radii: UE's controls are 4 px round, its panels and menus barely more. */
   --sp-1: 4px;

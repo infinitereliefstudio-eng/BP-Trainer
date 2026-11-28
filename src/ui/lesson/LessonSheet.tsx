@@ -1,9 +1,11 @@
 /**
- * The lesson panel: explanations, objectives with the automatic check,
- * and three levels of help.
+ * The lesson sheet: explanations, objectives with the automatic check, and
+ * three levels of help. Since UI-3 (V7.86) a panel at the right of the
+ * editor, as UE's Details, over a third of the screen: the graph stays in
+ * view and in reach on the left. It can be widened to the whole editor for
+ * a long text; in portrait (a tablet) it rises from the bottom.
  */
-import { useMemo, useState } from 'preact/hooks';
-import { whereItStopped } from '@core/explain/stops';
+import { useState } from 'preact/hooks';
 import { lessonLabel, type Lesson, type Prediction } from '@core/lessons/types';
 import { asksHypothesis, type HypothesisChoice } from '@core/explain/hypothesis';
 import { cardsFor, helpOffers, type HelpKind } from '@core/lessons/helpPolicy';
@@ -13,19 +15,25 @@ import type { HypothesisNote } from '@core/progress/progress';
 import { HypothesisAsk, HypothesisCard } from './HypothesisAsk';
 import { LEVELS } from '@core/lessons/levels';
 import type { LessonRun } from '@core/lessons/runner';
-import type { QualityParts, Verdict } from '@core/quality/review';
-import { firstSeen, notionHelp } from '@core/reference/glossary';
 import { haptic } from '@editor/haptics';
 import type { OpenOverlay } from '../overlayTypes';
 import { useOwnTap } from '../widgets/useOwnTap';
 import { RichText, richInline } from './RichText';
 import { Icon } from '../widgets/icons';
+import { Notions } from './Notions';
+import { QualityReview, type Quality } from './QualityReview';
+import { RunResult } from './RunResult';
+
+export type { Quality } from './QualityReview';
 
 interface Props {
   lesson: Lesson;
   next?: Lesson;
   done: boolean;
   onClose: () => void;
+  /** Widened to the whole editor (a long text), or at the right of the graph. */
+  wide: boolean;
+  onWide: (wide: boolean) => void;
   onPassed: () => void;
   /** Hints shown so far (kept in the progress: 3 = the solution). */
   hints: number;
@@ -44,7 +52,7 @@ interface Props {
   onNext: () => void;
   onReset: () => void;
   openOverlay: OpenOverlay;
-  /** Show a node of the learner's project (from a piece of advice). */
+  /** Show a node of the learner's project (from « Montre-moi » or a piece of advice), beside the panel. */
   onFocusNode: (graphId: string, nodeId: string, classId?: string) => void;
   /** Open another way to solve the lesson, in a scratch workspace. */
   onOpenAlternative: (index: number) => void;
@@ -57,11 +65,6 @@ interface Props {
 const HELP_TITLE: Record<HelpKind, string> = { hint: 'Indice', nodes: 'Les nœuds à utiliser', solution: 'La solution' };
 const HELP_SUBJECT: Record<HelpKind, string> = { hint: 'L’indice', nodes: 'La liste des nœuds', solution: 'La solution' };
 const HELP_BUTTON: Record<HelpKind, string> = { hint: 'Afficher un indice', nodes: 'Quels nœuds utiliser ?', solution: 'Voir la solution' };
-
-/** What is looked at once the lesson works: never blocking. */
-export interface Quality extends QualityParts {
-  verdict: Verdict;
-}
 
 export type LessonTab = 'learn' | 'goals' | 'help';
 type Tab = LessonTab;
@@ -77,6 +80,8 @@ export function LessonSheet({
   next,
   done,
   onClose,
+  wide,
+  onWide,
   onPassed,
   hints,
   tried,
@@ -109,8 +114,7 @@ export function LessonSheet({
   const verify = onVerify;
 
   return (
-    <div class="sheet-backdrop" {...tap.root} onClick={tap.guard(onClose)}>
-      <div class="sheet lesson" data-origin="app" onClick={(e) => e.stopPropagation()}>
+    <aside class={`lesson-panel${wide ? ' wide' : ''}`} data-origin="app" aria-label="Fiche de la leçon" {...tap.root}>
         <div class="palette-head">
           <div class="lesson-title">
             <span class="eyebrow">
@@ -120,6 +124,9 @@ export function LessonSheet({
           </div>
           {done && <span class="pill ok">réussie</span>}
           <span class="tb-spacer" />
+          <button class="btn lesson-wide" aria-label={wide ? 'Réduire la fiche' : 'Agrandir la fiche'} title={wide ? 'Réduire : le graphe reste visible à gauche' : 'Agrandir à tout l’éditeur'} onClick={() => onWide(!wide)}>
+            <Icon name={wide ? 'drawer' : 'size'} />
+          </button>
           <button class="btn" onClick={tap.guard(onClose)}>
             Fermer
           </button>
@@ -176,13 +183,7 @@ export function LessonSheet({
                 Vérifier
               </button>
               {run && (
-                <RunResult
-                  run={run}
-                  onShow={(s) => {
-                    onClose();
-                    onFocusNode(s.graphId, s.nodeId, s.classId);
-                  }}
-                />
+                <RunResult run={run} onShow={(s) => onFocusNode(s.graphId, s.nodeId, s.classId)} />
               )}
               {run?.passed && midway && (
                 <div class="success">
@@ -212,10 +213,7 @@ export function LessonSheet({
                 <QualityReview
                   lesson={lesson}
                   quality={quality}
-                  onFocus={(a) => {
-                    onClose();
-                    onFocusNode(a.graphId, a.nodeId, a.classId);
-                  }}
+                  onFocus={(a) => onFocusNode(a.graphId, a.nodeId, a.classId)}
                   onOpenSolution={onOpenSolution}
                   onOpenAlternative={onOpenAlternative}
                 />
@@ -271,8 +269,7 @@ export function LessonSheet({
             </>
           )}
         </div>
-      </div>
-    </div>
+    </aside>
   );
 }
 
@@ -331,277 +328,3 @@ function PredictPanel({
   );
 }
 
-function RunResult({ run, onShow }: { run: LessonRun; onShow: (s: { graphId: string; nodeId: string; classId: string }) => void }) {
-  const stops = useMemo(() => (!run.passed && run.sim ? whereItStopped(run.sim.project, run.sim) : []), [run]);
-  if (run.compileErrors.length) {
-    return (
-      <div class="results">
-        <p class="error-text">La compilation a échoué : corrige ces erreurs d’abord.</p>
-        {run.compileErrors.map((m, i) => (
-          <div key={i} class="result ko">
-            <span class="r-icon">
-              <Icon name="close" />
-            </span>
-            <span>{m.text}</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  const required = run.results.filter((r) => !r.check.notion);
-  const notions = run.results.filter((r) => r.check.notion);
-  return (
-    <div class="results">
-      {required.map((r) => (
-        <div key={r.check.id} class={`result ${r.ok ? 'ok' : 'ko'}`}>
-          <span class="r-icon">
-            <Icon name={r.ok ? 'check' : 'close'} />
-          </span>
-          <span>
-            {r.check.label}
-            {!r.ok && r.reason && <span class="r-why">{r.reason}</span>}
-          </span>
-        </div>
-      ))}
-      {notions.length > 0 && (
-        <>
-          <p class="eyebrow results-head">Notion visée · ne bloque pas la réussite</p>
-          {notions.map((r) => (
-            <div key={r.check.id} class={`result notion ${r.ok ? 'ok' : 'skipped'}`}>
-              <span class="r-icon">{r.ok ? '✓' : '○'}</span>
-              <span>
-                {r.check.label}
-                {!r.ok && r.reason && <span class="r-why">{r.reason}</span>}
-              </span>
-            </div>
-          ))}
-        </>
-      )}
-      {run.notes.map((n) => (
-        <p key={n} class="note">
-          {n}
-        </p>
-      ))}
-      {stops.length > 0 && (
-        <div class="stops">
-          <p class="eyebrow results-head">Où ça coince</p>
-          {stops.map((st) => (
-            <div key={`${st.graphId}:${st.nodeId}`} class={`stop ${st.kind}`}>
-              <span class="stop-text">{st.text}</span>
-              <button class="btn small-btn" onClick={() => onShow(st)}>
-                Montre-moi
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-      {!run.passed && run.results.some((r) => !r.ok) && (
-        <p class="muted small">
-          Pour aller plus loin, touche le nœud qui aurait dû agir, puis Details › « Pourquoi ce nœud ne s’est pas exécuté ? » : la réponse s’appuie sur
-          cette vérification.
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** After success: does it hold elsewhere, is it well built, how else could it be done. */
-function QualityReview({
-  lesson,
-  quality,
-  onFocus,
-  onOpenAlternative,
-  onOpenSolution,
-}: {
-  lesson: Lesson;
-  quality: Quality;
-  onFocus: (a: { graphId: string; nodeId: string; classId: string }) => void;
-  onOpenAlternative: (index: number) => void;
-  onOpenSolution: () => void;
-}) {
-  const { robustness, advice, size, avoided, verdict } = quality;
-  const alternatives = lesson.alternatives ?? [];
-  // Sizes leave out what the lesson gave, when the solution only adds to it.
-  const given = size && size.reference > size.given && size.mine > size.given ? size.given : 0;
-  return (
-    <div class="quality">
-      <h4>Bilan de ta solution</h4>
-      <div class={`verdict stars-${verdict.stars}`}>
-        <span class="stars" role="img" aria-label={`${verdict.stars} sur 3`}>
-          {'★'.repeat(verdict.stars)}
-          <span class="off">{'★'.repeat(3 - verdict.stars)}</span>
-        </span>
-        <strong>{verdict.title}</strong>
-      </div>
-      <div class="points">
-        {verdict.points.map((pt) => (
-          <div key={pt.text} class={`result ${pt.ok ? 'ok' : 'warn'}`}>
-            <span class="r-icon">{pt.ok ? '✓' : '!'}</span>
-            <span>{pt.text}</span>
-          </div>
-        ))}
-      </div>
-      <p class="muted small">La leçon est réussie quoi qu’il arrive. Ce bilan compare ta solution aux solutions connues et regarde comment elle est construite : le détail est ci-dessous.</p>
-      {size && (
-        <section class="q-section">
-          <p class="eyebrow">Taille du graphe</p>
-          <div class="size-bars">
-            <SizeBar label="Ta solution" value={size.mine - given} max={Math.max(size.mine, size.reference) - given} heavy={size.verdict === 'heavy'} />
-            <SizeBar label={size.closest === 'la solution de référence' ? 'Référence' : size.closest} value={size.reference - given} max={Math.max(size.mine, size.reference) - given} />
-          </div>
-          <p class="muted small">
-            {given > 0 ? 'Nœuds ajoutés au projet de départ. ' : 'Nombre de nœuds. '}
-            {size.mine < size.smallest
-              ? 'Tu fais plus court que toutes les solutions connues : vérifie surtout « Et si… », la plus courte n’est pas toujours la plus solide.'
-              : size.verdict === 'compact'
-                ? 'Rien de trop.'
-                : size.verdict === 'close'
-                  ? 'Un peu plus que nécessaire, sans gravité.'
-                  : 'Nettement plus que nécessaire : il existe une construction plus directe.'}
-          </p>
-          {size.extra.length > 0 && (
-            <p class="small">
-              En plus chez toi : {size.extra.map((e) => `${e.count} × ${e.title}`).join(', ')}.
-            </p>
-          )}
-          {size.verdict !== 'compact' && (
-            <button class="btn" onClick={onOpenSolution}>
-              Comparer avec la solution de référence
-            </button>
-          )}
-        </section>
-      )}
-      {avoided.length > 0 && (
-        <section class="q-section">
-          <p class="eyebrow">Pas le meilleur outil ici</p>
-          {avoided.map((h) => (
-            <article key={h.avoid.label} class="card advice-card">
-              <h4>{h.avoid.label}</h4>
-              <p>{h.avoid.why}</p>
-              <button class="btn" onClick={() => onFocus(h)}>
-                Voir le nœud
-              </button>
-            </article>
-          ))}
-        </section>
-      )}
-      {robustness.length > 0 && (
-        <section class="q-section">
-          <p class="eyebrow">Et si…</p>
-          {robustness.map((r) => (
-            <div key={r.case.id} class={`result ${r.ok ? 'ok' : 'warn'}`}>
-              <span class="r-icon">{r.ok ? '✓' : '!'}</span>
-              <span>
-                {r.ok ? 'Marche aussi si ' : 'Ne marche pas si '}
-                {r.case.label}
-                {!r.ok && (
-                  <span class="r-why">
-                    {r.reason} {r.case.advice}
-                  </span>
-                )}
-              </span>
-            </div>
-          ))}
-        </section>
-      )}
-      {advice.length > 0 && (
-        <section class="q-section">
-          <p class="eyebrow">Conseils de construction</p>
-          {advice.map((a, i) => (
-            <article key={i} class="card advice-card">
-              <h4>
-                {a.title} <span class="muted small">· {a.className}</span>
-              </h4>
-              <p>{a.text}</p>
-              <button class="btn" onClick={() => onFocus(a)}>
-                Voir le nœud
-              </button>
-            </article>
-          ))}
-        </section>
-      )}
-      {alternatives.length > 0 && (
-        <section class="q-section">
-          <p class="eyebrow">Une autre façon de faire</p>
-          {alternatives.map((alt, i) => (
-            <article key={alt.title} class="card alt-card">
-              <h4>{alt.title}</h4>
-              <p>
-                <strong>Ce qu’elle gagne.</strong> {alt.gains}
-              </p>
-              <p>
-                <strong>Ce qu’elle perd.</strong> {alt.loses}
-              </p>
-              <button class="btn" onClick={() => onOpenAlternative(i)}>
-                Ouvrir ce graphe
-              </button>
-            </article>
-          ))}
-        </section>
-      )}
-    </div>
-  );
-}
-
-function SizeBar({ label, value, max, heavy }: { label: string; value: number; max: number; heavy?: boolean }) {
-  return (
-    <div class="size-row">
-      <span class="size-label">{label}</span>
-      <span class="size-track">
-        <span class={`size-fill${heavy ? ' heavy' : ''}`} style={{ width: `${max > 0 ? Math.max(4, (value / max) * 100) : 4}%` }} />
-      </span>
-      <span class="size-num">{value}</span>
-    </div>
-  );
-}
-
-/** The lesson's notions as chips: touch one for what it is, when to use it and its trap. */
-function Notions({ lesson }: { lesson: Lesson }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const help = open ? notionHelp(open) : undefined;
-  const seen = open ? firstSeen(open, lesson) : undefined;
-  return (
-    <section class="notions">
-      <p class="eyebrow">Notions à connaître · touche pour une explication</p>
-      <div class="notion-chips">
-        {lesson.notions.map((n) => (
-          <button key={n} class={`notion-chip${open === n ? ' active' : ''}${firstSeen(n, lesson) ? '' : ' new'}`} onClick={() => setOpen(open === n ? null : n)}>
-            {n}
-            {!firstSeen(n, lesson) && <span class="chip-new">nouveau</span>}
-          </button>
-        ))}
-      </div>
-      {open && help && (
-        <article class="card notion-card">
-          <h4>{help.title}</h4>
-          <p>{help.what}</p>
-          {help.when && (
-            <p>
-              <strong>Quand s’en servir.</strong> {help.when}
-            </p>
-          )}
-          {help.trap && (
-            <p>
-              <strong>Piège.</strong> {help.trap}
-            </p>
-          )}
-          {help.pattern && (
-            <p class="pattern">
-              {help.pattern.split(' → ').map((step, i) => (
-                <>
-                  {i > 0 && <span class="arrow">→</span>}
-                  <span class="node-pill">{step}</span>
-                </>
-              ))}
-            </p>
-          )}
-          {seen && (
-            <p class="muted small">
-              Déjà rencontrée dans {lessonLabel(seen)} · {seen.title} : {seen.remember}
-            </p>
-          )}
-        </article>
-      )}
-    </section>
-  );
-}

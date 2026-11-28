@@ -962,21 +962,26 @@ select.field { padding-right: 4px; }
 .graph-tabs { height: var(--gtab-h); flex: none; display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: #141517;
   border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .graph-tabs::-webkit-scrollbar { display: none; }
-.graph-tabs .tab.gtab { height: auto; padding: 0; display: flex; align-items: stretch; flex: none; border-bottom: 2px solid transparent; color: var(--muted); }
-.graph-tabs .tab.gtab.active { background: var(--panel); border-bottom-color: var(--accent); color: var(--text); }
+/* V7.90 (T1): the line under the tab shown is drawn inside it, so that the tab takes the row's whole height. */
+.graph-tabs .tab.gtab { height: auto; padding: 0; display: flex; align-items: stretch; flex: none; border-bottom: 0; color: var(--muted); }
+.graph-tabs .tab.gtab.active { background: var(--panel); box-shadow: inset 0 -2px 0 var(--accent); color: var(--text); }
 .gtab-main { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; color: inherit; font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
 .gtab-main:disabled { opacity: 0.45; }
-.gtab-close { width: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.gtab-close { width: 36px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
 .gtab-close:active, .gtab-main:active { background: var(--btn-press); }
-.debug-object { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); margin-left: 4px; }
+.debug-object { position: relative; display: inline-flex; align-items: center; gap: 4px; color: var(--muted); margin-left: 4px; }
 .debug-object .field.small-field { max-width: 200px; min-width: 0; }
+.debug-object .do-name { display: none; }
 .level-toolbar .tb-label { display: none; }
 @media (orientation: landscape) and (max-height: 480px) {
   .bp-toolbar .tb-label { display: none; }
-  .debug-object .field.small-field { max-width: 128px; height: 26px; }
-  .debug-object .icon { display: none; }
+  /* V7.90 (B1): the bug icon and the instance's name; the list opens on a touch (the select lies over them). */
+  .debug-object { flex: none; height: var(--tb-btn); padding: 0 8px; border-radius: var(--r-1); background: var(--input); border: 1px solid var(--line-2); }
+  .debug-object .do-name { display: block; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--text); }
+  .debug-object .field.small-field { position: absolute; inset: 0; max-width: none; width: 100%; height: 100%; opacity: 0; }
 }
 /* UI-5 (V7.89): My Blueprint and Components as UE 5.8's: a search field each, « + Add », « (Self) ». */
 .mb-search { padding: 6px 8px; }
 .mb-search .field { width: 100%; height: 32px; }
 .mb-add.labelled { width: auto; padding: 0 10px; font-size: var(--fs-sm); font-weight: 700; }
+.mb-add:disabled { opacity: 0.4; }

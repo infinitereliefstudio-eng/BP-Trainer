@@ -24,6 +24,20 @@ export function nextStep(p: Progress, now = Date.now()): Lesson | undefined {
   return LESSONS.find((l) => !done.has(l.id) && availability(l, p.done, p.doneAt, now).ready);
 }
 
+/**
+ * « Étape suivante » after `lesson` (V7.91, N1): the next one in the path's order, unless it is passed already; then
+ * the step to go on with, the one « Aujourd'hui » offers (when there is one, and it is another step).
+ */
+export function stepAfter(lesson: Lesson, p: Progress, now = Date.now()): Lesson | undefined {
+  const i = LESSONS.indexOf(lesson);
+  if (i < 0) return undefined;
+  const following = LESSONS[i + 1];
+  if (following && !p.done.includes(following.id)) return following;
+  // The step being done counts as passed here: it is never offered after itself.
+  const next = nextStep(p.done.includes(lesson.id) ? p : { ...p, done: [...p.done, lesson.id] }, now);
+  return next ?? following;
+}
+
 export interface ContinuePlan {
   lesson: Lesson;
   /** « Commencer » the very first time, « Reprendre » the step left last, « Continuer » the next one. */

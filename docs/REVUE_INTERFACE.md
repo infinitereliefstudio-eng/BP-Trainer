@@ -1,6 +1,6 @@
 # Revue de l'interface et des corrections 3D, V7.81 à V7.89 (28 novembre 2026)
 
-Demandée par Tristan le 28 novembre à 19 h 07 (« Passe a la revue du dernier chantier (3d et ui) »), avec l'accès en écriture redonné. Revue de la phase 3 de la [feuille de route](FEUILLE_DE_ROUTE_3D_UI.md) (UI-2 : V7.84, V7.85 ; UI-3 : V7.86, V7.87 ; UI-5 : V7.88, V7.89) et des corrections de la revue de la marche A qui l'ont précédée (V7.81 à V7.83, dont le Scale comme dans UE). Tristan n'a encore rien essayé sur son téléphone depuis la V7.80. **Rien n'est lancé** : il faut attendre ses réponses et son feu vert.
+Demandée par Tristan le 28 novembre à 19 h 07 (« Passe a la revue du dernier chantier (3d et ui) »), avec l'accès en écriture redonné. Revue de la phase 3 de la [feuille de route](FEUILLE_DE_ROUTE_3D_UI.md) (UI-2 : V7.84, V7.85 ; UI-3 : V7.86, V7.87 ; UI-5 : V7.88, V7.89) et des corrections de la revue de la marche A qui l'ont précédée (V7.81 à V7.83, dont le Scale comme dans UE). Tristan n'a encore rien essayé sur son téléphone depuis la V7.80. Il a répondu le 28 novembre à 19 h 24 (« Ok pour tes recommandations, tu peux lancer ») : **V7.90 faite** (lot 1) et **V7.91 faite** (lot 2), voir leurs sections dans HANDOFF : **revue entièrement corrigée**. Deux écarts : la zone de toucher invisible des onglets (question 2) n'est pas faite, parce que la ligne défile de côté et que le navigateur coupe ce qui en sort (les onglets prennent toute leur hauteur, 26 px) ; S1 a touché cinq solutions au lieu de trois (deux largeurs de texte essayées), et le test garde le nombre de chevauchements par étape au lieu de les refuser tous, car d'autres, plus anciens, existent (noté au BACKLOG).
 
 État de départ : types et build sans erreur, lint sans erreur (3 avertissements `useOptionalChain` dans les leçons Expert, antérieurs), 2 069 tests, smoke test sans erreur (`errors []`). Chaque constat a été reproduit par une mesure sur le téléphone simulé (800 × 370, tactile) ou un test jetable (non versionnés), ou bien il se lit dans le code.
 
@@ -43,6 +43,8 @@ Demandée par Tristan le 28 novembre à 19 h 07 (« Passe a la revue du dernier 
 Ensuite, d'après la feuille de route : la **marche B** de la 3D (la hauteur : Z dans le modèle, gravité, saut), sur ton feu vert.
 
 ## Questions à trancher
+
+**Réponses (28 novembre, 19 h 24)** : les quatre recommandations.
 
 1. **F1, My Blueprint et la fiche ensemble** : (a) sur un téléphone, ouvrir My Blueprint replie la fiche, qui revient quand on le ferme ; c'est la règle qui existe déjà entre Details et la fiche (*recommandé*). (b) La fiche se réduit à une bande étroite qui garde la consigne du moment. (c) Laisser comme aujourd'hui.
 2. **T1, les onglets de graphes** : (a) garder la ligne sous la barre, mais la croix n'apparaît que sur l'onglet affiché, plus large (36 px). L'appui long sur un onglet propose « Fermer », et la zone de toucher de chaque onglet déborde de façon invisible sur la barre au-dessus (*recommandé* : on garde la disposition d'UE). (b) Remettre les onglets dans la barre (28 px, le graphe regagne 26 px). (c) Laisser comme aujourd'hui.

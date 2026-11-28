@@ -179,7 +179,7 @@ export const debug15: Lesson = {
     const spawn = nodeOf(g, 'actor.spawn');
     for (const l of Object.values(g.links)) if ((l.to.node === parts && l.to.pin === 'in') || (l.to.node === spawn && l.to.pin === 'location')) delete g.links[l.id];
     const frame = b.node('actor.getTransform', {}, {}, [300, 560]);
-    const local = b.node('math.inverseTransformLocation', {}, {}, [480, 420]);
+    const local = b.node('math.inverseTransformLocation', {}, {}, [440, 420]);
     b.link(getVar(b, 'Sol', [120, 570]), 'value', frame, 'target').link(frame, 'result', local, 't').link(pos, 'result', local, 'location').link(local, 'result', parts, 'in');
     const frame2 = b.node('actor.getTransform', {}, {}, [2080, 520]);
     const world = b.node('math.transformLocation', {}, {}, [2260, 460]);

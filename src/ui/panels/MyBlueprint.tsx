@@ -255,8 +255,9 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
         </Section>
       )}
 
-      <Section title="Macros" onAdd={() => store.info('Macros : pas simulées dans l’appli. Dans UE, une macro regroupe des nœuds avec ses propres sorties d’exécution, comme Branch ou For Each Loop.')}>
-        <p class="hint">Pas de macros dans l’appli : Branch, For Each Loop… sont des nœuds tout faits.</p>
+      {/* V7.90 (M1): greyed like Hide Unrelated, as everything not simulated; the line under it says why. */}
+      <Section title="Macros" onAdd={() => undefined} addDisabled="Macros : pas simulées dans l’appli. Dans UE, une macro regroupe des nœuds avec ses propres sorties d’exécution, comme Branch ou For Each Loop.">
+        <p class="hint">Pas simulées dans l’appli. Dans UE, une macro regroupe des nœuds avec leurs propres sorties d’exécution ; ici, Branch, For Each Loop… sont des nœuds tout faits.</p>
       </Section>
 
       <Section title="Variables" onAdd={addVar}>
@@ -399,6 +400,8 @@ function Section(props: {
   /** « + Add » for Components, as UE; « + » elsewhere. */
   addLabel?: string;
   onAdd?: (e: MouseEvent) => void;
+  /** Not simulated: the + is greyed, this text as its tooltip. */
+  addDisabled?: string;
   note?: string;
   children?: ComponentChildren;
 }) {
@@ -407,7 +410,13 @@ function Section(props: {
       <div class="mb-head">
         <span>{props.title}</span>
         {props.onAdd && (
-          <button class={`mb-add${props.addLabel ? ' labelled' : ''}`} aria-label={`Ajouter dans ${props.title}`} onClick={props.onAdd}>
+          <button
+            class={`mb-add${props.addLabel ? ' labelled' : ''}`}
+            aria-label={`Ajouter dans ${props.title}`}
+            disabled={!!props.addDisabled}
+            title={props.addDisabled}
+            onClick={props.onAdd}
+          >
             {props.addLabel ?? '+'}
           </button>
         )}

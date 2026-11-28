@@ -103,10 +103,11 @@ export function Today({ progress, onOpen, onReview, onPath }: Props) {
 
         <button class={`today-card${rework.cards ? ' due' : ''}`} onClick={() => onReview('rework')}>
           <span class={`eyebrow${rework.cards ? '' : ' quiet'}`}>À retravailler</span>
-          <strong>{rework.cards ? plural(rework.notions, 'notion') : 'Rien aujourd’hui'}</strong>
+          {/* V7.91 (R1): counted in exercises, like the badge of Révision (questions + exercises). */}
+          <strong>{rework.cards ? plural(rework.cards, 'exercice') : 'Rien aujourd’hui'}</strong>
           <span class="today-sub">
             {rework.cards
-              ? 'en Blueprint, de zéro'
+              ? `${plural(rework.notions, 'notion')}, en Blueprint, de zéro`
               : rework.next
                 ? `${notionTitle(rework.next.notion)}, ${inDays(rework.next.due, now)}`
                 : 'le lendemain d’une étape réussie'}

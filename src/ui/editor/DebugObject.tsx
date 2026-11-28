@@ -3,6 +3,8 @@
  * toolbar: which instance of the Blueprint the editor shows during Play (the
  * values on the pins, the Debug tab). « No debug object selected » outside
  * Play, as in UE. The same choice as the Debug tab's (PlaySession.select).
+ * On a phone (V7.90, B1), the bug icon and the instance's name only: the
+ * list opens on a touch (the select lies over them, invisible).
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { PlaySession } from '@editor/world/playSession';
@@ -26,10 +28,15 @@ export function DebugObject({ session }: { session?: PlaySession }) {
   const sim = session?.sim;
   const instances = sim ? sim.instancesOf(store.classId) : [];
   const paused = sim?.paused;
-  const current = paused ? paused.actorId : (instances.find((a) => a.id === session?.selected) ?? instances[0])?.id;
+  const shown = paused ? instances.find((a) => a.id === paused.actorId) : (instances.find((a) => a.id === session?.selected) ?? instances[0]);
+  const current = paused ? paused.actorId : shown?.id;
+  const name = shown ? (shown.widget ? shown.objectName : shown.label) : 'No debug object';
   return (
     <label class="debug-object" title="Debug Object : l’instance que l’éditeur montre pendant Play">
       <Icon name="bug" />
+      <span class="do-name" aria-hidden="true">
+        {name}
+      </span>
       <select
         class="field small-field"
         aria-label="Debug Object"

@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.89 et la revue de l'interface)
+## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.91)
+
+**28 novembre, 19 h 24 : corrections de la revue de l'interface lancées et faites** (« Ok pour tes recommandations, tu peux lancer ») : **V7.90** (un seul panneau de côté sur un téléphone, onglets de graphes au doigt, Debug Object, Macros grisé, « Montre-moi » en portrait) et **V7.91** (carte « À retravailler » en exercices, « Étape suivante » qui saute une étape réussie, cinq solutions remises à plat, docs). Tout est poussé et déployé (7.91.0). **À la reprise** : ses essais des V7.81 à V7.91, puis la **marche B** de la 3D, sur son feu vert. Noté, rien de lancé : la zone de toucher des onglets de graphes reste à 26 px (aller au-delà demande une ligne plus haute) ; le nettoyage des nœuds qui se chevauchent depuis longtemps (ci-dessous, Ergonomie).
 
 **28 novembre, 19 h 07 : revue de l'interface faite** ([REVUE_INTERFACE.md](REVUE_INTERFACE.md), V7.81 à V7.89), à la demande de Tristan, avant ses essais. Neuf constats en deux lots proposés (V7.90 : place du graphe avec My Blueprint et la fiche, onglets de graphes trop petits au doigt, Debug Object, Macros, « Montre-moi » en portrait ; V7.91 : pastille de Révision, « Étape suivante », trois solutions, docs) et quatre questions. **Rien n'est lancé** : attendre ses réponses et son feu vert. Ensuite : la marche B de la 3D, sur son feu vert.
 
@@ -423,6 +425,8 @@ Ce que le chantier laisse de côté, du plus utile au moins utile pour un jeu so
 | Accessibilité du graphe | Le Canvas n'expose ni nœuds ni fils aux lecteurs d'écran ; une liste de nœuds navigable servirait aussi à chercher et diagnostiquer | ★ | M |
 | Blueprint ouvert au départ d'une étape | Remarqué le 19 novembre (smoke, V7.30 comme V7.32) : « Débogue D15 — Les meubles sur une grille tournée » s'ouvre sur l'Event Graph vide de BP_Sol, alors que le graphe à réparer est dans BP_Poseur. Les étapes n'indiquent pas quel Blueprint montrer d'abord : vérifier les autres étapes à plusieurs Blueprints, et au besoin donner à chaque étape son Blueprint de départ | ★★ | S |
 | Retouches | Save d'un projet d'essai qui enregistre pour rien ; force des vibrations. (Faits en V7.32 : menu ⋮, « 0 » du Timeline, en-tête de l'accueil en paysage, contrôles de Play qui recouvraient le niveau) | ★ | S |
+
+- **Nettoyer les nœuds qui se chevauchent** dans les projets de départ (≈ 80 paires) et les solutions de référence (≈ 240), mesurés avec une largeur de texte un peu large : souvent un petit nœud de conversion posé contre un Print String, des Get trop près d'un nœud. `tests/nodeOverlap.test.ts` empêche seulement leur nombre de grandir (V7.91). Pertinence ★★, difficulté M. Noté lors de la revue de l'interface, à ne faire que sur demande.
 
 ## Motivation : séries, rappels, défis
 

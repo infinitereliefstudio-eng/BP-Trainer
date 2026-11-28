@@ -414,9 +414,25 @@ async def main():
         await shot('18b_sheet_wide')
         await page.locator('.lesson-panel .lesson-wide').tap()
         await page.wait_for_timeout(200)
+        # V7.90 (F1): on a phone, My Blueprint puts the sheet aside, and it comes back when My Blueprint closes.
+        await graph(page)
+        await page.wait_for_timeout(300)
+        await page.locator('button.edge-handle').first.tap()
+        await page.wait_for_timeout(300)
+        if not await page.locator('.drawer.left.open').count() or await page.locator('.lesson-panel').is_visible():
+            errs.append('Fiche de leçon : My Blueprint ouvert ne la met pas de côté sur un téléphone')
+        await shot('18c_my_blueprint_sheet_aside')
+        await page.locator('.drawer.left .drawer-head .btn[aria-label="Fermer"]').first.tap()
+        await page.wait_for_timeout(300)
+        if not await page.locator('.lesson-panel').is_visible():
+            errs.append('Fiche de leçon : elle ne revient pas quand My Blueprint se ferme')
+        # V7.90 (T1): the graph tabs take the row's whole height.
+        tab_h = await page.evaluate("() => Math.min(...[...document.querySelectorAll('.graph-tabs .gtab-main')].map(b => b.getBoundingClientRect().height))")
+        row_h = await page.evaluate("() => document.querySelector('.graph-tabs').clientHeight")
+        if tab_h < row_h - 1:
+            errs.append(f'Onglets de graphes : {tab_h} px de haut sur une ligne de {row_h}')
         if await page.locator('.lesson-panel .btn', has_text='Fermer').count():
             await page.locator('.lesson-panel .btn', has_text='Fermer').first.tap()
-        await graph(page)
         await page.wait_for_timeout(300)
         await shot('19_complete_graph')
 
@@ -859,6 +875,10 @@ async def main():
         await page.wait_for_timeout(500)
         await open_step(page, 'Le rayon et les miroirs')
         await page.wait_for_timeout(500)
+        # A project already begun opens without its sheet (V7.86): the « Leçon » button shows it (V7.91, D1).
+        if not await page.locator('.lesson-panel').count():
+            await page.locator('.doc-bar .tb.lesson').tap()
+            await page.wait_for_timeout(300)
         await shot('58_mirrors_sheet')
         await close_sheet()
         await page.evaluate(OPEN, 'BP_Emetteur')

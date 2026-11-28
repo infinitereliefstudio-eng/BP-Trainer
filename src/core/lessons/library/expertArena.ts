@@ -238,7 +238,7 @@ const droneChecks = [
         if (c.parentClassId !== base.id) return `${name} n’hérite pas de BP_Drone (Class Settings › Parent Class).`;
       }
       const health = p.classes.find((c) => c.name === 'BP_Sante');
-      if (!health || health.parent !== 'ActorComponent') return 'La santé est un Actor Component, BP_Sante (+ Add › Blueprint Class › Actor Component), avec sa variable Vie.';
+      if (health?.parent !== 'ActorComponent') return 'La santé est un Actor Component, BP_Sante (+ Add › Blueprint Class › Actor Component), avec sa variable Vie.';
       if (!inheritedView(base, p).components.some((k) => k.kind === 'ActorComponent' && k.classId === health.id)) return 'Ajoute BP_Sante aux Components de BP_Drone : ses enfants l’ont alors aussi.';
       return true;
     },
@@ -579,7 +579,7 @@ function solveGame(p: Project): void {
   // FinDePartie: no more drones, the record, the end screen, the game paused.
   const end = gm.node('event.custom', { name: 'FinDePartie' }, {}, [64, 2200]);
   const stop = gm.node('time.clearTimer', {}, {}, [300, 2200]);
-  const seq2 = gm.node('flow.sequence', {}, {}, [560, 2200]);
+  const seq2 = gm.node('flow.sequence', {}, {}, [620, 2200]);
   const better = gm.node('math.greaterInt', {}, {}, [700, 2440]);
   const best = gm.node('flow.branch', {}, {}, [860, 2120]);
   const setRec = gm.node('var.set', { variable: v('Record') }, {}, [1120, 2120]);

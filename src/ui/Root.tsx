@@ -5,6 +5,7 @@ import { lastMilestone, milestoneView, openedMilestone } from '@core/lessons/mil
 import { flushSaves, startAutosave } from '@storage/persistence';
 import { watchForUpdates } from '../updates';
 import { App } from './App';
+import { stepAfter } from './home/todayPlan';
 import { Home } from './Home';
 import type { Page as HomePage } from './home/pages';
 import { NoticeDialog } from './status/NoticeDialog';
@@ -198,6 +199,7 @@ export function Root() {
         solution={solutionOf}
         lesson={lesson}
         lessonDone={lessonDone}
+        nextLesson={lesson && !practiceId ? stepAfter(lesson, progress) : undefined}
         practice={!!practiceId}
         onHome={() => {
           // Back from a practice: to the queue it came from; otherwise to the page the workspace was opened from.

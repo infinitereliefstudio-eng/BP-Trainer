@@ -4,6 +4,10 @@
  * (a Widget Blueprint: Designer), Construction Script, the event graphs, and
  * each function or macro graph opened, which keeps its tab, with its cross,
  * until it is closed.
+ *
+ * At the finger (V7.90, T1): each tab takes the row's whole height; the cross is on the tab shown only, and wider,
+ * so that a tab is not closed while opening it; a long press on a function tab (UE: a right click) offers to close
+ * it, or the others.
  */
 import { familyOf } from '@core/model/project';
 import { ensureConstructionScript } from '@core/operations/constructionOps';
@@ -18,9 +22,11 @@ interface Props {
   /** Function and macro graphs opened in this Blueprint, in the order they were opened. */
   opened: string[];
   onClose: (graphId: string) => void;
+  /** A long press (or a right click) on a function tab: its menu, at the screen point. */
+  onTabMenu?: (graphId: string, x: number, y: number) => void;
 }
 
-export function GraphTabs({ playing, viewport, onViewport, onGraph, opened, onClose }: Props) {
+export function GraphTabs({ playing, viewport, onViewport, onGraph, opened, onClose, onTabMenu }: Props) {
   const store = useStore();
   const cls = store.cls;
   const family = familyOf(cls.parent);
@@ -32,11 +38,25 @@ export function GraphTabs({ playing, viewport, onViewport, onGraph, opened, onCl
   const others = ids.map((id) => cls.graphs.find((g) => g.id === id)).filter((g) => g && g.kind !== 'event' && g.kind !== 'construction');
   const tab = (key: string, label: string, icon: IconName, active: boolean, onClick: () => void, close?: () => void, disabled?: boolean) => (
     <div key={key} class={`tab gtab${active ? ' active' : ''}`}>
-      <button role="tab" class="gtab-main" aria-selected={active} disabled={disabled} onClick={onClick}>
+      <button
+        role="tab"
+        class="gtab-main"
+        aria-selected={active}
+        disabled={disabled}
+        onClick={onClick}
+        onContextMenu={
+          close && onTabMenu
+            ? (e) => {
+                e.preventDefault();
+                onTabMenu(key, e.clientX, e.clientY);
+              }
+            : undefined
+        }
+      >
         <Icon name={icon} size="1.05em" />
         {label}
       </button>
-      {close && (
+      {close && active && (
         <button class="gtab-close" aria-label={`Fermer ${label}`} onClick={close}>
           <Icon name="close" size="0.95em" />
         </button>

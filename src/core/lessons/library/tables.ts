@@ -93,8 +93,8 @@ const visit = (x: number) => [{ teleport: [x, 0] as [number, number] }, { wait: 
 export function solveCatalog(p: Project, split = true): void {
   const b = edit(p, 'BP_Examinable');
   const ev = b.node('event.actorBeginOverlap', {}, {}, [64, 96]);
-  const once = b.node('flow.doOnce', {}, {}, [240, 96]);
-  const get = b.node('dataTable.getRow', { table: tableId(p, 'DT_Objets') }, {}, [460, 96]);
+  const once = b.node('flow.doOnce', {}, {}, [300, 96]);
+  const get = b.node('dataTable.getRow', { table: tableId(p, 'DT_Objets') }, {}, [580, 96]);
   const brk = b.node('struct.break', { struct: 'S_Fiche' }, {}, [700, 320]);
   const show = say(b, [1000, 40]);
   b.link(ev, 'then', once, 'exec').link(once, 'completed', get, 'exec').link(getVar(b, 'IdObjet', [300, 300]), 'value', get, 'rowName');

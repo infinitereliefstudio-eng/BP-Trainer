@@ -6,7 +6,7 @@ import { getLesson, LESSONS } from '../src/core/lessons';
 import { milestoneMinutes } from '../src/core/lessons/duration';
 import { DAY } from '../src/core/review/schedule';
 import { type Page, SPACES, spaceOf } from '../src/ui/home/pages';
-import { continuePlan, nextStep, REVIEW_SESSION, reviewPlan, reworkPlan } from '../src/ui/home/todayPlan';
+import { continuePlan, nextStep, REVIEW_SESSION, reviewPlan, reworkPlan, stepAfter } from '../src/ui/home/todayPlan';
 
 const NOW = Date.UTC(2026, 10, 27, 12);
 
@@ -89,5 +89,24 @@ describe('Révision and À retravailler (UI-2)', () => {
     expect(r.questions).toBe(0);
     expect(r.any).toBe(true);
     expect(r.nextDue).toBeGreaterThan(NOW);
+  });
+});
+
+describe('« Étape suivante » (V7.91, N1)', () => {
+  it('is the next step of the path when it is not passed', () => {
+    expect(stepAfter(LESSONS[0], { done: [LESSONS[0].id] }, NOW)?.id).toBe(LESSONS[1].id);
+  });
+
+  it('is the step to go on with when the next one is passed already (a step done again)', () => {
+    const done = LESSONS.slice(0, 6).map((l) => l.id);
+    expect(stepAfter(LESSONS[1], { done }, NOW)?.id).toBe(nextStep({ done }, NOW)?.id);
+    expect(stepAfter(LESSONS[1], { done }, NOW)?.id).not.toBe(LESSONS[2].id);
+  });
+
+  it('is never the step itself, and nothing for a step outside the path', () => {
+    // LESSONS[2] passed, LESSONS[1] being done: the step to go on with is LESSONS[0], not LESSONS[1] itself.
+    expect(stepAfter(LESSONS[1], { done: [LESSONS[2].id] }, NOW)?.id).toBe(LESSONS[0].id);
+    expect(stepAfter(LESSONS[0], { done: [LESSONS[1].id] }, NOW)?.id).toBe(LESSONS[2].id);
+    expect(stepAfter({ ...LESSONS[1] }, { done: [] }, NOW)).toBeUndefined();
   });
 });

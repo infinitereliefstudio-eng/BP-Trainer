@@ -7,7 +7,6 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { compileClass } from '@core/compiler/validate';
-import { LESSONS } from '@core/lessons';
 import { diagnose } from '@core/explain/hypothesis';
 import { checkOutcome } from '@core/lessons/outcome';
 import type { CheckOutcome } from '@core/progress/attempts';
@@ -58,6 +57,7 @@ import { DocumentTabs } from './editor/DocumentTabs';
 import { BottomBar } from './editor/BottomBar';
 import { BlueprintToolbar, EdgeHandle, LevelToolbar } from './editor/EditorToolbars';
 import { GraphTabs } from './editor/GraphTabs';
+import { ONE_SIDE_PANEL, useMedia } from './widgets/useMedia';
 import { Icon, SelectionIcon } from './widgets/icons';
 import { Toasts } from './widgets/Toasts';
 import { type LessonHelp, resetLesson, type Workspace, type WorkspaceRef } from './workspace';
@@ -73,6 +73,8 @@ interface Props {
   /** Set when the workspace shows the reference solution of this lesson: nothing is saved. */
   solution?: Lesson;
   lessonDone: boolean;
+  /** « Étape suivante »: the next step of the path, or the one to go on with when that one is passed (V7.91). */
+  nextLesson?: Lesson;
   onHome: () => void;
   onLessonPassed: () => void;
   onOpen: (ref: WorkspaceRef) => void;
@@ -97,7 +99,7 @@ export function App(props: Props) {
   );
 }
 
-function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, onLessonPassed, onOpen, help, onHelp, onHelpReset, onChecked, practice, onProjects }: Props) {
+function Shell({ workspace, lesson, alternative, solution, lessonDone, nextLesson, onHome, onLessonPassed, onOpen, help, onHelp, onHelpReset, onChecked, practice, onProjects }: Props) {
   const store = useStore();
   const canvas = useRef<GraphCanvasHandle>(null);
   const [view, setView] = useState<'graph' | 'level'>(lesson && !alternative && !solution ? 'level' : 'graph');
@@ -146,6 +148,11 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
     const back = rest.at(-1) ?? store.cls.graphs.find((g) => g.kind === 'event')?.id;
     if (back) store.openGraph(back);
   };
+  /** Close Other Tabs (V7.90): the function tabs but this one; the graph shown becomes this one. */
+  const closeOtherGraphTabs = (graphId: string) => {
+    setGraphTabs((t) => ({ ...t, [store.classId]: [graphId] }));
+    if (store.graphId !== graphId) store.openGraph(graphId);
+  };
   // The level editor's right drawer: UE's Outliner and Details, one tab each on a phone.
   const [levelPanel, setLevelPanel] = useState<'outliner' | 'details'>('outliner');
   const [centerOn, setCenterOn] = useState<{ id: string; n: number } | undefined>(undefined);
@@ -166,8 +173,13 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
   // palette, a menu or a dialog open over it without closing it. `n` remounts it on the tab asked for.
   const [sheet, setSheet] = useState<{ tab?: LessonTab; n: number } | null>(null);
   const [sheetWide, setSheetWide] = useState(false);
+  // V7.90 (F1): on a phone, one side panel at a time. My Blueprint open puts the sheet aside (hidden, not closed:
+  // its tab and scroll are kept), and it comes back when My Blueprint closes; opening the sheet closes My Blueprint.
+  const oneSide = useMedia(ONE_SIDE_PANEL);
+  const sheetParked = !!sheet && left && oneSide;
   const openSheet = (tab?: LessonTab) => {
     setDetails(false);
+    if (oneSide) setLeft(false);
     setSheet((s) => ({ tab, n: (s?.n ?? 0) + 1 }));
   };
   const closeSheet = () => {
@@ -300,7 +312,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
     setLeft(false);
   };
 
-  const focusNode = (graphId: string, nodeId: string, classId?: string, inset?: { top?: number; right?: number }) => {
+  const focusNode = (graphId: string, nodeId: string, classId?: string, inset?: { top?: number; right?: number; bottom?: number }) => {
     showGraph();
     if (classId && classId !== store.classId) {
       wantGraph.current = true;
@@ -317,8 +329,11 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
     requestAnimationFrame(() => {
       const panel = document.querySelector('.lesson-panel');
       const portrait = window.matchMedia('(orientation: portrait)').matches;
-      const right = panel && !portrait ? panel.getBoundingClientRect().width : 0;
-      focusNode(graphId, nodeId, classId, right ? { right } : undefined);
+      // At the right in landscape; risen from the bottom in portrait (V7.90, P1): the node goes above it.
+      const box = panel?.getBoundingClientRect();
+      const graph = document.querySelector('.graph-canvas')?.getBoundingClientRect();
+      const inset = !box?.width ? undefined : portrait ? { bottom: Math.max(0, (graph?.bottom ?? box.bottom) - box.top) } : { right: box.width };
+      focusNode(graphId, nodeId, classId, inset);
     });
   };
 
@@ -387,9 +402,6 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
   /** The Designer of a Widget Blueprint is shown (in place of the Viewport). */
   const designer = isWidget && view === 'graph' && viewport && !session;
   const leftTitle = designer ? 'Palette · Hierarchy' : familyOf(store.cls.parent) === 'actor' ? 'Components · My Blueprint' : 'My Blueprint';
-  const lessonIndex = lesson ? LESSONS.indexOf(lesson) : -1;
-  // A practice ends back at the queue, not on the next step of the path.
-  const nextLesson = lessonIndex >= 0 && !practice ? LESSONS[lessonIndex + 1] : undefined;
   const playing = !!session;
 
   return (
@@ -416,7 +428,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
           onHome();
         }}
         lessonLabel={lesson ? lessonLabel(lesson) : undefined}
-        onLesson={lesson ? () => (sheet ? closeSheet() : openSheet()) : undefined}
+        onLesson={lesson ? () => (sheet && !sheetParked ? closeSheet() : sheetParked ? setLeft(false) : openSheet()) : undefined}
         onMoreMenu={(sx, sy) =>
           setOverlay({
             kind: 'menu',
@@ -469,6 +481,18 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
             onGraph={() => setViewport(false)}
             opened={graphTabs[store.classId] ?? []}
             onClose={closeGraphTab}
+            onTabMenu={(graphId, sx, sy) =>
+              setOverlay({
+                kind: 'menu',
+                sx,
+                sy,
+                title: store.cls.graphs.find((g) => g.id === graphId)?.name,
+                items: [
+                  { label: 'Close Tab', hint: 'Fermer cet onglet', action: () => closeGraphTab(graphId) },
+                  { label: 'Close Other Tabs', hint: 'Garder seulement celui-ci parmi les fonctions', action: () => closeOtherGraphTabs(graphId) },
+                ],
+              })
+            }
           />
         </>
       ) : (
@@ -561,7 +585,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
       )}
       <div class="editor-body">
       <EdgeHandle side="left" hint="leftPanel" label={leftTitle} aria={designer ? "Ouvrir la Palette et la Hierarchy" : "Ouvrir My Blueprint"} hidden={playing || view !== 'graph'} onClick={() => setLeft((v) => !v)} />
-      <main class={`workspace${bottom ? ' bottom-open' : ''}${sheet && lesson && !playing && !sheetWide ? ' with-sheet' : ''}`}>
+      <main class={`workspace${bottom ? ' bottom-open' : ''}${sheet && lesson && !playing && !sheetWide && !sheetParked ? ' with-sheet' : ''}`}>
         {designer ? (
           <DesignerView
             ref={designerView}
@@ -762,6 +786,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
         </aside>
 
         {sheet && lesson && !playing && (
+          <div class="sheet-park" hidden={sheetParked}>
           <LessonSheet
             key={sheet.n}
             lesson={lesson}
@@ -806,6 +831,7 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
               onOpen({ kind: 'alternative', lessonId: lesson.id, index });
             }}
           />
+          </div>
         )}
 
         <div class={`bottom-wrap${bottom ? ' open' : ''}${playing ? ' playing' : ''}`}>

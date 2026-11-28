@@ -52,7 +52,7 @@ export interface GraphCanvasHandle {
   /** World point at the centre of the visible area. */
   viewCenter(): Point;
   /** Centre a node in the area not covered by panels (`inset`, in pixels). */
-  focusNode(nodeId: string, inset?: { top?: number; right?: number }): void;
+  focusNode(nodeId: string, inset?: { top?: number; right?: number; bottom?: number }): void;
 }
 
 interface Props {
@@ -100,7 +100,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, Props>(function GraphCa
     requests,
     session,
     /** A focus asked for before the canvas had a size (just mounted). */
-    pendingFocus: undefined as { nodeId: string; inset?: { top?: number; right?: number } } | undefined,
+    pendingFocus: undefined as { nodeId: string; inset?: { top?: number; right?: number; bottom?: number } } | undefined,
   });
   live.current.selectionMode = selectionMode;
   live.current.requests = requests;
@@ -244,7 +244,8 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, Props>(function GraphCa
       const cam = camera();
       const top = inset.top ?? 0;
       const cx = (w - (inset.right ?? 0)) / 2;
-      const cy = top + (h - top) / 2;
+      // The part left visible: under `top`, above `bottom` (a sheet risen from the bottom in portrait, V7.90).
+      const cy = top + Math.max(0, h - top - (inset.bottom ?? 0)) / 2;
       cam.x = g.node.x + g.w / 2 - cx / cam.zoom;
       cam.y = g.node.y + g.h / 2 - cy / cam.zoom;
       store.selectNodes([nodeId]);

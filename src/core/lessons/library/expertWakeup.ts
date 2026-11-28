@@ -519,7 +519,7 @@ function solveMenu(p: Project): void {
   // BP_Terminal: closing it saves the game.
   const term = edit(p, 'BP_Terminal');
   const removeCtx = nodeWhere(term, (n) => n.def === 'input.removeMappingContext');
-  const save = term.node('call.custom', { owner: term.cls.id, event: 'Sauver' }, {}, [1300, 1800]);
+  const save = term.node('call.custom', { owner: term.cls.id, event: 'Sauver' }, {}, [1360, 1800]);
   term.link(removeCtx.id, 'then', save, 'exec');
   const y = 2300;
   const ev = term.node('event.custom', { name: 'Sauver' }, {}, [64, y]);

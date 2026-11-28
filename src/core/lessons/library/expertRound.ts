@@ -317,7 +317,7 @@ function visionComponent(p: Project): ClassBuilder {
   f.link(owner, 'result', here, 'target').link(see.entry, see.pin.Cible, there, 'target');
   const toward = f.node('math.subtractVector', {}, {}, [440, 400]);
   const unit = f.node('math.normalizeVector', {}, {}, [640, 400]);
-  const ahead = f.node('actor.getForward', {}, {}, [640, 300]);
+  const ahead = f.node('actor.getForward', {}, {}, [600, 280]);
   const dot = f.node('math.dotProduct', {}, {}, [840, 340]);
   const front = f.node('math.greaterFloat', {}, { b: CONE }, [1040, 340]);
   f.link(there, 'result', toward, 'a').link(here, 'result', toward, 'b').link(toward, 'result', unit, 'a');
@@ -727,7 +727,7 @@ const visionChecks = [
     test: (cx: CheckContext) => {
       const p = cx.project;
       const v = cls(p, 'BP_Vision');
-      if (!v || v.parent !== 'ActorComponent') return 'La vision est un Actor Component, BP_Vision (+ Add › Blueprint Class › Actor Component).';
+      if (v?.parent !== 'ActorComponent') return 'La vision est un Actor Component, BP_Vision (+ Add › Blueprint Class › Actor Component).';
       const base = cls(p, 'BP_Garde');
       if (!base || !inheritedView(base, p).components.some((k) => k.kind === 'ActorComponent' && k.classId === v.id)) return 'Ajoute BP_Vision aux Components de BP_Garde : ses enfants l’ont alors aussi.';
       const e = (p.enums ?? []).find((x) => x.name === 'E_EtatGarde');
@@ -756,7 +756,7 @@ const visionChecks = [
     test: (cx: CheckContext) => {
       const p = cx.project;
       const w = cls(p, 'WBP_Soupcon');
-      if (!w || w.parent !== 'UserWidget') return 'Crée le Widget Blueprint WBP_Soupcon, avec une Progress Bar.';
+      if (w?.parent !== 'UserWidget') return 'Crée le Widget Blueprint WBP_Soupcon, avec une Progress Bar.';
       if (!(w.widgets ?? []).some((x) => x.kind === 'ProgressBar')) return 'WBP_Soupcon a besoin d’une Progress Bar (Palette › Progress Bar).';
       const base = cls(p, 'BP_Garde');
       const comp = base && inheritedView(base, p).components.find((k) => k.kind === 'Widget');

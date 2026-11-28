@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.96)
+## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.96 et la revue de la marche B)
+
+**28 novembre, 22 h 59 : revue de la marche B faite** ([REVUE_MARCHE_B.md](REVUE_MARCHE_B.md), V7.92 à V7.96), à la demande de Tristan (« Passons a la revue de ce qui a été fait »), avant ses essais (aucun depuis la V7.80). Six constats en deux lots proposés (V7.97 : les composants hérités d'un Character dans la liste Components, les Hit d'un Character à sa hauteur et à l'atterrissage, le message d'un Character non joueur ; V7.98 : la fiche « Dans UE » de « Le saut » sur le template, les notes sur le pivot d'un Static Mesh et la Box Collision neuve, docs) et trois questions. **Rien n'est lancé** : attendre ses réponses et son feu vert. Ensuite : la marche C de la 3D, sur son feu vert.
 
 **Pause demandée par Tristan le 28 novembre à 22 h 11 (« Met a jour le backlog quand tu a terminé ») : rien n'est en cours, tout est poussé et déployé (7.96.0, page de test à jour).** À la reprise : ses essais des V7.81 à V7.96 (« Ce qui attend Tristan », point 0), puis la **revue de la marche B** (V7.92 à V7.96), puis la marche C de la 3D (le personnage et la caméra d'UE), sur son feu vert à chaque fois.
 

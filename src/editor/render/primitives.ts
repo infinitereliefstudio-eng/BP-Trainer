@@ -118,3 +118,52 @@ export function bezierPoint(x1: number, y1: number, x2: number, y2: number, t: n
     y: u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2,
   };
 }
+
+/**
+ * The icon of a node's header, as UE's (UI-5, V7.89), centred on (x, y): an event (a diamond with its arrow),
+ * a function (« f »), a macro of flow control (a fork), a latent action (the clock).
+ */
+export function drawHeaderIcon(c: CanvasRenderingContext2D, icon: 'event' | 'function' | 'macro' | 'clock', x: number, y: number): void {
+  if (icon === 'clock') {
+    drawClock(c, x, y);
+    return;
+  }
+  c.save();
+  c.strokeStyle = '#ffffff';
+  c.fillStyle = '#ffffff';
+  c.lineWidth = 1.5;
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  if (icon === 'event') {
+    c.beginPath();
+    c.moveTo(x, y - 6.5);
+    c.lineTo(x + 6.5, y);
+    c.lineTo(x, y + 6.5);
+    c.lineTo(x - 6.5, y);
+    c.closePath();
+    c.stroke();
+    c.beginPath();
+    c.moveTo(x - 1.5, y - 2.8);
+    c.lineTo(x + 2.2, y);
+    c.lineTo(x - 1.5, y + 2.8);
+    c.closePath();
+    c.fill();
+  } else if (icon === 'function') {
+    c.font = 'italic 700 15px Georgia, "Times New Roman", serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('f', x, y + 0.5);
+  } else {
+    c.beginPath();
+    c.moveTo(x - 6.5, y);
+    c.lineTo(x - 1.5, y);
+    c.lineTo(x + 5, y - 5);
+    c.moveTo(x - 1.5, y);
+    c.lineTo(x + 5, y + 5);
+    c.stroke();
+    c.beginPath();
+    c.arc(x - 1.5, y, 1.8, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+}

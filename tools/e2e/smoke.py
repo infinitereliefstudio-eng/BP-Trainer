@@ -24,7 +24,7 @@ OPEN = """(name) => { const s = window.bpStore; s.openClass(s.project.classes.fi
 # UI-4 (V7.76): every visible button of the editor's bars is UE (named here), app or touch (data-origin).
 AUDIT = """() => {
   const ue = new Set(['Compile', 'Save', 'Find', 'Class Settings', 'Class Defaults', 'Play', 'Stop', 'Viewport', 'Designer', 'Graph',
-    'Construction Script', 'Event Graph', '+ Place Actors', 'Content Drawer', 'Compiler Results', 'Output Log', 'Debug', 'Find Results',
+    'Construction Script', 'Event Graph', 'Browse', 'Hide Unrelated', '+ Place Actors', 'Content Drawer', 'Compiler Results', 'Output Log', 'Debug', 'Find Results',
     'Pause', 'Reprendre', 'Avancer d’une frame', 'Continuer', 'Nœud suivant',
     'Perspective', 'Top', 'Bottom', 'Left', 'Right', 'Front', 'Back', 'Lit', 'Unlit', 'Wireframe',
     'Select', 'Move', 'Rotate', 'Scale', 'World', 'Local', 'Grid Snap', 'Rotation Snap', 'Scale Snap',
@@ -178,8 +178,9 @@ async def main():
             const ws = r('.workspace'), bar = r('.bottom-bar'), rail = r('.fab-rail'), plus = r('.fab.primary');
             return { graph: bar.top - ws.top, rail: rail.bottom, plus: plus.top, plusBottom: plus.bottom, bar: bar.top };
         }""")
-        if room['graph'] < 240:
-            errs.append(f'Graphe : {room["graph"]:.0f} px de haut en paysage, 240 attendus au moins')
+        # UI-5 (V7.88): the graph tabs have their own row, as in UE (Tristan's choice): 26 px less than the 240 of V7.31.
+        if room['graph'] < 214:
+            errs.append(f'Graphe : {room["graph"]:.0f} px de haut en paysage, 214 attendus au moins')
         if room['rail'] > room['plus'] or room['plusBottom'] > room['bar']:
             errs.append(f'Boutons flottants : la colonne ou le + se chevauchent ({room})')
         await page.evaluate(OPEN, 'BP_Generateur')

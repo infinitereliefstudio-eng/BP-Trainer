@@ -19,6 +19,7 @@ import { GestureController, type GestureHost } from './gestures';
 import { hitTest, nodesInRect, type Hit } from './hit';
 import { graphBounds, layoutGraph, type NodeGeom } from './layout';
 import { renderScene, type DebugOverlay, type WireDrag } from './render/renderer';
+import { graphLabel } from './render/marks';
 import type { PlaySession } from './world/playSession';
 import { BOTTOM_BAR, FAB_RAIL, READABLE_ZOOM } from './framing';
 
@@ -168,6 +169,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, Props>(function GraphCa
         rect: l.rect,
         errorNodes,
         debug: debugOverlay(),
+        marks: { crumb: `${store.cls.name} › ${graphLabel(store.graph.name, store.graph.kind)}` },
       },
       l.size.dpr,
     );

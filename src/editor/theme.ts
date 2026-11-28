@@ -31,10 +31,27 @@ export const HEADER_COLOR: Record<NodeKind, [string, string]> = {
   comment: ['#3a3a3a', '#2a2a2a'],
 };
 
+/**
+ * The icon of a node's header, as UE's (UI-5, V7.89): an event, a function (« f »: called, pure or its entry),
+ * a macro of flow control (Branch, Sequence…), the clock of a latent action (Delay…).
+ */
+export type HeaderIcon = 'event' | 'function' | 'macro' | 'clock';
+export const HEADER_ICON: Partial<Record<NodeKind, HeaderIcon>> = {
+  event: 'event',
+  function: 'function',
+  pure: 'function',
+  entry: 'function',
+  flow: 'macro',
+  latent: 'clock',
+};
+/** Room the icon takes before the title. */
+export const HEADER_ICON_W = 22;
+
 export const GRAPH = {
-  background: '#262626',
-  gridMinor: '#2f2f2f',
-  gridMajor: '#1a1a1a',
+  // UE 5.8's graph: a darker ground, fine minor lines, darker major ones (UI-5, V7.89).
+  background: '#212121',
+  gridMinor: '#2a2a2a',
+  gridMajor: '#151515',
   nodeBody: 'rgba(16,16,16,0.94)',
   nodeBorder: '#050505',
   selected: '#f2a516',

@@ -61,7 +61,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .panel-scroll { flex: 1; overflow-y: auto; padding-bottom: 24px; -webkit-overflow-scrolling: touch; }
 
 .mb-section { border-bottom: 1px solid var(--line); }
-.mb-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; background: var(--recessed); font-weight: 700; font-size: var(--fs-sm); text-transform: none; }
+.mb-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; background: var(--recessed); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.04em; }
 .mb-add { width: 34px; height: 30px; border-radius: var(--radius); background: #2a3a2a; border: 1px solid #3d5a3d; font-size: calc(20px * var(--ts)); line-height: 1; }
 .mb-row { display: flex; align-items: center; gap: 4px; padding-right: 6px; min-height: var(--tap); }
 .mb-row.selected { background: var(--accent-soft); }
@@ -572,12 +572,10 @@ select.field { padding-right: 4px; }
 .doc-tab.level .doc-icon { color: #97c459; }
 .toolbar.bp-toolbar, .toolbar.level-toolbar { height: var(--tb-h); }
 .toolbar .tb { height: var(--tb-btn); }
-.graph-tabs .tab { height: var(--tb-btn); }
 /* Review of 19 November (I1): buttons keep their whole label (« Class Settings », not « Class Settinc »); the bar scrolls when it is too narrow. */
 .toolbar > * { flex-shrink: 0; }
 @media (max-width: 960px) {
   .toolbar.bp-toolbar .tb, .toolbar.level-toolbar .tb { padding: 0 7px; gap: 4px; font-size: var(--fs-sm); }
-  .toolbar .graph-tabs .tab { padding: 0 7px; font-size: var(--fs-sm); }
   .toolbar .tb-sep { margin: 0 2px; }
 }
 .editor-body { flex: 1; min-height: 0; display: flex; }
@@ -701,7 +699,7 @@ select.field { padding-right: 4px; }
 /* ------------------------------------------- Compact landscape (V7.31): a phone held sideways, about 370 to 430 px high.
    Every bar gets thinner so the graph keeps about two thirds of the height; nothing changes on a larger screen. */
 @media (orientation: landscape) and (max-height: 480px) {
-  :root { --doc-h: 32px; --tb-h: 34px; --tb-btn: 28px; --goal-h: 30px; --bottom-h: 28px; --fab: 36px; }
+  :root { --doc-h: 32px; --tb-h: 34px; --tb-btn: 28px; --goal-h: 30px; --bottom-h: 28px; --fab: 36px; --gtab-h: 26px; }
   .doc-home { width: 32px; }
   .goal-strip { padding-top: 0; padding-bottom: 0; }
   .edge-handle { width: 22px; }
@@ -957,3 +955,28 @@ select.field { padding-right: 4px; }
   .finish-badge { width: 30px; height: 30px; }
 }
 .finish-actions .finish-next { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* UI-5 (V7.88): the Blueprint editor as UE 5.8's. The graph tabs on their own row under the toolbar, as UE's
+   document tabs (Tristan's choice of 28 November: the graph gives up this row's height); the Debug Object at the
+   right of the toolbar; labels of the secondary buttons hidden on a phone, as UE's small toolbar icons. */
+.graph-tabs { height: var(--gtab-h); flex: none; display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: #141517;
+  border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.graph-tabs::-webkit-scrollbar { display: none; }
+.graph-tabs .tab.gtab { height: auto; padding: 0; display: flex; align-items: stretch; flex: none; border-bottom: 2px solid transparent; color: var(--muted); }
+.graph-tabs .tab.gtab.active { background: var(--panel); border-bottom-color: var(--accent); color: var(--text); }
+.gtab-main { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; color: inherit; font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
+.gtab-main:disabled { opacity: 0.45; }
+.gtab-close { width: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.gtab-close:active, .gtab-main:active { background: var(--btn-press); }
+.debug-object { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); margin-left: 4px; }
+.debug-object .field.small-field { max-width: 200px; min-width: 0; }
+.level-toolbar .tb-label { display: none; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .bp-toolbar .tb-label { display: none; }
+  .debug-object .field.small-field { max-width: 128px; height: 26px; }
+  .debug-object .icon { display: none; }
+}
+/* UI-5 (V7.89): My Blueprint and Components as UE 5.8's: a search field each, « + Add », « (Self) ». */
+.mb-search { padding: 6px 8px; }
+.mb-search .field { width: 100%; height: 32px; }
+.mb-add.labelled { width: auto; padding: 0 10px; font-size: var(--fs-sm); font-weight: 700; }

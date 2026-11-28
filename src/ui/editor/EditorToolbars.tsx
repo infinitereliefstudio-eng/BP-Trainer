@@ -1,19 +1,19 @@
 /**
  * The second row: the toolbar of the editor shown, as in UE. The Blueprint
- * editor has Compile, Save, Find, Class Settings, Class Defaults and Play, then
- * the Viewport tab (a Widget Blueprint: its Designer) and its graph tabs (Construction Script, Event Graph, the function opened).
+ * editor has Compile, Save, Browse, Find, Hide Unrelated, Class Settings, Class Defaults, Play and the Debug
+ * Object (UI-5, V7.88); its graph tabs are on the row below (GraphTabs.tsx).
  * The level editor has UE 5.8's main toolbar (UI-6, V7.80): Save, Selection Mode, Quick Add, Blueprints, Cinematics,
  * Play and its options, Platforms, Settings.
  */
 import type { ComponentChildren } from 'preact';
 import type { CompileStatus } from '@core/compiler/validate';
-import { familyOf } from '@core/model/project';
-import { ensureConstructionScript } from '@core/operations/constructionOps';
+import type { PlaySession } from '@editor/world/playSession';
 import { saveProject } from '@storage/persistence';
 import { useStore } from '../hooks';
 import { Icon } from '../widgets/icons';
 import { origin, type UeHint } from '../origins';
 import type { MenuItem } from '../overlayTypes';
+import { DebugObject } from './DebugObject';
 
 const COMPILE_ICON: Record<CompileStatus, { icon: string; cls: string; title: string }> = {
   dirty: { icon: '?', cls: 'st-dirty', title: 'À compiler' },
@@ -21,6 +21,8 @@ const COMPILE_ICON: Record<CompileStatus, { icon: string; cls: string; title: st
   warning: { icon: '!', cls: 'st-warn', title: 'Compilé avec des avertissements' },
   error: { icon: '✕', cls: 'st-error', title: 'Erreurs de compilation' },
 };
+
+const NOT_HERE = 'pas simulé dans l’appli';
 
 interface Common {
   playing: boolean;
@@ -39,8 +41,9 @@ function SaveButton({ saveKey }: { saveKey: string }) {
           .then(() => store.info('Projet enregistré sur cet appareil.'))
           .catch(() => store.error('Enregistrement impossible.'))
       }
+      title="Save"
     >
-      Save
+      <Icon name="save" /> <span class="tb-label">Save</span>
     </button>
   );
 }
@@ -57,76 +60,43 @@ function PlayButton({ playing, onPlay, onStop }: Common) {
   );
 }
 
+/**
+ * The Blueprint editor's toolbar as in UE 5.8 (UI-5, V7.88): icon and label, no frame. Compile with its state,
+ * Save, Browse (the Content Drawer), Find, Hide Unrelated (greyed: not simulated), Class Settings, Class
+ * Defaults, Play; the Debug Object at the right. The graph tabs are on their own row below (GraphTabs.tsx).
+ */
 export function BlueprintToolbar(
-  p: Common & { onClassSettings: () => void; onClassDefaults: () => void; onFind: () => void; viewport: boolean; onViewport: () => void; onGraph: () => void },
+  p: Common & { onClassSettings: () => void; onClassDefaults: () => void; onFind: () => void; onBrowse: () => void; session?: PlaySession },
 ) {
   const store = useStore();
-  const cls = store.cls;
   const st = COMPILE_ICON[store.compileStatus];
-  const construction = cls.graphs.find((g) => g.kind === 'construction');
-  const events = cls.graphs.filter((g) => g.kind === 'event');
-  const current = store.graph;
   return (
     <header class="toolbar bp-toolbar">
       <button class={`tb ${st.cls}`} disabled={p.playing} onClick={() => store.compile()} title={st.title}>
         <span class="badge">{st.icon}</span> Compile
       </button>
       <SaveButton saveKey={p.saveKey} />
+      <button class="tb" disabled={p.playing} onClick={p.onBrowse} title="Browse : montre ce Blueprint dans le Content Drawer">
+        <Icon name="folder" /> <span class="tb-label">Browse</span>
+      </button>
+      <span class="tb-sep" />
       <button class="tb" onClick={p.onFind} title="Find in Blueprint (Find Results)">
         <Icon name="search" /> Find
       </button>
+      <button class="tb" disabled title={`Hide Unrelated : ${NOT_HERE}`} aria-label="Hide Unrelated">
+        <Icon name="hide" /> <span class="tb-label">Hide Unrelated</span>
+      </button>
+      <span class="tb-sep" />
       <button class="tb" disabled={p.playing} onClick={p.onClassSettings}>
-        Class Settings
+        <Icon name="settings" /> Class Settings
       </button>
       <button class="tb" disabled={p.playing} onClick={p.onClassDefaults}>
-        Class Defaults
+        <Icon name="sliders" /> Class Defaults
       </button>
-      <PlayButton {...p} />
       <span class="tb-sep" />
-      <div class="tabs graph-tabs" role="tablist">
-        {familyOf(cls.parent) === 'widget' && (
-          <button role="tab" class={`tab${p.viewport ? ' active' : ''}`} disabled={p.playing} onClick={p.onViewport}>
-            Designer
-          </button>
-        )}
-        {familyOf(cls.parent) === 'actor' && (
-          <button role="tab" class={`tab${p.viewport ? ' active' : ''}`} disabled={p.playing} onClick={p.onViewport}>
-            Viewport
-          </button>
-        )}
-        {familyOf(cls.parent) === 'actor' && (
-          <button
-            role="tab"
-            class={`tab${current.kind === 'construction' && !p.viewport ? ' active' : ''}`}
-            onClick={() => {
-              p.onGraph();
-              // Every Blueprint has one in UE; here it is created the first time it is opened.
-              const g = construction ?? store.apply('Ouvrir le Construction Script', (c) => ensureConstructionScript(c));
-              store.openGraph(g.id);
-            }}
-          >
-            Construction Script
-          </button>
-        )}
-        {events.map((g) => (
-          <button
-            key={g.id}
-            role="tab"
-            class={`tab${current.id === g.id && !p.viewport ? ' active' : ''}`}
-            onClick={() => {
-              p.onGraph();
-              if (current.id !== g.id) store.openGraph(g.id);
-            }}
-          >
-            {g.name === 'EventGraph' ? 'Event Graph' : g.name}
-          </button>
-        ))}
-        {current.kind === 'function' && (
-          <button role="tab" class={`tab${p.viewport ? '' : ' active'}`} onClick={p.onGraph}>
-            {current.name}
-          </button>
-        )}
-      </div>
+      <PlayButton {...p} />
+      <span class="tb-spacer" />
+      <DebugObject session={p.session} />
     </header>
   );
 }
@@ -143,7 +113,6 @@ export interface LevelToolbarMenus {
   onView3d: (on: boolean) => void;
 }
 
-const NOT_HERE = 'pas simulé dans l’appli';
 const under = (e: Event) => {
   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
   return [r.left, r.bottom] as const;

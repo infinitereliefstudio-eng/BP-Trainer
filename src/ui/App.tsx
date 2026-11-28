@@ -57,6 +57,7 @@ import { playOrder, setView3d, view3d } from './playSettings';
 import { DocumentTabs } from './editor/DocumentTabs';
 import { BottomBar } from './editor/BottomBar';
 import { BlueprintToolbar, EdgeHandle, LevelToolbar } from './editor/EditorToolbars';
+import { GraphTabs } from './editor/GraphTabs';
 import { Icon, SelectionIcon } from './widgets/icons';
 import { Toasts } from './widgets/Toasts';
 import { type LessonHelp, resetLesson, type Workspace, type WorkspaceRef } from './workspace';
@@ -130,6 +131,21 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
   }, [store.classId]);
   const openTabs = tabs.filter((id) => store.project.classes.some((c) => c.id === id));
   const [details, setDetails] = useState(false);
+  // UI-5 (V7.88): the function graphs opened in each Blueprint keep their tab until it is closed, as in UE.
+  const [graphTabs, setGraphTabs] = useState<Record<string, string[]>>({});
+  useEffect(() => {
+    const g = store.graph;
+    if (g.kind !== 'function') return;
+    setGraphTabs((t) => ((t[store.classId] ?? []).includes(g.id) ? t : { ...t, [store.classId]: [...(t[store.classId] ?? []), g.id] }));
+  }, [store.classId, store.graphId]);
+  const closeGraphTab = (graphId: string) => {
+    const rest = (graphTabs[store.classId] ?? []).filter((id) => id !== graphId);
+    setGraphTabs((t) => ({ ...t, [store.classId]: rest }));
+    if (store.graphId !== graphId) return;
+    // The tab shown is closed: the last opened one, else the Event Graph.
+    const back = rest.at(-1) ?? store.cls.graphs.find((g) => g.kind === 'event')?.id;
+    if (back) store.openGraph(back);
+  };
   // The level editor's right drawer: UE's Outliner and Details, one tab each on a phone.
   const [levelPanel, setLevelPanel] = useState<'outliner' | 'details'>('outliner');
   const [centerOn, setCenterOn] = useState<{ id: string; n: number } | undefined>(undefined);
@@ -425,27 +441,36 @@ function Shell({ workspace, lesson, alternative, solution, lessonDone, onHome, o
         }
       />
       {view === 'graph' ? (
-        <BlueprintToolbar
-          playing={playing}
-          saveKey={workspace.key}
-          onPlay={play}
-          onStop={stop}
-          onClassSettings={() => {
-            store.setFocus({ kind: 'class' });
-            openDetails();
-          }}
-          onClassDefaults={() => {
-            store.setFocus({ kind: 'classDefaults' });
-            openDetails();
-          }}
-          onFind={() => openFind()}
-          viewport={viewport && !playing}
-          onViewport={() => {
-            setView('graph');
-            setViewport(true);
-          }}
-          onGraph={() => setViewport(false)}
-        />
+        <>
+          <BlueprintToolbar
+            playing={playing}
+            saveKey={workspace.key}
+            onPlay={play}
+            onStop={stop}
+            onClassSettings={() => {
+              store.setFocus({ kind: 'class' });
+              openDetails();
+            }}
+            onClassDefaults={() => {
+              store.setFocus({ kind: 'classDefaults' });
+              openDetails();
+            }}
+            onFind={() => openFind()}
+            onBrowse={() => setOverlay({ kind: 'content' })}
+            session={session ?? undefined}
+          />
+          <GraphTabs
+            playing={playing}
+            viewport={viewport && !playing}
+            onViewport={() => {
+              setView('graph');
+              setViewport(true);
+            }}
+            onGraph={() => setViewport(false)}
+            opened={graphTabs[store.classId] ?? []}
+            onClose={closeGraphTab}
+          />
+        </>
       ) : (
         <LevelToolbar
           playing={playing}

@@ -8,7 +8,7 @@ import type { NodeContext, NodeDefinition, NodeStyle, PinSpec } from '@core/node
 import { COMMENT_MIN } from '@core/nodes/library/organization';
 import { getDefinition, nodeTitle, pinValue, resolvePins } from '@core/nodes/registry';
 import { formatValue } from '@core/types/values';
-import { METRICS } from './theme';
+import { HEADER_ICON, HEADER_ICON_W, METRICS } from './theme';
 
 export type Measure = (text: string, font: string) => number;
 
@@ -127,8 +127,9 @@ export function layoutNode(
   let rightW = 0;
   for (const p of outs) rightW = Math.max(rightW, (p.hideName ? 0 : measure(p.name, METRICS.labelFont)) + 18);
 
-  const latentExtra = def?.kind === 'latent' ? 22 : 0;
-  const titleW = measure(title, METRICS.font) + padX * 2 + latentExtra;
+  // The header's icon (UI-5, V7.89; the clock of latent nodes before it) comes before the title.
+  const iconExtra = def && HEADER_ICON[def.kind] ? HEADER_ICON_W : 0;
+  const titleW = measure(title, METRICS.font) + padX * 2 + iconExtra;
   const w = Math.ceil(Math.max(minW, titleW, padX * 2 + leftW + rightW + 24));
   const h = headerH + 6 + rows * rowH + 8;
 

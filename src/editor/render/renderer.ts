@@ -9,6 +9,7 @@ import { Camera, type Point } from '../camera';
 import { pinWorld, type NodeGeom } from '../layout';
 import { GRAPH, METRICS } from '../theme';
 import { drawNode } from './drawNode';
+import { drawMarks, type Marks } from './marks';
 import { bezierPoint, pinColor, wirePath } from './primitives';
 
 export interface WireDrag {
@@ -32,6 +33,8 @@ export interface Scene {
   rect?: { x0: number; y0: number; x1: number; y1: number };
   errorNodes: Set<string>;
   debug?: DebugOverlay;
+  /** UE's breadcrumb, zoom level and watermark (UI-5, V7.89). */
+  marks?: Omit<Marks, 'zoom'>;
 }
 
 /** What the debugger adds on top of a graph: breakpoints, paused node, exec glow. */
@@ -49,6 +52,10 @@ export function renderScene(c: CanvasRenderingContext2D, s: Scene, dpr: number):
   c.fillStyle = GRAPH.background;
   c.fillRect(0, 0, s.width, s.height);
   drawWorld(c, s, s.camera, dpr);
+  if (s.marks) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawMarks(c, { ...s.marks, zoom: s.camera.zoom }, s.width, s.height);
+  }
 
   if (s.rect) {
     const { x0, y0, x1, y1 } = s.rect;

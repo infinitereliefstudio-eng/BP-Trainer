@@ -1,8 +1,8 @@
 /** Paints one node, in world coordinates (the caller applies the camera). */
 import type { PinSpec } from '@core/nodes/definition';
 import type { NodeGeom } from '../layout';
-import { GRAPH, HEADER_COLOR, METRICS } from '../theme';
-import { drawClock, drawPin, pinColor, roundRect } from './primitives';
+import { GRAPH, HEADER_COLOR, HEADER_ICON, HEADER_ICON_W, METRICS } from '../theme';
+import { drawHeaderIcon, drawPin, pinColor, roundRect } from './primitives';
 
 export interface NodePaintState {
   selected: boolean;
@@ -50,13 +50,20 @@ export function drawNode(c: CanvasRenderingContext2D, g: NodeGeom, s: NodePaintS
     c.clip();
     c.fillStyle = grad;
     c.fillRect(x, y, g.w, g.headerH);
+    const sheen = c.createLinearGradient(x, y, x, y + g.headerH);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+    sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
+    c.fillStyle = sheen;
+    c.fillRect(x, y, g.w, g.headerH);
     c.restore();
     c.fillStyle = GRAPH.text;
     c.font = METRICS.font;
     c.textBaseline = 'middle';
     c.textAlign = 'left';
-    const tx = x + METRICS.padX + (g.def.kind === 'latent' ? 20 : 0);
-    if (g.def.kind === 'latent') drawClock(c, x + METRICS.padX + 7, y + g.headerH / 2);
+    // The header's icon, as UE's (UI-5, V7.89), and a light sheen on the top half of the header.
+    const icon = HEADER_ICON[g.def.kind];
+    const tx = x + METRICS.padX + (icon ? HEADER_ICON_W - 2 : 0);
+    if (icon) drawHeaderIcon(c, icon, x + METRICS.padX + 7, y + g.headerH / 2);
     c.fillText(g.title, tx, y + g.headerH / 2 + 0.5);
   } else if (g.style === 'compact') {
     c.fillStyle = 'rgba(255,255,255,0.35)';

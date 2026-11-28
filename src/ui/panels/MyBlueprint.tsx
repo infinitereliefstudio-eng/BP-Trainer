@@ -1,5 +1,10 @@
-/** Left drawer: Components, then My Blueprint (graphs, variables…). */
-import type { ComponentChildren } from 'preact';
+/**
+ * Left drawer: Components, then My Blueprint (graphs, variables…). As UE 5.8's (UI-5, V7.89): each panel has its
+ * search field, Components its « + Add » and the Blueprint itself first as « BP_… (Self) » (its Class Defaults),
+ * My Blueprint its sections in capitals, each with its +, Macros included (not simulated).
+ */
+import { createContext, type ComponentChildren } from 'preact';
+import { useContext, useState } from 'preact/hooks';
 import { COMPONENT_LABEL, familyOf, isSceneComponent, type Component, type ComponentKind } from '@core/model/project';
 import { addActorComponent, addComponent, addDispatcher, addVariable } from '@core/operations/classOps';
 import { ensureConstructionScript } from '@core/operations/constructionOps';
@@ -19,8 +24,18 @@ interface Props {
 
 const ADDABLE: ComponentKind[] = ['StaticMesh', 'PointLight', 'BoxCollision', 'TextRender', 'Widget', 'Scene'];
 
+/** The text typed in the search field of the panel a row belongs to: a row that does not match is not shown. */
+const Search = createContext('');
+const fold = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
   const store = useStore();
+  const [compQuery, setCompQuery] = useState('');
+  const [mbQuery, setMbQuery] = useState('');
   const cls = store.cls;
   const focus = store.focus;
 
@@ -101,13 +116,24 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
   return (
     <div class="panel-scroll">
       {familyOf(cls.parent) === 'actor' && (
+        <Search.Provider value={fold(compQuery)}>
         <Section
         title="Components"
+        addLabel="+ Add"
         onAdd={(e) => {
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
           addComp(r.left, r.bottom);
         }}
       >
+        <SearchField label="Search Components" value={compQuery} onInput={setCompQuery} />
+        <Row
+          label={`${cls.name} (Self)`}
+          selected={focus.kind === 'classDefaults'}
+          onClick={() => {
+            store.setFocus({ kind: 'classDefaults' });
+            onOpenDetails();
+          }}
+        />
         {tree(view.components.filter(isSceneComponent)).map(({ c, depth }) => {
           const mine = cls.components.some((o) => o.id === c.id);
           return (
@@ -140,9 +166,12 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
             );
           })}
       </Section>
+        </Search.Provider>
       )}
 
+      <Search.Provider value={fold(mbQuery)}>
       <div class="panel-title">My Blueprint</div>
+      <SearchField label="Search My Blueprint" value={mbQuery} onInput={setMbQuery} />
       <Section title="Graphs">
         {cls.graphs
           .filter((g) => g.kind === 'event')
@@ -225,6 +254,10 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
           ))}
         </Section>
       )}
+
+      <Section title="Macros" onAdd={() => store.info('Macros : pas simulées dans l’appli. Dans UE, une macro regroupe des nœuds avec ses propres sorties d’exécution, comme Branch ou For Each Loop.')}>
+        <p class="hint">Pas de macros dans l’appli : Branch, For Each Loop… sont des nœuds tout faits.</p>
+      </Section>
 
       <Section title="Variables" onAdd={addVar}>
         {cls.variables.length === 0 && !(cls.widgets ?? []).some((w) => w.isVariable) && <p class="hint">Touche + pour créer une variable.</p>}
@@ -336,6 +369,15 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
           }),
         )}
       </Section>
+      </Search.Provider>
+    </div>
+  );
+}
+
+function SearchField({ label, value, onInput }: { label: string; value: string; onInput: (v: string) => void }) {
+  return (
+    <div class="mb-search">
+      <input class="field" type="search" placeholder="Search" aria-label={label} value={value} onInput={(e) => onInput((e.target as HTMLInputElement).value)} />
     </div>
   );
 }
@@ -354,6 +396,8 @@ function tree(list: Component[]): { c: Component; depth: number }[] {
 
 function Section(props: {
   title: string;
+  /** « + Add » for Components, as UE; « + » elsewhere. */
+  addLabel?: string;
   onAdd?: (e: MouseEvent) => void;
   note?: string;
   children?: ComponentChildren;
@@ -363,8 +407,8 @@ function Section(props: {
       <div class="mb-head">
         <span>{props.title}</span>
         {props.onAdd && (
-          <button class="mb-add" aria-label={`Ajouter dans ${props.title}`} onClick={props.onAdd}>
-            +
+          <button class={`mb-add${props.addLabel ? ' labelled' : ''}`} aria-label={`Ajouter dans ${props.title}`} onClick={props.onAdd}>
+            {props.addLabel ?? '+'}
           </button>
         )}
       </div>
@@ -383,6 +427,8 @@ function Row(props: {
   onClick: () => void;
   actions?: { label: string; onClick: () => void }[];
 }) {
+  const query = useContext(Search);
+  if (query && !fold(`${props.label} ${props.sub ?? ''}`).includes(query)) return null;
   return (
     <div class={`mb-row${props.selected ? ' selected' : ''}`} style={{ paddingLeft: `${12 + (props.indent ?? 0) * 14}px` }}>
       <button class="mb-main" onClick={props.onClick}>

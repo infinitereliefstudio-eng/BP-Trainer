@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.87)
+## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.89)
+
+**28 novembre, 18 h 37 : UI-5 lancée et faite** (« Tu peux lancer »), en deux versions, tout est poussé et déployé (7.89.0) : **V7.88** (la barre du Blueprint Editor d'UE 5.8 en icônes, Browse, Hide Unrelated grisé, Debug Object ; les onglets de graphes sur leur propre ligne, choix de Tristan) et **V7.89** (fil d'Ariane, Zoom, filigrane BLUEPRINT, icônes d'en-tête des nœuds ; My Blueprint avec recherches, « + Add », « (Self) », Macros). **La phase 3 de la feuille de route est terminée.** **À la reprise** : ses essais des V7.81 à V7.89, puis la **revue de l'interface** (V7.84 à V7.89), puis la marche B de la 3D, sur son feu vert à chaque fois.
 
 **28 novembre, 17 h 12 : UI-3 lancée et faite** (« Tu peux passer a la suite »), en deux versions, tout est poussé et déployé (7.87.0) : **V7.86** (la fiche de leçon en panneau à droite de l'éditeur, le graphe visible et utilisable à gauche, Agrandir, par le bas en portrait) et **V7.87** (l'écran de fin d'étape : bilan court, À retenir, Le refaire dans UE5, Étape suivante, Revoir ma solution, Bilan détaillé). **À la reprise** : ses essais des V7.81 à V7.87, puis **UI-5** (Blueprint Editor façon UE 5.8), puis la revue de la phase 3, sur son feu vert à chaque fois.
 
@@ -38,6 +40,8 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 | Lot 2 : durée de chaque jalon et du projet (plus de « ≈ 120 min »), L'atelier en deux jalons, solutions en fonctions (Recalculer à variables locales, Passe, Appliquer ; PrendreFusibles, Remplissage), fusibles du Réveil qui ne reviennent plus, GameMode des niveaux de menu, projets renumérotés X1 à X5, docs | V7.74 | **fait** |
 | [Feuille de route interface et 3D](FEUILLE_DE_ROUTE_3D_UI.md), UI-1 : jetons (palette Starship d'UE5, tailles de texte, espacements, rayons), aspect plat comme UE, un seul jeu d'icônes SVG, Réglages › Taille du texte, `panels.css` enfin chargé | V7.75 | **fait** |
 | UI-4 : les trois familles de l'éditeur (comme UE / ajout de l'appli en ambre / geste tactile en pointillé, appui long = l'équivalent dans UE), avertissements au jaune d'UE, « Vue UE pure », [INTERFACE_FAMILLES.md](INTERFACE_FAMILLES.md) | V7.76 | **fait** |
+| UI-5, seconde partie : le graphe façon UE 5.8 (fil d'Ariane, Zoom, filigrane BLUEPRINT, icônes d'en-tête, reflet, grille plus sombre, `editor/render/marks.ts`) ; My Blueprint (recherches, « + Add », « (Self) », Macros) | V7.89 | **fait** |
+| UI-5, première partie : la barre du Blueprint Editor d'UE 5.8 (icône et libellé, Browse, Hide Unrelated grisé, Debug Object) ; les onglets de graphes sur leur ligne (choix de Tristan), les fonctions ouvertes gardent leur onglet | V7.88 | **fait** |
 | UI-3, seconde partie : l'**écran de fin d'étape** après un Vérifier réussi (`lesson/FinishScreen.tsx`, `core/lessons/finish.ts`) : objectifs, aide utilisée, essais, étoiles et points à regarder, À retenir et Défi, Le refaire dans UE5 ; Étape suivante, Revoir ma solution, Bilan détaillé (Lire le jalon suivant, Retour à la file) | V7.87 | **fait** |
 | UI-3, première partie : la **fiche de leçon en panneau** à droite comme Details, hors des couches modales (le graphe reste utilisable), Agrandir, par le bas en portrait, « Montre-moi » qui centre le nœud à côté | V7.86 | **fait** |
 | UI-2, seconde partie : le parcours en niveaux et **chapitres** repliables (`core/lessons/chapters.ts`, 34 chapitres), Tout déplier, recherche (titre, situation, code, notions, chapitre ; sans accents), filtres État (dont À reprendre), Format, Durée, légende des codes | V7.85 | **fait** |
@@ -410,7 +414,7 @@ Ce que le chantier laisse de côté, du plus utile au moins utile pour un jeu so
 | Taille du texte réglable | Les valeurs sur les pins sont petites. Depuis la V7.31, le cadrage ne descend plus sous le zoom 0,7 (au lieu de 0,6) : à reprendre si ce n'est pas assez | ★ | S à M |
 | Palette : favoris | Épingler ses nœuds préférés (les récents existent) | ★ | S |
 | Niveau : tourner un acteur au doigt | Aujourd'hui par Details | ★ | S à M |
-| Icônes des nœuds | Rapprocher encore le dessin de celui d'UE | ★ | S à M |
+| ~~Icônes des nœuds~~ **fait en V7.89** (UI-5 : icônes d’en-tête, reflet, grille plus sombre) | Rapprocher encore le dessin de celui d'UE | ★ | S à M |
 | Accessibilité du graphe | Le Canvas n'expose ni nœuds ni fils aux lecteurs d'écran ; une liste de nœuds navigable servirait aussi à chercher et diagnostiquer | ★ | M |
 | Blueprint ouvert au départ d'une étape | Remarqué le 19 novembre (smoke, V7.30 comme V7.32) : « Débogue D15 — Les meubles sur une grille tournée » s'ouvre sur l'Event Graph vide de BP_Sol, alors que le graphe à réparer est dans BP_Poseur. Les étapes n'indiquent pas quel Blueprint montrer d'abord : vérifier les autres étapes à plusieurs Blueprints, et au besoin donner à chaque étape son Blueprint de départ | ★★ | S |
 | Retouches | Save d'un projet d'essai qui enregistre pour rien ; force des vibrations. (Faits en V7.32 : menu ⋮, « 0 » du Timeline, en-tête de l'accueil en paysage, contrôles de Play qui recouvraient le niveau) | ★ | S |

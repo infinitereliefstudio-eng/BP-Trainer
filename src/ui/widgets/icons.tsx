@@ -46,7 +46,14 @@ export type IconName =
   | 'platforms'
   | 'eject'
   | 'book'
-  | 'filter';
+  | 'filter'
+  | 'save'
+  | 'folder'
+  | 'hide'
+  | 'sliders'
+  | 'bug'
+  | 'graph'
+  | 'function';
 
 /** Each icon on a 20 × 20 grid: strokes (`s`) drawn 1.6 wide, and filled shapes (`f`). */
 const PATHS: Record<IconName, { s?: string; f?: string }> = {
@@ -90,6 +97,13 @@ const PATHS: Record<IconName, { s?: string; f?: string }> = {
   eject: { f: 'M10 4 L16 11 H4 Z M4 13.5 H16 V16 H4 Z' },
   book: { s: 'M3 4.5 H8 a2 2 0 0 1 2 2 V16.5 a1.6 1.6 0 0 0 -1.6 -1.6 H3 Z M17 4.5 H12 a2 2 0 0 0 -2 2 V16.5 a1.6 1.6 0 0 1 1.6 -1.6 H17 Z' },
   filter: { s: 'M3 4.5 H17 L11.6 10.6 V16 L8.4 14.4 V10.6 Z' },
+  save: { s: 'M3.5 3.5 H13.5 L16.5 6.5 V16.5 H3.5 Z M6.5 3.5 V7.5 H12.5 V3.5 M6 16.5 V11.5 H14 V16.5' },
+  folder: { s: 'M2.5 5 H8 L9.5 6.8 H17.5 V15.5 H2.5 Z M2.5 8.8 H17.5' },
+  hide: { s: 'M2.5 10 C5 5.5 15 5.5 17.5 10 C15 14.5 5 14.5 2.5 10 Z M10 7.8 a2.2 2.2 0 1 0 0.01 0 Z M3.5 16.5 L16.5 3.5' },
+  sliders: { s: 'M4 4 V16 M10 4 V16 M16 4 V16', f: 'M2.4 10.5 H5.6 V13.5 H2.4 Z M8.4 5.5 H11.6 V8.5 H8.4 Z M14.4 11.5 H17.6 V14.5 H14.4 Z' },
+  bug: { s: 'M10 6.5 a3.8 4.6 0 1 0 0.01 0 Z M10 6.5 V15.6 M6.2 11 H3 M17 11 H13.8 M6.6 7.8 L4 5.8 M13.4 7.8 L16 5.8 M6.6 14.2 L4 16.2 M13.4 14.2 L16 16.2 M8 4.5 L7 2.8 M12 4.5 L13 2.8' },
+  graph: { s: 'M3 4 H8 V8 H3 Z M12 12 H17 V16 H12 Z M8 6 C11 6 9 14 12 14' },
+  function: { s: 'M13.5 3.5 C10.5 3 10 5 9.6 8 L8.4 15 C8 17 6.8 17.2 5 16.8 M6.5 8.5 H13' },
   cap: { s: 'M2 8 L10 4.5 L18 8 L10 11.5 Z M5.5 9.6 V13.2 C7.5 15.2 12.5 15.2 14.5 13.2 V9.6 M18 8 V12.5' },
   settings: {
     s: 'M10 7.2 a2.8 2.8 0 1 0 0.01 0 Z M10 2.5 V4.6 M10 15.4 V17.5 M2.5 10 H4.6 M15.4 10 H17.5 M4.7 4.7 L6.2 6.2 M13.8 13.8 L15.3 15.3 M4.7 15.3 L6.2 13.8 M13.8 6.2 L15.3 4.7',

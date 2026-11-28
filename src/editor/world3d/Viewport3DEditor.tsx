@@ -23,7 +23,8 @@ import { widgetNames } from '../world/worldRender';
 import { Gizmo } from './gizmo';
 import { GIZMO_HEIGHT, GizmoDrag, type Transform } from './gizmoDrag';
 import { type GizmoSettings, type Handle, normalizeYaw, snap } from './gizmoMath';
-import { meshHeight, WIDGET_HEIGHT } from './heights';
+import { locationZ } from '@core/model/heights';
+import { meshHeight } from './heights';
 import { HtmlLabels, type Label } from './htmlLabels';
 import { LevelScene, type ViewMode } from './levelScene';
 import { dropRenderer, makeRenderer } from './renderer';
@@ -111,8 +112,12 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
       if (!c) return undefined;
       const t = componentInActor(all(), id);
       const s = scaleOf(c.props);
+      // Its height in the actor (V7.92): the actor as played, whose components have their heights written.
+      const a = actor();
+      const rt = a.components.find((k) => k.id === id);
+      const z = rt ? componentTransform(a, rt).z : 0;
       // The gizmo's Scale is the component's own Relative Scale 3D, as in UE.
-      return { x: t.x, y: t.y, yaw: t.yaw, scaleX: s.x, scaleY: s.y, scaleZ: s.z };
+      return { x: t.x, y: t.y, z, yaw: t.yaw, scaleX: s.x, scaleY: s.y, scaleZ: s.z };
     };
 
     const placeGizmo = () => {
@@ -125,7 +130,7 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
       if (modeOf === 'Move' && !c?.parent) modeOf = undefined;
       if (!c || !t || !modeOf) return gizmo.place(undefined, 0, 0, 0, 0, 1);
       const yaw = modeOf === 'Scale' || (modeOf === 'Move' && live.current.settings.space === 'Local') ? t.yaw : 0;
-      gizmo.place(modeOf, t.x, t.y, GIZMO_HEIGHT, yaw, cam.cmPerPxAt(t.x, t.y, GIZMO_HEIGHT));
+      gizmo.place(modeOf, t.x, t.y, t.z + GIZMO_HEIGHT, yaw, cam.cmPerPxAt(t.x, t.y, t.z + GIZMO_HEIGHT), Math.abs(cam.verticalLook()) < 0.9);
     };
 
     const draw = () => {
@@ -156,7 +161,7 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
       for (const c of a.components) {
         if (c.kind !== 'Widget') continue;
         const t = componentTransform(a, c);
-        const q = cam.toScreen(t.x, t.y, WIDGET_HEIGHT);
+        const q = cam.toScreen(t.x, t.y, t.z);
         if (q.behind) continue;
         const name = c.classId ? (names[c.classId] ?? c.name) : `${c.name} (Widget Class : None)`;
         out.push({ key: c.id, text: name, x: q.x, y: q.y, w: c.props.sizeX * k, h: c.props.sizeY * k, cls: 'frame', faded: !c.props.visible });
@@ -193,7 +198,7 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
       for (const c of a.components) {
         if (c.kind === 'StaticMesh' || c.kind === 'BoxCollision') continue;
         const t = componentTransform(a, c);
-        const p = cam.toScreen(t.x, t.y, c.kind === 'Widget' ? WIDGET_HEIGHT : 0);
+        const p = cam.toScreen(t.x, t.y, t.z);
         const d = Math.hypot(p.x - sx, p.y - sy);
         if (d < 26 && (!best || d < best.d)) best = { id: c.id, d };
       }
@@ -214,6 +219,9 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
         c.props.x = snap(d.props.x + (dx * Math.cos(r) - dy * Math.sin(r)) / (f.sx || 1), g);
         c.props.y = snap(d.props.y + (dx * Math.sin(r) + dy * Math.cos(r)) / (f.sy || 1), g);
       }
+      // Up or down (V7.92): from its Location Z as it was (written or the default of a project made before), in the
+      // parent's frame (a parent's Scale Z stretches it).
+      if (t.z !== d.orig.z) c.props.z = snap(locationZ({ kind: c.kind, props: d.props }, all()) + (t.z - d.orig.z) / (f.sz || 1), g);
       c.props.yaw = normalizeYaw(d.props.yaw + t.yaw - d.orig.yaw);
       if (d.handle?.handle.startsWith('s')) {
         // A scale of 1 is not written: projects made before V7.83 stay as they were.
@@ -331,7 +339,7 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
         selection: () => {
           const id = selectedId();
           const t = id && transformOf(id);
-          return t ? { ...t, cmPerPx: cam.cmPerPxAt(t.x, t.y, GIZMO_HEIGHT) } : undefined;
+          return t ? { ...t, cmPerPx: cam.cmPerPxAt(t.x, t.y, t.z + GIZMO_HEIGHT) } : undefined;
         },
         project: (x: number, y: number) => cam.toScreen(x, y, GIZMO_HEIGHT),
       };

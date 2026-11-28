@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.91)
+## Reprise par un autre agent (à jour le 28 novembre 2026, après la V7.93)
+
+**28 novembre, 19 h 52 : 3D-3 lancée et faite** (« Passe a la suite ») : **V7.92** (Location Z et hauteur dans le modèle, nœuds avec Z, Get Distance To en 3D, Up Vector, règles 8) et **V7.93** (Details, 3D aux vraies hauteurs, flèche et cube Z du gizmo). Tout est poussé et déployé (7.93.0). **À la reprise** : ses essais des V7.81 à V7.93, puis **3D-4** (collisions, overlaps et Line Trace en 3D, sol par défaut, étapes revérifiées), sur son feu vert. Noté pendant 3D-3, rien de lancé : le joueur reste à Z = 0 jusqu'à la gravité (3D-5 ; dans UE, le centre de la capsule, ≈ 90 cm) ; un Player Start reste au sol ; glisser au doigt un acteur surélevé suit le plan du sol ; Widget Component : passer de Location Y négatif à Location Z dans la vue de dessus aussi, comme UE (change l'étape « La barre au-dessus de l'ennemi »).
 
 **28 novembre, 19 h 24 : corrections de la revue de l'interface lancées et faites** (« Ok pour tes recommandations, tu peux lancer ») : **V7.90** (un seul panneau de côté sur un téléphone, onglets de graphes au doigt, Debug Object, Macros grisé, « Montre-moi » en portrait) et **V7.91** (carte « À retravailler » en exercices, « Étape suivante » qui saute une étape réussie, cinq solutions remises à plat, docs). Tout est poussé et déployé (7.91.0). **À la reprise** : ses essais des V7.81 à V7.91, puis la **marche B** de la 3D, sur son feu vert. Noté, rien de lancé : la zone de toucher des onglets de graphes reste à 26 px (aller au-delà demande une ligne plus haute) ; le nettoyage des nœuds qui se chevauchent depuis longtemps (ci-dessous, Ergonomie).
 

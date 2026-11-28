@@ -60,7 +60,7 @@ export function ComponentWidgets({ session, scale, onDown, onUp }: Props) {
       const c = a?.components.find((k) => k.id === s.component);
       if (!el || !a || !c || !cam) continue;
       const t = componentTransform(a, c);
-      const p = cam.toScreen(t.x, t.y);
+      const p = cam.toScreen(t.x, t.y, t.z);
       el.style.transform = `translate(${p.x - (s.w * scale) / 2}px, ${p.y - (s.h * scale) / 2}px)`;
     }
   }

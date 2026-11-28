@@ -60,7 +60,8 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
     let fpsSince = performance.now();
 
     // The widgets of Widget Components follow their actor on the screen with this camera.
-    const projector = { toScreen: (x: number, y: number) => (free ?? cam).toScreen(x, y, WIDGET_HEIGHT) };
+    // At the component's height (its Location Z, V7.92), or a widget's default height.
+    const projector = { toScreen: (x: number, y: number, h?: number) => (free ?? cam).toScreen(x, y, h ?? WIDGET_HEIGHT) };
     session.camera = projector;
 
     // The smoke test (?e2e) asks where an actor is on the screen, to tap it.
@@ -68,7 +69,7 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
       (window as unknown as { bp3d: unknown }).bp3d = {
         screenOf: (label: string) => {
           const a = sim.actors.find((x) => x.label === label);
-          return a && cam.toScreen(a.x, a.y, 40);
+          return a && cam.toScreen(a.x, a.y, a.z + 40);
         },
       };
     }

@@ -317,6 +317,8 @@ async def main():
         await page.locator('.outliner-line.selected .chip').tap()
         await page.wait_for_timeout(200)
         await shot('13h_level_details')
+        if not await page.get_by_text('Location Z').count():
+            errs.append('Details : pas de Location Z pour un acteur posé')
         await page.locator('.drawer.right .drawer-head .btn').tap()
 
         # Lesson 12 in Play, with the live Outliner (step 4)
@@ -2108,6 +2110,16 @@ async def main():
                 errs.append(f'Viewport : glisser le générateur vers la droite ne le déplace pas ({before} → {after})')
             await shot('123_level_perspective_dragged')
             await page.locator('.fab[aria-label="Annuler"]').tap()
+            await page.wait_for_timeout(200)
+            # 3D-3 (V7.92): Location Z of a placed actor; raised, it is drawn higher, and Details shows it.
+            low = await page.evaluate("() => window.bp3dEdit.screenOf('BP_Generateur')")
+            await page.evaluate("() => window.bpStore.applyProject('Monter', (p) => { p.levels[0].actors.find(a => a.name === 'BP_Generateur').z = 200; })")
+            await page.wait_for_timeout(400)
+            high = await page.evaluate("() => window.bp3dEdit.screenOf('BP_Generateur')")
+            if not (low and high and high['y'] < low['y'] - 20):
+                errs.append(f'Viewport : un générateur à Location Z = 200 n’est pas dessiné plus haut ({low} → {high})')
+            await shot('123b_level_raised')
+            await page.evaluate("() => window.bpStore.applyProject('Descendre', (p) => { delete p.levels[0].actors.find(a => a.name === 'BP_Generateur').z; })")
             await page.wait_for_timeout(200)
         # A long press on the floor, low on the right of the view: Place Actors where the finger is.
         await page.mouse.move(canvas['x'] + canvas['width'] * 0.8, canvas['y'] + canvas['height'] * 0.85)

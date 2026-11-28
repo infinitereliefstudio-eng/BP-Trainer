@@ -12,7 +12,7 @@ const flat = {
   verticalLook: () => 1,
 };
 const settings = (p: Partial<GizmoSettings> = {}): GizmoSettings => ({ tool: 'Move', space: 'World', grid: 10, rotation: 10, scale: 0.25, ...p });
-const box: Transform = { x: 100, y: 50, yaw: 0, scaleX: 1, scaleY: 1, scaleZ: 1 };
+const box: Transform = { x: 100, y: 50, z: 0, yaw: 0, scaleX: 1, scaleY: 1, scaleZ: 1 };
 
 describe('gizmo arithmetic', () => {
   it('snaps as UE, and never gives -0', () => {
@@ -84,7 +84,7 @@ describe('a drag of a handle', () => {
     cam.resize(800, 300);
     cam.frame({ x0: -300, y0: -300, x1: 300, y1: 300, h: 100 });
     const view = { toScreen: (x: number, y: number, h?: number) => cam.toScreen(x, y, h), dragPoint: (x: number, y: number) => cam.dragPoint(x, y), verticalLook: () => cam.verticalLook() };
-    const o: Transform = { x: 0, y: 0, yaw: 0, scaleX: 1, scaleY: 1, scaleZ: 1 };
+    const o: Transform = { x: 0, y: 0, z: 0, yaw: 0, scaleX: 1, scaleY: 1, scaleZ: 1 };
     const a = cam.toScreen(40, 0, 5),
       b = cam.toScreen(140, 0, 5);
     const t = new GizmoDrag('x', o, view, settings({ grid: 0 }), a).at(b);
@@ -122,5 +122,53 @@ describe('gizmo handles under a finger (V7.81)', () => {
     expect(at('Move').pick(down(40, 10))).toBe('x');
     expect(at('Move').pick(down(10, 40))).toBe('y');
     expect(at('Scale').pick(down(5, 3))).toBe('sxy');
+  });
+});
+
+describe('Z, the height (3D-3, V7.92)', () => {
+  const side = () => {
+    const cam = new ViewCamera('Front');
+    cam.resize(800, 300);
+    cam.frame({ x0: -300, y0: -300, x1: 300, y1: 300, h: 300 });
+    return { cam, view: { toScreen: (x: number, y: number, h?: number) => cam.toScreen(x, y, h), dragPoint: (x: number, y: number) => cam.dragPoint(x, y), verticalLook: () => cam.verticalLook() } };
+  };
+
+  it('the blue arrow moves up and down, landing on the grid; seen from above it does nothing', () => {
+    const { cam, view } = side();
+    const o: Transform = { x: 0, y: 0, z: 40, yaw: 0, scaleX: 1, scaleY: 1, scaleZ: 1 };
+    const a = cam.toScreen(0, 0, 45),
+      b = cam.toScreen(0, 0, 145);
+    const t = new GizmoDrag('z', o, view, settings(), a).at(b);
+    expect(t.z).toBe(140);
+    expect([t.x, t.y]).toEqual([0, 0]);
+    // From straight above, the vertical points at the eye: no move.
+    expect(new GizmoDrag('z', box, flat, settings(), { x: 100, y: 50 }).at({ x: 100, y: 150 }).z).toBe(0);
+  });
+
+  it('the blue cube of Scale changes Scale Z', () => {
+    const { cam, view } = side();
+    const o: Transform = { x: 0, y: 0, z: 0, yaw: 0, scaleX: 1, scaleY: 1, scaleZ: 1 };
+    const a = cam.toScreen(0, 0, 5);
+    const t = new GizmoDrag('sz', o, view, settings(), a).at({ x: a.x, y: a.y - GIZMO_PX });
+    expect(t.scaleZ).toBe(2);
+    expect([t.scaleX, t.scaleY]).toEqual([1, 1]);
+  });
+
+  it('shows the Z handles from the side, hides them from straight above', () => {
+    const g = new Gizmo();
+    // A ray from the side (along +Y of three.js's scene is up: a horizontal ray at 60 px height).
+    const fromSide = new Raycaster(new Vector3(0, 60, 1000), new Vector3(0, 0, -1));
+    g.place('Move', 0, 0, 0, 0, 1, true);
+    expect(g.pick(fromSide)).toBe('z');
+    g.place('Move', 0, 0, 0, 0, 1, false);
+    expect(g.pick(fromSide)).toBeUndefined();
+  });
+
+  it('leaves the gizmo’s centre to X and Y, where a finger grabs an actor to slide it', () => {
+    const g = new Gizmo();
+    g.place('Move', 0, 0, 0, 0, 1, true);
+    // A ray from above and aside, through the centre: on the Z arrow's twin and on the X arrow's.
+    const oblique = new Raycaster(new Vector3(-200, 200, 0), new Vector3(1, -1, 0).normalize());
+    expect(g.pick(oblique)).toBe('x');
   });
 });

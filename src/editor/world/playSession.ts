@@ -13,7 +13,8 @@ export type Speed = 0.25 | 1 | 4;
 
 /** Where a point of the level is on the screen: the top view's camera, or the 3D view's (3D-0, V7.77). */
 export interface ScreenProjector {
-  toScreen(wx: number, wy: number): Point;
+  /** `h`: the height of the point (V7.92), which the top view ignores. */
+  toScreen(wx: number, wy: number, h?: number): Point;
 }
 
 export class PlaySession {

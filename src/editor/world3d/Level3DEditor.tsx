@@ -18,7 +18,7 @@ import type { EditorStore } from '@core/store/editorStore';
 import { GestureController, type GestureHost } from '../gestures';
 import { levelReferences, type WorldRequests } from '../world/WorldCanvas';
 import { widgetNames } from '../world/worldRender';
-import { meshHeight, WIDGET_HEIGHT } from './heights';
+import { meshHeight } from './heights';
 import { Gizmo } from './gizmo';
 import { GIZMO_HEIGHT, GizmoDrag, type Transform } from './gizmoDrag';
 import { type GizmoSettings, type Handle, snap } from './gizmoMath';
@@ -185,12 +185,12 @@ export function Level3DEditor({ store, requests, kind, mode, center, gizmo: sett
     const transformOf = (id: string): Transform | undefined => {
       if (isPlayerStartId(id)) {
         const ps = findPlayerStart(store.project, id);
-        return ps && { x: ps.x, y: ps.y, yaw: ps.yaw, scaleX: 1, scaleY: 1, scaleZ: 1 };
+        return ps && { x: ps.x, y: ps.y, z: 0, yaw: ps.yaw, scaleX: 1, scaleY: 1, scaleZ: 1 };
       }
       const a = levelOf(store.project).actors.find((x) => x.id === id);
       if (!a) return undefined;
       const s = actorScale(store.project, a);
-      return { x: a.x, y: a.y, yaw: a.yaw, scaleX: s.x, scaleY: s.y, scaleZ: s.z };
+      return { x: a.x, y: a.y, z: a.z ?? 0, yaw: a.yaw, scaleX: s.x, scaleY: s.y, scaleZ: s.z };
     };
 
     /** The gizmo on the selection; none with Select. Scale works on actors (their root's Scale), not on Player Starts. */
@@ -201,16 +201,17 @@ export function Level3DEditor({ store, requests, kind, mode, center, gizmo: sett
       if (!t || !mode) return gizmo.place(undefined, 0, 0, 0, 0, 1);
       // Scale is always local, as in UE.
       const yaw = mode === 'Scale' || (mode === 'Move' && live.current.settings.space === 'Local') ? t.yaw : 0;
-      gizmo.place(mode, t.x, t.y, GIZMO_HEIGHT, yaw, cam.cmPerPxAt(t.x, t.y, GIZMO_HEIGHT));
+      gizmo.place(mode, t.x, t.y, t.z + GIZMO_HEIGHT, yaw, cam.cmPerPxAt(t.x, t.y, t.z + GIZMO_HEIGHT), Math.abs(cam.verticalLook()) < 0.9);
     };
 
     /** Write a transform to the selected actor or Player Start. */
     const applyTransform = (id: string, t: Transform) => {
       if (isPlayerStartId(id)) {
         const ps = findPlayerStart(store.project, id);
+        // A Player Start stays on the floor: the pawn appears there (and will fall from higher with gravity, 3D-5).
         if (ps) Object.assign(ps, { x: t.x, y: t.y, yaw: t.yaw });
       } else {
-        updateActor(store.project, id, { x: t.x, y: t.y, yaw: t.yaw });
+        updateActor(store.project, id, { x: t.x, y: t.y, z: t.z, yaw: t.yaw });
         const before = transformOf(id);
         if (before && (before.scaleX !== t.scaleX || before.scaleY !== t.scaleY || before.scaleZ !== t.scaleZ))
           setActorScale(store.project, id, { x: t.scaleX, y: t.scaleY, z: t.scaleZ });
@@ -226,12 +227,12 @@ export function Level3DEditor({ store, requests, kind, mode, center, gizmo: sett
       const rect = wrap.getBoundingClientRect();
       const names = widgetNames(store.project);
       for (const a of list) {
-        const p = cam.toScreen(a.x, a.y, 0);
+        const p = cam.toScreen(a.x, a.y, a.z);
         if (shown(p)) out.push({ key: `a|${a.id}`, text: a.label, x: p.x, y: p.y + 6, cls: a.id === sel ? 'selected' : undefined });
         for (const c of a.components) {
           if (c.kind !== 'Widget') continue;
           const t = componentTransform(a, c);
-          const q = cam.toScreen(t.x, t.y, WIDGET_HEIGHT);
+          const q = cam.toScreen(t.x, t.y, t.z);
           if (!shown(q)) continue;
           // As in the top view: the frame of its Draw Size, at the size it will have on the screen in Play.
           const k = rect.height / 720;
@@ -267,7 +268,7 @@ export function Level3DEditor({ store, requests, kind, mode, center, gizmo: sett
       (window as unknown as { bp3dEdit: unknown }).bp3dEdit = {
         screenOf: (label: string) => {
           const a = actors().find((x) => x.label === label);
-          return a && cam.toScreen(a.x, a.y, 40);
+          return a && cam.toScreen(a.x, a.y, a.z + 40);
         },
       };
     }

@@ -9,7 +9,7 @@ export interface Projector {
   toScreen(x: number, y: number, h?: number): Point;
 }
 
-export type Handle = 'x' | 'y' | 'xy' | 'rot' | 'sx' | 'sy' | 'sxy';
+export type Handle = 'x' | 'y' | 'z' | 'xy' | 'rot' | 'sx' | 'sy' | 'sz' | 'sxy';
 
 /** The transform tools and snaps of the viewport bar, as the views need them (a snap of 0 is off). */
 export interface GizmoSettings {
@@ -53,6 +53,31 @@ export function alongAxis(p: Projector, o: Point, h: number, axis: Point, dx: nu
 export function alongScreenAxis(p: Projector, o: Point, h: number, axis: Point, dx: number, dy: number): number {
   const a = p.toScreen(o.x, o.y, h);
   const b = p.toScreen(o.x + axis.x * 100, o.y + axis.y * 100, h);
+  const vx = b.x - a.x,
+    vy = b.y - a.y;
+  const l = Math.hypot(vx, vy);
+  if (l < 3) return 0;
+  return (dx * vx + dy * vy) / l;
+}
+
+/**
+ * How many cm up (Z, V7.92) a finger moved by (dx, dy) screen pixels, from the point `o` at height `h`: the drag projected
+ * on the vertical as the screen shows it. 0 when the view looks straight down (Top or Bottom), as UE's Z arrow.
+ */
+export function alongVertical(p: Projector, o: Point, h: number, dx: number, dy: number): number {
+  const a = p.toScreen(o.x, o.y, h);
+  const b = p.toScreen(o.x, o.y, h + 100);
+  const vx = b.x - a.x,
+    vy = b.y - a.y;
+  const l2 = vx * vx + vy * vy;
+  if (l2 < 9) return 0;
+  return (100 * (dx * vx + dy * vy)) / l2;
+}
+
+/** How many screen pixels a finger moved up the vertical as the screen shows it (the Z cube of Scale). */
+export function alongScreenVertical(p: Projector, o: Point, h: number, dx: number, dy: number): number {
+  const a = p.toScreen(o.x, o.y, h);
+  const b = p.toScreen(o.x, o.y, h + 100);
   const vx = b.x - a.x,
     vy = b.y - a.y;
   const l = Math.hypot(vx, vy);

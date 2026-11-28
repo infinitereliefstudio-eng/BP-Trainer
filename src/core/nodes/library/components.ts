@@ -40,7 +40,7 @@ export const componentNodes: NodeDefinition[] = [
     category: 'Transformation',
     kind: 'function',
     description:
-      "Tourne un composant par rapport à son parent, en degrés. Comme le niveau de l’appli n’a pas encore de hauteur, seul Yaw (Z) compte.",
+      "Tourne un composant par rapport à son parent, en degrés. Seul Yaw (Z) compte : dans l’appli, rien ne penche encore (pas de Pitch ni de Roll).",
     keywords: ['rotation', 'rotate', 'tourner', 'yaw', 'porte', 'ouvrir'],
     pins: [
       execIn(),
@@ -54,7 +54,7 @@ export const componentNodes: NodeDefinition[] = [
     title: 'Set Relative Location',
     category: 'Transformation',
     kind: 'function',
-    description: 'Déplace un composant par rapport à son parent, en centimètres. Comme le niveau de l’appli n’a pas encore de hauteur, Z est ignoré.',
+    description: 'Déplace un composant par rapport à son parent, en centimètres, sa hauteur (Z) comprise.',
     keywords: ['location', 'position', 'move', 'deplacer'],
     pins: [
       execIn(),
@@ -121,8 +121,17 @@ export const componentNodes: NodeDefinition[] = [
     category: 'Transformation',
     kind: 'pure',
     description:
-      'La position du composant dans le monde, en cm : sa Location relative, tournée et décalée par chacun de ses parents puis par l’acteur. Dans la vue Top : X vers la droite, Y vers le bas.',
+      'La position du composant dans le monde, en cm : sa Location relative, tournée et décalée par chacun de ses parents puis par l’acteur. Dans la vue Top : X vers la droite, Y vers le bas ; Z est la hauteur.',
     keywords: ['world location', 'position', 'monde', 'composant', 'ou'],
+    pins: [dataIn('target', 'Target', T.object('SceneComponent'), { required: true }), dataOut('result', 'Return Value', T.vector)],
+  },
+  {
+    id: 'component.getUp',
+    title: 'Get Up Vector',
+    category: 'Transformation',
+    kind: 'pure',
+    description: 'Le vecteur de longueur 1 vers le haut du composant (son axe Z). Dans l’appli, rien ne penche encore : c’est toujours (0, 0, 1).',
+    keywords: ['up', 'haut', 'dessus', 'vertical', 'direction', 'up vector'],
     pins: [dataIn('target', 'Target', T.object('SceneComponent'), { required: true }), dataOut('result', 'Return Value', T.vector)],
   },
   {

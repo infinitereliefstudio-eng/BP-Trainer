@@ -59,9 +59,12 @@ export function snapActor(p: Project, id: string, grid = 10): void {
   }
 }
 
-export function updateActor(p: Project, id: string, patch: Partial<Pick<LevelActor, 'x' | 'y' | 'yaw' | 'name'>>): void {
+export function updateActor(p: Project, id: string, patch: Partial<Pick<LevelActor, 'x' | 'y' | 'z' | 'yaw' | 'name'>>): void {
   const a = levelOf(p).actors.find((x) => x.id === id);
-  if (a) Object.assign(a, patch);
+  if (!a) return;
+  Object.assign(a, patch);
+  // Location Z (V7.92): 0, on the floor, is not written, so that projects made before stay as they were.
+  if (a.z === 0) delete a.z;
 }
 
 /** The root component of a placed actor's Blueprint (inherited ones included), whose Scale is the actor's default. */

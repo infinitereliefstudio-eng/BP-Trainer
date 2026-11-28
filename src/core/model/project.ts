@@ -183,6 +183,12 @@ export interface ComponentProps {
   scaleX?: number;
   scaleY?: number;
   scaleZ?: number;
+  /**
+   * UE's Location Z, relative to the parent, and the height of a Static Mesh or a Box Collision (full size, like
+   * `sizeX`); absent in a project made before V7.92: the heights the 3D view guessed then (see model/heights.ts).
+   */
+  z?: number;
+  sizeZ?: number;
 }
 
 /**
@@ -308,6 +314,8 @@ export interface LevelActor {
   name: string;
   x: number;
   y: number;
+  /** Location Z (V7.92): the height of the actor's root; absent = 0, on the floor. */
+  z?: number;
   yaw: number;
   /**
    * UE's Scale of a placed actor (Details › Transform): its root component's Relative Scale 3D for this actor only.

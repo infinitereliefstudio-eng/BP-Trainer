@@ -49,15 +49,17 @@ export const isOne = (s: Scale3): boolean => s.x === 1 && s.y === 1 && s.z === 1
 export interface ChainLink {
   id: string;
   parent?: string;
-  props: Pick<ComponentProps, 'x' | 'y' | 'yaw' | 'scaleX' | 'scaleY' | 'scaleZ'>;
+  props: Pick<ComponentProps, 'x' | 'y' | 'yaw' | 'scaleX' | 'scaleY' | 'scaleZ' | 'z'>;
   /** A Widget Component's Location never turns with its parent (it stands on the screen). */
   kind?: string;
 }
 
-/** A transform in the actor's or the level's plane, with the world scale. */
+/** A transform in the actor's or the level's space (Z since V7.92), with the world scale. */
 export interface FrameTransform {
   x: number;
   y: number;
+  /** Height: the chain's Location Z, each stretched by its parent's Scale Z (absent Z = 0: see model/heights.ts). */
+  z: number;
   yaw: number;
   sx: number;
   sy: number;
@@ -87,8 +89,8 @@ export function chainOf<C extends ChainLink>(list: readonly C[], comp: C): C[] {
  * Compose `chain` (from `chainOf`) from `start`. `root` is the actor's root component: a chain that does not start with
  * it still takes its scale.
  */
-export function compose<C extends ChainLink>(chain: readonly C[], start: { x: number; y: number; yaw: number }, root?: C): FrameTransform {
-  let t: FrameTransform = { ...start, sx: 1, sy: 1, sz: 1 };
+export function compose<C extends ChainLink>(chain: readonly C[], start: { x: number; y: number; z?: number; yaw: number }, root?: C): FrameTransform {
+  let t: FrameTransform = { x: start.x, y: start.y, z: start.z ?? 0, yaw: start.yaw, sx: 1, sy: 1, sz: 1 };
   if (root && chain.length && chain[0] !== root) {
     const r = scaleOf(root.props);
     t = { ...t, sx: r.x, sy: r.y, sz: r.z };
@@ -101,6 +103,8 @@ export function compose<C extends ChainLink>(chain: readonly C[], start: { x: nu
     t = {
       x: t.x + lx * Math.cos(r) - ly * Math.sin(r),
       y: t.y + lx * Math.sin(r) + ly * Math.cos(r),
+      // The level turns around Z only (no Pitch or Roll yet): a Location Z stays a height.
+      z: t.z + (c.props.z ?? 0) * t.sz,
       yaw: t.yaw + c.props.yaw,
       sx: t.sx * s.x,
       sy: t.sy * s.y,

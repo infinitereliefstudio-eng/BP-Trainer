@@ -38,7 +38,7 @@ export const transformBehaviors: Record<string, Behavior> = {
   'actor.getTransform': {
     pure: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      return { result: out({ location: { x: a?.x ?? 0, y: a?.y ?? 0, z: 0 }, rotation: { x: 0, y: 0, z: a?.yaw ?? 0 }, scale: { x: 1, y: 1, z: 1 } }) };
+      return { result: out({ location: { x: a?.x ?? 0, y: a?.y ?? 0, z: a?.z ?? 0 }, rotation: { x: 0, y: 0, z: a?.yaw ?? 0 }, scale: { x: 1, y: 1, z: 1 } }) };
     },
   },
   'math.makeTransform': {

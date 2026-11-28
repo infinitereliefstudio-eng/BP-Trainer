@@ -318,6 +318,7 @@ export class Simulation implements InterpreterHost {
       const a = createActor(la.id, la.name, this.objectName(cls).name, inheritedView(cls, this.project, true), la.overrides);
       a.x = la.x;
       a.y = la.y;
+      a.z = la.z ?? 0;
       a.yaw = la.yaw;
       // Its Scale in the level is its root component's, for this actor only (V7.83).
       const root = rootComponent(a.components);
@@ -1129,7 +1130,7 @@ export class Simulation implements InterpreterHost {
     return [...this.actors.filter((a) => !a.destroyed), this.player];
   }
 
-  spawn(classId: string, x: number, y: number, yaw: number): ActorRT | null {
+  spawn(classId: string, x: number, y: number, yaw: number, z = 0): ActorRT | null {
     if (classId === 'PlayerStart') {
       this.runtimeError('SpawnActor : un Player Start se pose dans le niveau (Place Actors), avant le lancement : le GameMode les cherche pour faire apparaître le joueur.');
       return null;
@@ -1160,6 +1161,7 @@ export class Simulation implements InterpreterHost {
     const a = createActor(`spawn_${nextId()}`, `${cls.name}${n + 1}`, name, inheritedView(cls, this.project, true), {});
     a.x = x;
     a.y = y;
+    a.z = z;
     a.yaw = yaw;
     a.spawnedAt = this.time;
     this.actors.push(a);

@@ -57,7 +57,7 @@ export interface WorldApi {
   /** Every live actor, the player included, in level order. */
   allActors(): ActorRT[];
   /** Spawn an actor of a Blueprint class; BeginPlay runs at once. */
-  spawn(classId: string, x: number, y: number, yaw: number): ActorRT | null;
+  spawn(classId: string, x: number, y: number, yaw: number, z?: number): ActorRT | null;
   /** Set Timer by Event: returns the handle, or null for Time <= 0. */
   setTimer(event: ObjRef, time: number, looping: boolean): RValue;
   /** The timer behind a handle, if it is still running. */

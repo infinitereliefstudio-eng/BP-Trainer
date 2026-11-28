@@ -57,7 +57,7 @@ export const actorBehaviors: Record<string, Behavior> = {
       }
       const loc = toVec(cx.in('location'));
       const rot = toVec(cx.in('rotation'));
-      const a = cx.world.spawn(id, loc.x, loc.y, rot.z);
+      const a = cx.world.spawn(id, loc.x, loc.y, rot.z, loc.z);
       // Expose on Spawn pins exist only for the class picked on the node itself.
       const cls = a && cx.node.defaults.class === id ? cx.world.classOf(a) : undefined;
       if (a && cls) for (const v of spawnPins(cls)) a.vars[v.id] = copyValue(cx.in(`expose:${v.id}`));
@@ -100,7 +100,7 @@ export const actorBehaviors: Record<string, Behavior> = {
   'actor.getLocation': {
     pure: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      return { result: a ? { x: a.x, y: a.y, z: 0 } : { x: 0, y: 0, z: 0 } };
+      return { result: a ? { x: a.x, y: a.y, z: a.z } : { x: 0, y: 0, z: 0 } };
     },
   },
 
@@ -111,6 +111,8 @@ export const actorBehaviors: Record<string, Behavior> = {
       if (a) {
         a.x = v.x;
         a.y = v.y;
+        // Z since V7.92: the actor goes up or down (collisions look at the height from 3D-4).
+        a.z = v.z;
       }
       cx.out('result', !!a);
       return ['then'];
@@ -124,6 +126,7 @@ export const actorBehaviors: Record<string, Behavior> = {
       if (a) {
         a.x += d.x;
         a.y += d.y;
+        a.z += d.z;
       }
       return ['then'];
     },
@@ -171,11 +174,20 @@ export const actorBehaviors: Record<string, Behavior> = {
     },
   },
 
+  // The level turns around Z only (no Pitch or Roll yet): up is always +Z.
+  'actor.getUp': {
+    pure: (cx) => {
+      cx.world.actor(cx.in('target'), 'Target');
+      return { result: { x: 0, y: 0, z: 1 } };
+    },
+  },
+
   'actor.distanceTo': {
     pure: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
       const b = cx.world.tryActor(cx.in('other'));
-      return { result: a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0 };
+      // In 3D, as UE's GetDistanceTo (V7.92); every actor stood at Z = 0 before.
+      return { result: a && b ? Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) : 0 };
     },
   },
 

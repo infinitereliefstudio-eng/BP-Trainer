@@ -1,4 +1,5 @@
 /** Runtime actors made from a Blueprint class (level instances, spawns, the player). */
+import { fillHeights } from '../model/heights';
 import { isSceneComponent, type BlueprintClass } from '../model/project';
 import { defaultValueFor, type Value } from '../types/values';
 import type { ActorRT, RValue } from './world';
@@ -22,6 +23,7 @@ export function blank(id: string, label: string, objectName: string, className: 
     isPlayer: false,
     x: 0,
     y: 0,
+    z: 0,
     yaw: 0,
     components: [],
     vars: {},
@@ -38,6 +40,12 @@ export function blank(id: string, label: string, objectName: string, className: 
   };
 }
 
+/** The game reads true heights: a project made before V7.92 gets the ones its 3D view guessed (model/heights.ts). */
+function withHeights<C extends Parameters<typeof fillHeights>[0][number]>(components: C[]): C[] {
+  fillHeights(components);
+  return components;
+}
+
 /** An instance of `cls`: its components and variables, Instance Editable values overridden. */
 export function createActor(id: string, label: string, objectName: string, cls: BlueprintClass, overrides: Record<string, Value>): ActorRT {
   const vars: Record<string, RValue> = {};
@@ -50,9 +58,11 @@ export function createActor(id: string, label: string, objectName: string, cls: 
     native: cls.parent,
     classId: cls.id,
     // Actor Components have no place in the world: their logic runs in an object of their own (Simulation.attachComponents).
-    components: cls.components
-      .filter(isSceneComponent)
-      .map((c) => ({ id: c.id, name: c.name, kind: c.kind, parent: c.parent, props: structuredClone(c.props), ...(c.kind === 'Widget' && c.classId ? { classId: c.classId } : {}) })),
+    components: withHeights(
+      cls.components
+        .filter(isSceneComponent)
+        .map((c) => ({ id: c.id, name: c.name, kind: c.kind, parent: c.parent, props: structuredClone(c.props), ...(c.kind === 'Widget' && c.classId ? { classId: c.classId } : {}) })),
+    ),
     vars,
     receivesInput: cls.autoReceiveInput,
   };

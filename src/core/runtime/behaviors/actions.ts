@@ -86,6 +86,7 @@ export const actionBehaviors: Record<string, Behavior> = {
       if (c && v) {
         c.props.x = Number(v.x) || 0;
         c.props.y = Number(v.y) || 0;
+        c.props.z = Number(v.z) || 0;
       }
       return ['then'];
     },
@@ -133,7 +134,15 @@ export const actionBehaviors: Record<string, Behavior> = {
       if (!c || !owner) return { result: { x: 0, y: 0, z: 0 } };
       const t = componentTransform(owner, c);
       // Rounded to 0.01 cm: a 90° turn would otherwise print 6e-15 instead of 0.
-      return { result: { x: Math.round(t.x * 100) / 100, y: Math.round(t.y * 100) / 100, z: 0 } };
+      return { result: { x: Math.round(t.x * 100) / 100, y: Math.round(t.y * 100) / 100, z: Math.round(t.z * 100) / 100 } };
+    },
+  },
+
+  // No Pitch or Roll yet: a component's up is always +Z (V7.92).
+  'component.getUp': {
+    pure: (cx) => {
+      cx.world.component(cx.in('target'), 'Target');
+      return { result: { x: 0, y: 0, z: 1 } };
     },
   },
 

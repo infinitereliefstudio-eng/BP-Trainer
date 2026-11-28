@@ -7,6 +7,8 @@ import type { Point } from '../camera';
 import {
   alongAxis,
   alongScreenAxis,
+  alongScreenVertical,
+  alongVertical,
   axisOf,
   GIZMO_PX,
   type GizmoSettings,
@@ -22,6 +24,8 @@ import {
 export interface Transform {
   x: number;
   y: number;
+  /** Location Z (V7.92): the height of the actor, or of the component in its actor. */
+  z: number;
   yaw: number;
   /** UE's Scale (Relative Scale 3D of a component, the root's for an actor): a factor, 1 by default (V7.83). */
   scaleX: number;
@@ -36,7 +40,7 @@ export interface DragView extends Projector {
   verticalLook(): number;
 }
 
-/** Height at which the gizmo is drawn and measured, in cm. */
+/** Height above what is moved at which the gizmo is drawn and measured, in cm (just above the floor for Z = 0). */
 export const GIZMO_HEIGHT = 5;
 
 export class GizmoDrag {
@@ -54,7 +58,7 @@ export class GizmoDrag {
     start: Point,
   ) {
     this.startScreen = { ...start };
-    this.center = view.toScreen(orig.x, orig.y, GIZMO_HEIGHT);
+    this.center = view.toScreen(orig.x, orig.y, orig.z + GIZMO_HEIGHT);
     this.angle = screenAngle(this.center, start);
     if (handle === 'xy') this.floorFrom = view.dragPoint(start.x, start.y);
   }
@@ -71,7 +75,7 @@ export class GizmoDrag {
       case 'y': {
         const local = s.space === 'Local';
         const axis = axisOf(this.handle, local ? o.yaw : 0);
-        let d = alongAxis(this.view, o, GIZMO_HEIGHT, axis, dx, dy);
+        let d = alongAxis(this.view, o, o.z + GIZMO_HEIGHT, axis, dx, dy);
         if (local) d = snap(d, s.grid);
         out.x = o.x + axis.x * d;
         out.y = o.y + axis.y * d;
@@ -80,6 +84,11 @@ export class GizmoDrag {
           if (this.handle === 'x') out.x = snap(out.x, s.grid);
           else out.y = snap(out.y, s.grid);
         }
+        break;
+      }
+      case 'z': {
+        // Up and down (V7.92): the blue arrow, the same in World and Local (nothing tilts yet); Z lands on the grid.
+        out.z = snap(o.z + alongVertical(this.view, o, o.z + GIZMO_HEIGHT, dx, dy), s.grid);
         break;
       }
       case 'xy': {
@@ -107,9 +116,13 @@ export class GizmoDrag {
       case 'sy': {
         // As UE's Scale handles: the scale changes by how far the finger goes along the handle (its own length = +1),
         // whatever the size of the mesh; Scale Snap is a factor (V7.83).
-        const px = alongScreenAxis(this.view, o, GIZMO_HEIGHT, axisOf(this.handle, o.yaw), dx, dy);
+        const px = alongScreenAxis(this.view, o, o.z + GIZMO_HEIGHT, axisOf(this.handle, o.yaw), dx, dy);
         if (this.handle === 'sx') out.scaleX = snapScale(o.scaleX + px / GIZMO_PX, s.scale);
         else out.scaleY = snapScale(o.scaleY + px / GIZMO_PX, s.scale);
+        break;
+      }
+      case 'sz': {
+        out.scaleZ = snapScale(o.scaleZ + alongScreenVertical(this.view, o, o.z + GIZMO_HEIGHT, dx, dy) / GIZMO_PX, s.scale);
         break;
       }
       case 'sxy': {

@@ -1,10 +1,9 @@
 /**
  * The transform gizmo of UE's viewport (3D-2, V7.79), drawn over everything at a constant size on the screen: Move
- * (red X and green Y arrows, a yellow square to slide on the floor), Rotate (the blue ring of the Yaw, the only turn
- * the level has yet), Scale (X and Y with a cube at their end, and a centre cube for both). Z is not there: the level
- * has no height yet (step B of the 3D roadmap). Each handle has a thick invisible twin that takes the finger, at least
- * 44 px wide on the screen (V7.81); where twins overlap, the arrows win over the yellow square
- * between them, and the centre cube over the Scale arms.
+ * (red X, green Y and, since V7.92, blue Z arrows, a yellow square to slide on the floor), Rotate (the blue ring of the
+ * Yaw, the only turn the level has yet), Scale (X, Y and Z with a cube at their end, and a centre cube for all three).
+ * Each handle has a thick invisible twin that takes the finger, at least 44 px wide on the screen (V7.81); where twins
+ * overlap, the arrows win over the yellow square between them, and the centre cube over the Scale arms.
  */
 import {
   BoxGeometry,
@@ -25,8 +24,10 @@ export { GIZMO_PX } from './gizmoMath';
 /** Half the width of a handle's invisible twin, in gizmo units: 2 × 0.25 × 90 = 45 px for a finger (V7.81). */
 export const HIT_HALF = 0.25;
 /** Handles that win when a finger is on several twins: the arrows over the yellow square that sits between them, the
- * centre cube over the arms that start from it. */
+ * centre cube over the arms that start from it; then the Z arrow (V7.92), which loses the gizmo's centre to X and Y,
+ * where a finger grabs an actor to slide it. */
 const FIRST: readonly Handle[] = ['x', 'y', 'sxy'];
+const THEN: readonly Handle[] = ['z'];
 
 type Mode = 'Move' | 'Rotate' | 'Scale';
 
@@ -36,6 +37,8 @@ export class Gizmo {
   private readonly hits: Object3D[] = [];
   private readonly mats = new Map<Handle, MeshBasicMaterial[]>();
   private active?: Handle;
+  /** The Z arrow and the Z cube: hidden when the view looks straight down or up, where they would point at the eye. */
+  private readonly zParts: Object3D[] = [];
   mode: Mode = 'Move';
 
   constructor() {
@@ -49,11 +52,13 @@ export class Gizmo {
 
   /**
    * Show the gizmo at a point of the level (x, y, height h), turned by `yaw` (Local space; Scale is always local),
-   * at `cmPerPx` centimetres for a screen pixel there. `mode` undefined hides it.
+   * at `cmPerPx` centimetres for a screen pixel there. `mode` undefined hides it. `showZ` false hides the Z handles
+   * (a view from straight above or below: Top, Bottom), whose arrow would point at the eye.
    */
-  place(mode: Mode | undefined, x: number, y: number, h: number, yaw: number, cmPerPx: number): void {
+  place(mode: Mode | undefined, x: number, y: number, h: number, yaw: number, cmPerPx: number, showZ = true): void {
     this.group.visible = !!mode;
     if (!mode) return;
+    for (const p of this.zParts) p.visible = showZ;
     this.mode = mode;
     for (const [m, g] of Object.entries(this.parts)) g.visible = m === mode;
     this.group.position.set(x, h, y);
@@ -69,7 +74,7 @@ export class Gizmo {
     const shown = (o: Object3D | null): boolean => !o || (o.visible && shown(o.parent));
     const live = this.hits.filter((h) => shown(h.parent));
     const hits = ray.intersectObjects(live, false).map((h) => h.object.userData.handle as Handle);
-    return hits.find((h) => FIRST.includes(h)) ?? hits[0];
+    return hits.find((h) => FIRST.includes(h)) ?? hits.find((h) => THEN.includes(h)) ?? hits[0];
   }
 
   /** The handle being dragged turns yellow, as in UE. */
@@ -113,8 +118,8 @@ export class Gizmo {
     return o;
   }
 
-  /** An arrow from the centre along +X (rotated for Y). */
-  private arrow(handle: 'x' | 'y', color: string, into: Group): void {
+  /** An arrow from the centre along +X (rotated for Y, and turned up for Z). */
+  private arrow(handle: 'x' | 'y' | 'z', color: string, into: Group): void {
     const g = new Group();
     const shaft = this.layer(new Mesh(new CylinderGeometry(0.022, 0.022, 0.8, 8), this.mat(handle, color)));
     shaft.rotation.z = -Math.PI / 2;
@@ -127,8 +132,12 @@ export class Gizmo {
     fat.rotation.z = -Math.PI / 2;
     fat.position.x = 0.55;
     this.hit(handle, fat, g);
-    // Y of the level is three.js's +Z: a quarter turn the other way round.
+    // Y of the level is three.js's +Z: a quarter turn the other way round. Z of the level is three.js's +Y: up.
     if (handle === 'y') g.rotation.y = -Math.PI / 2;
+    if (handle === 'z') {
+      g.rotation.z = Math.PI / 2;
+      this.zParts.push(g);
+    }
     into.add(g);
   }
 
@@ -136,6 +145,7 @@ export class Gizmo {
     const g = this.parts.Move;
     this.arrow('x', GIZMO_COLORS.x, g);
     this.arrow('y', GIZMO_COLORS.y, g);
+    this.arrow('z', GIZMO_COLORS.z, g);
     const sq = this.layer(new Mesh(new BoxGeometry(0.22, 0.01, 0.22), this.mat('xy', GIZMO_COLORS.plane, 0.7)));
     sq.position.set(0.3, 0, 0.3);
     g.add(sq);
@@ -156,9 +166,10 @@ export class Gizmo {
 
   private buildScale(): void {
     const g = this.parts.Scale;
-    for (const [handle, color, turn] of [
-      ['sx', GIZMO_COLORS.x, 0],
-      ['sy', GIZMO_COLORS.y, -Math.PI / 2],
+    for (const [handle, color, turn, up] of [
+      ['sx', GIZMO_COLORS.x, 0, false],
+      ['sy', GIZMO_COLORS.y, -Math.PI / 2, false],
+      ['sz', GIZMO_COLORS.z, 0, true],
     ] as const) {
       const arm = new Group();
       const line = this.layer(new Mesh(new CylinderGeometry(0.02, 0.02, 0.8, 8), this.mat(handle, color)));
@@ -171,6 +182,10 @@ export class Gizmo {
       fat.position.x = 0.55;
       this.hit(handle, fat, arm);
       arm.rotation.y = turn;
+      if (up) {
+        arm.rotation.z = Math.PI / 2;
+        this.zParts.push(arm);
+      }
       g.add(arm);
     }
     const centre = this.layer(new Mesh(new BoxGeometry(0.15, 0.15, 0.15), this.mat('sxy', GIZMO_COLORS.uniform)));

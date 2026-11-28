@@ -44,6 +44,9 @@ export function ActorDetails({ id, onOpenClass }: { id: string; onOpenClass: (cl
         <Field label="Location Y">
           <NumberField value={a.y} unit="cm" onCommit={(y) => patch('Déplacer l’acteur', () => updateActor(store.project, a.id, { y }))} />
         </Field>
+        <Field label="Location Z">
+          <NumberField value={a.z ?? 0} unit="cm" onCommit={(z) => patch('Déplacer l’acteur', () => updateActor(store.project, a.id, { z }))} />
+        </Field>
         <Field label="Rotation Yaw">
           <NumberField value={a.yaw} unit="°" onCommit={(yaw) => patch('Tourner l’acteur', () => updateActor(store.project, a.id, { yaw }))} />
         </Field>

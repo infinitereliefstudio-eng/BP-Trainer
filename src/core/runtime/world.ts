@@ -71,6 +71,8 @@ export interface ActorRT {
   isPlayer: boolean;
   x: number;
   y: number;
+  /** Location Z (V7.92): the actor's height. The player stays at 0 until the pawn has gravity (3D-5). */
+  z: number;
   yaw: number;
   components: ComponentRT[];
   vars: Record<string, RValue>;
@@ -165,6 +167,8 @@ export interface TimerRT {
 export interface Transform2D {
   x: number;
   y: number;
+  /** Height (V7.92). */
+  z: number;
   yaw: number;
   /** World scale (UE's GetComponentScale): the chain's Relative Scale 3D multiplied (V7.83). */
   sx: number;

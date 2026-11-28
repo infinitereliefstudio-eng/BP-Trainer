@@ -27,14 +27,14 @@ export function parentFrame(components: Component[], id: string): FrameTransform
   // No parent: on the actor's origin, with the root's scale if it is not the root itself.
   const root = rootComponent(scene);
   const s = root && root !== c ? scaleOf(root.props) : { x: 1, y: 1, z: 1 };
-  return { x: 0, y: 0, yaw: 0, sx: s.x, sy: s.y, sz: s.z };
+  return { x: 0, y: 0, z: 0, yaw: 0, sx: s.x, sy: s.y, sz: s.z };
 }
 
 /** Where a component is in the actor's frame (the Viewport's world), with its world scale. */
 export function componentInActor(components: Component[], id: string): FrameTransform {
   const scene = components.filter(isSceneComponent);
   const c = scene.find((k) => k.id === id);
-  if (!c) return { x: 0, y: 0, yaw: 0, sx: 1, sy: 1, sz: 1 };
+  if (!c) return { x: 0, y: 0, z: 0, yaw: 0, sx: 1, sy: 1, sz: 1 };
   return compose(chainOf(scene, c), { x: 0, y: 0, yaw: 0 }, rootComponent(scene));
 }
 

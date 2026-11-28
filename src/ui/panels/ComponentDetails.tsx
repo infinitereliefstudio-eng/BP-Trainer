@@ -1,4 +1,6 @@
 /** Details of a component: name and the properties its kind uses. */
+import { locationZ, meshHeight, sizeZOf } from '@core/model/heights';
+import { inheritedView } from '@core/model/inheritance';
 import { COMPONENT_LABEL, findComponent, type ComponentProps, type MeshShape } from '@core/model/project';
 import { removeComponent, renameComponent, setWidgetClass, updateComponentProps } from '@core/operations/classOps';
 import { BUILTIN_ENUMS } from '@core/types/enums';
@@ -23,6 +25,12 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
   const set = (patch: Partial<ComponentProps>) => store.apply(`Modifier ${c.name}`, (cl) => updateComponentProps(cl, c.id, patch));
   const p = c.props;
   const isRoot = !c.parent;
+  // Location Z and the height (V7.92): written, or the ones a project made before was drawn with (model/heights.ts).
+  const siblings = inheritedView(store.cls, store.project, true).components;
+  const z = locationZ(c, siblings);
+  const sizeZ = sizeZOf(c);
+  // A mesh whose height was never set keeps the one it shows when its footprint or shape changes.
+  const keepHeight = c.kind === 'StaticMesh' && p.sizeZ === undefined ? { sizeZ: meshHeight(c) } : {};
 
   return (
     <>
@@ -47,6 +55,9 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
             <Field label="Location Y">
               <NumberField value={p.y} unit="cm" onCommit={(y) => set({ y })} />
             </Field>
+            <Field label="Location Z">
+              <NumberField value={z} unit="cm" onCommit={(nz) => set({ z: nz })} />
+            </Field>
             <Field label="Rotation Yaw">
               <NumberField value={p.yaw} unit="°" onCommit={(yaw) => set({ yaw })} />
             </Field>
@@ -67,7 +78,7 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
       {c.kind === 'StaticMesh' && (
         <Group title="Static Mesh">
           <Field label="Forme">
-            <select class="field" value={p.shape} onChange={(e) => set({ shape: (e.target as HTMLSelectElement).value as MeshShape })}>
+            <select class="field" value={p.shape} onChange={(e) => set({ shape: (e.target as HTMLSelectElement).value as MeshShape, ...keepHeight })}>
               {SHAPES.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
@@ -76,13 +87,16 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
             </select>
           </Field>
           <Field label={p.shape === 'cylinder' ? 'Diamètre' : 'Taille X'}>
-            <NumberField value={p.sizeX} unit="cm" onCommit={(sizeX) => set({ sizeX: Math.max(1, sizeX) })} />
+            <NumberField value={p.sizeX} unit="cm" onCommit={(sizeX) => set({ sizeX: Math.max(1, sizeX), ...keepHeight })} />
           </Field>
           {p.shape !== 'cylinder' && (
             <Field label="Taille Y">
-              <NumberField value={p.sizeY} unit="cm" onCommit={(sizeY) => set({ sizeY: Math.max(1, sizeY) })} />
+              <NumberField value={p.sizeY} unit="cm" onCommit={(sizeY) => set({ sizeY: Math.max(1, sizeY), ...keepHeight })} />
             </Field>
           )}
+          <Field label="Taille Z">
+            <NumberField value={sizeZ ?? 0} unit="cm" onCommit={(h) => set({ sizeZ: Math.max(1, h) })} />
+          </Field>
           <Field label="Couleur">
             <input class="field color" type="color" value={p.color} onChange={(e) => set({ color: (e.target as HTMLInputElement).value })} />
           </Field>
@@ -120,6 +134,9 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
           </Field>
           <Field label="Box Extent Y">
             <NumberField value={p.sizeY / 2} unit="cm" onCommit={(y) => set({ sizeY: Math.max(1, y * 2) })} />
+          </Field>
+          <Field label="Box Extent Z">
+            <NumberField value={(sizeZ ?? 0) / 2} unit="cm" onCommit={(h) => set({ sizeZ: Math.max(1, h * 2) })} />
           </Field>
         </Group>
       )}
@@ -210,7 +227,7 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
         </Group>
       )}
       <AppHelp>
-        {!isRoot && <p><b>Transform</b> : relatif au composant parent (Attach Parent), comme la Relative Location d’UE.</p>}
+        {!isRoot && <p><b>Transform</b> : relatif au composant parent (Attach Parent), comme la Relative Location d’UE. <b>Location Z</b> est la hauteur : la base d’un Static Mesh, le centre d’une Box Collision, comme dans UE ; les collisions et les overlaps ne la regardent pas encore.</p>}
         {c.kind === 'StaticMesh' && <p><b>Static Mesh</b> : dans UE, la forme est un asset (Cube, Cylinder…) ; ici, une forme simple. « Bloque le joueur » résume la collision Block All.</p>}
         {(c.kind === 'PointLight' || c.kind === 'StaticMesh' || c.kind === 'TextRender' || c.kind === 'Widget') && (
           <p><b>Visible</b> est l’état au lancement du jeu. Ta logique peut le changer avec Set Visibility.</p>
@@ -232,9 +249,10 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
               une barre de vie fait plutôt 120 × 14.
             </p>
             <p>
-              <b>Space</b> : en World, UE pose le widget comme un panneau dans la scène 3D (un écran de terminal), caché par les murs et vu de biais. Le niveau
-              de l’appli n’ayant pas encore de hauteur, elle simule Screen seulement. Dans UE, on le place au-dessus de l’acteur avec Location Z ; ici, Location
-              Y négatif le remonte à l’écran. Cette Location ne tourne pas avec l’acteur : le widget reste au-dessus de lui, comme Location Z dans UE.
+              <b>Space</b> : en World, UE pose le widget comme un panneau dans la scène 3D (un écran de terminal), caché par les murs et vu de biais. L’appli
+              simule Screen seulement. Dans UE, on le place au-dessus de l’acteur avec Location Z ; ici, Location Z le monte dans la vue 3D, mais la vue de
+              dessus ne voit pas la hauteur : c’est Location Y négatif qui l’y remonte à l’écran. Cette Location ne tourne pas avec l’acteur : le widget reste
+              au-dessus de lui, comme Location Z dans UE.
             </p>
           </>
         )}

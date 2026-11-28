@@ -48,7 +48,7 @@ import { componentShape } from '@core/runtime/physics';
 import type { DebugLine } from '@core/runtime/trace';
 import { componentTransform, PLAYER_RADIUS, type ActorRT, type ComponentRT } from '@core/runtime/world';
 import { actorRadius, WORLD } from '../world/worldRender';
-import { lightHeight, meshHeight, PLAYER_HEIGHT, TEXT_HEIGHT, ZONE_HEIGHT } from './heights';
+import { meshHeight, PLAYER_HEIGHT, ZONE_HEIGHT } from './heights';
 import { glowTexture, textSprite } from './textures';
 
 const DEG = Math.PI / 180;
@@ -147,14 +147,14 @@ export class LevelScene {
         if (!c.props.visible && !this.editor) continue;
         const key = `${a.id}|${c.id}`;
         if (c.kind === 'StaticMesh') {
-          const item = this.item(key, `${c.props.shape}|${c.props.sizeX}|${c.props.sizeY}|${c.props.blocks}`, () => makeMesh(c));
+          const item = this.item(key, `${c.props.shape}|${c.props.sizeX}|${c.props.sizeY}|${c.props.sizeZ}|${c.props.blocks}`, () => makeMesh(c));
           placeMesh(item, a, c, this.mode, c.props.visible ? 1 : 0.35);
           item.obj.userData.actorId = a.isPlayer ? undefined : a.id;
           item.obj.userData.compId = c.id;
           item.obj.userData.prio = 1;
           if (!a.isPlayer) this.pickable.push(item.obj);
         } else if (c.kind === 'BoxCollision') {
-          const item = this.item(key, `${c.props.sizeX}|${c.props.sizeY}`, () => makeZone(c, this.editor));
+          const item = this.item(key, `${c.props.sizeX}|${c.props.sizeY}|${c.props.sizeZ}`, () => makeZone(c, this.editor));
           for (const hit of item.obj.children) {
             hit.userData = { actorId: a.id, compId: c.id, prio: 2 };
             this.pickable.push(hit);
@@ -162,7 +162,8 @@ export class LevelScene {
           const t = componentTransform(a, c);
           // The box's own size, stretched by its world scale (V7.83).
           item.obj.scale.set(Math.abs(t.sx), Math.abs(t.sz), Math.abs(t.sy));
-          item.obj.position.set(t.x, (ZONE_HEIGHT * Math.abs(t.sz)) / 2, t.y);
+          // Its Location Z is its centre, as in UE (V7.92).
+          item.obj.position.set(t.x, t.z, t.y);
           item.obj.rotation.y = -t.yaw * DEG;
           const hot = [...a.compOverlaps].some((k) => k.startsWith(`${c.id}|`));
           const color = hot ? WORLD.zoneHot : '#d0d0d0';
@@ -177,7 +178,7 @@ export class LevelScene {
           if (this.editor) {
             // The bulb, an editor sprite in UE: coloured when the light is on at the start.
             const bulb = this.item(`${key}|bulb`, 'bulb', makeBulb);
-            bulb.obj.position.set(t.x, lightHeight(a.components), t.y);
+            bulb.obj.position.set(t.x, t.z, t.y);
             bulb.obj.userData.actorId = a.id;
             bulb.obj.userData.compId = c.id;
             bulb.obj.userData.prio = 0;
@@ -202,7 +203,7 @@ export class LevelScene {
             m.color.set(c.props.color);
           }
           m.opacity = Math.min(1, c.props.intensity / 5000) * 0.5;
-          lights.push({ x: t.x, y: t.y, h: lightHeight(a.components), color: c.props.color, intensity: c.props.intensity, radius });
+          lights.push({ x: t.x, y: t.y, h: t.z, color: c.props.color, intensity: c.props.intensity, radius });
         } else if (c.kind === 'TextRender') {
           const item = this.item(key, `${c.props.text}|${c.props.color}`, () => textSprite(c.props.text, c.props.color));
           const t = componentTransform(a, c);
@@ -210,7 +211,7 @@ export class LevelScene {
           const base = item.obj.userData.base as { x: number; y: number };
           const k = Math.abs(t.sz);
           item.obj.scale.set(base.x * k, base.y * k, 1);
-          (item.obj as Sprite).position.set(t.x, TEXT_HEIGHT * k, t.y);
+          (item.obj as Sprite).position.set(t.x, t.z, t.y);
           ((item.obj as Sprite).material as Material).opacity = c.props.visible ? 1 : 0.35;
           if (this.editor) {
             item.obj.userData = { actorId: a.id, compId: c.id, prio: 0 };
@@ -353,7 +354,7 @@ export class LevelScene {
   private placePlayer(p: ActorRT | undefined): void {
     this.capsule.visible = !!p;
     if (!p) return;
-    this.capsule.position.set(p.x, 0, p.y);
+    this.capsule.position.set(p.x, p.z, p.y);
     this.capsule.rotation.y = -p.yaw * DEG;
   }
 
@@ -477,7 +478,8 @@ function placeMesh(item: Item, a: ActorRT, c: ComponentRT, mode: ViewMode, opaci
   const t = componentTransform(a, c);
   m.scale.set(Math.abs(t.sx), Math.abs(t.sz), Math.abs(t.sy));
   const h = (m.userData.h as number) * Math.abs(t.sz);
-  m.position.set(shape.cx, h / 2, shape.cy);
+  // A Static Mesh's Location Z is its base (V7.92, model/heights.ts).
+  m.position.set(shape.cx, t.z + h / 2, shape.cy);
   m.rotation.y = shape.kind === 'circle' ? -t.yaw * DEG : -shape.angle;
   if (item.color !== c.props.color) {
     item.color = c.props.color;
@@ -511,7 +513,7 @@ function makePlayerStart(): Group {
 }
 
 function makeZone(c: ComponentRT, editor: boolean): LineSegments {
-  const box = new BoxGeometry(c.props.sizeX, ZONE_HEIGHT, c.props.sizeY);
+  const box = new BoxGeometry(c.props.sizeX, c.props.sizeZ ?? ZONE_HEIGHT, c.props.sizeY);
   const edges = new EdgesGeometry(box);
   const l = new LineSegments(edges, new LineDashedMaterial({ color: '#d0d0d0', dashSize: 14, gapSize: 10, transparent: true, opacity: 0.5 }));
   l.computeLineDistances();

@@ -188,6 +188,11 @@ function migrate(p: Project, from: number): Project {
     if (sound) adoptFromLinks(p);
     cur = 19;
   }
+  if (cur === 19) {
+    // v20 (V7.95): the Character parent class and its Character Movement settings, a level's deleted Floor (noFloor)
+    // and its Kill Z. Nothing to convert: the number keeps an older app from losing them.
+    cur = 20;
+  }
   p.format = cur;
   return p;
 }

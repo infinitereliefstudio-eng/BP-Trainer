@@ -2,7 +2,7 @@
 import { pruneGameModes } from '../model/gameMode';
 import { descendants, inheritedView, isA, rootParent } from '../model/inheritance';
 import { newId } from '../model/ids';
-import { componentDefaults, createClass, familyOf, isPlaceableParent, isSceneComponent, uniqueName, type BlueprintClass, type BlueprintInterface, type ClassFamily, type ParentClass, type Project } from '../model/project';
+import { componentDefaults, createClass, familyOf, isPawnParent, isPlaceableParent, isSceneComponent, uniqueName, type BlueprintClass, type BlueprintInterface, type ClassFamily, type ParentClass, type Project } from '../model/project';
 import { contextFor } from '../nodes/registry';
 import { validateName } from './classOps';
 import { renameTypeRefs } from './enumOps';
@@ -18,7 +18,7 @@ export function pruneProject(p: Project): void {
   }
 }
 
-const BUILTIN_NAMES = ['Object', 'Actor', 'Pawn', 'Controller', 'PlayerController', 'EnhancedInputLocalPlayerSubsystem', 'SaveGame', 'ActorComponent', 'SceneComponent', 'Self', 'UserWidget', 'Widget', 'GameInstance', 'GameModeBase', 'GameMode'];
+const BUILTIN_NAMES = ['Object', 'Actor', 'Pawn', 'Character', 'CharacterMovementComponent', 'Controller', 'PlayerController', 'EnhancedInputLocalPlayerSubsystem', 'SaveGame', 'ActorComponent', 'SceneComponent', 'Self', 'UserWidget', 'Widget', 'GameInstance', 'GameModeBase', 'GameMode'];
 
 export function addClass(p: Project, name = 'BP_NewBlueprint', parent: ParentClass = 'Actor'): OpResult<BlueprintClass> {
   const taken = [...p.classes.map((c) => c.name), ...(p.enums ?? []).map((e) => e.name), ...BUILTIN_NAMES];
@@ -93,7 +93,7 @@ export function setParentClass(p: Project, classId: string, parent: string): OpR
     pruneProject(p);
     return { ok: true, value: undefined };
   }
-  if (parent === 'Actor' || parent === 'Pawn' || parent === 'PlayerController') {
+  if (parent === 'Actor' || parent === 'Pawn' || parent === 'Character' || parent === 'PlayerController') {
     delete cls.parentClassId;
     cls.parent = parent;
   } else {
@@ -231,7 +231,7 @@ export function setPlayerClass(p: Project, classId: string | undefined): OpResul
   if (classId !== undefined) {
     const cls = p.classes.find((c) => c.id === classId);
     if (!cls) return { ok: false, reason: 'Blueprint introuvable.' };
-    if (rootParent(p, cls) !== 'Pawn') return { ok: false, reason: 'Le joueur doit être un Blueprint de classe parente Pawn.' };
+    if (!isPawnParent(rootParent(p, cls))) return { ok: false, reason: 'Le joueur doit être un Blueprint de classe parente Pawn.' };
   }
   return setDefaultGameModeClass(p, 'defaultPawnClass', classId);
 }

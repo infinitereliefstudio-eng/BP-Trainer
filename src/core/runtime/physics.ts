@@ -5,7 +5,7 @@
  */
 import { PLAYER_HEIGHT, sizeZOf } from '../model/heights';
 import { collisionQueries } from '../types/enums';
-import { componentTransform, PLAYER_RADIUS, type ActorRT, type ComponentRT } from './world';
+import { componentTransform, feetZ, PLAYER_RADIUS, type ActorRT, type ComponentRT } from './world';
 
 /** The heights a shape spans (absent: all of them, as a probe of the editor's top view). */
 interface Span {
@@ -49,9 +49,10 @@ export function componentShape(actor: ActorRT, c: ComponentRT): Shape | undefine
   return undefined;
 }
 
-/** The player's capsule, as a cylinder standing on its Z (the pawn's feet until it has gravity, 3D-5). */
+/** The player's capsule, as a cylinder standing on its feet (a Character's Z is the capsule's centre, V7.95). */
 export function playerShape(p: ActorRT): Shape {
-  return { kind: 'circle', cx: p.x, cy: p.y, r: PLAYER_RADIUS, z0: p.z, z1: p.z + PLAYER_HEIGHT };
+  const f = feetZ(p);
+  return { kind: 'circle', cx: p.x, cy: p.y, r: PLAYER_RADIUS, z0: f, z1: f + PLAYER_HEIGHT };
 }
 
 /**
@@ -118,6 +119,11 @@ export function overlaps(a: Shape, b: Shape): boolean {
     if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return false;
   }
   return true;
+}
+
+/** Do two footprints overlap on the floor, whatever their heights (what a Character stands on, V7.95)? */
+export function footprintsOverlap(a: Shape, b: Shape): boolean {
+  return overlaps({ ...a, z0: undefined, z1: undefined }, { ...b, z0: undefined, z1: undefined });
 }
 
 /** Move a circle out of a blocking shape; returns the corrected centre. */

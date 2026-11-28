@@ -3,7 +3,7 @@
  * for Play (hidden components and editor-only icons are not rendered, like in game).
  */
 import { componentShape } from '@core/runtime/physics';
-import { componentTransform, PLAYER_RADIUS, type ActorRT, type ComponentRT } from '@core/runtime/world';
+import { componentTransform, feetZ, PLAYER_RADIUS, type ActorRT, type ComponentRT } from '@core/runtime/world';
 import type { DebugLine } from '@core/runtime/trace';
 import type { Camera } from '../camera';
 
@@ -63,7 +63,7 @@ export function renderWorld(c: CanvasRenderingContext2D, s: WorldScene, dpr: num
   // Light halos first, so meshes sit on top of the light they cast.
   const shown = s.playing ? s.actors.filter((a) => !a.hidden) : s.actors;
   // A Blueprint player's components are drawn like any actor's, under its capsule.
-  const player = s.player && !s.player.hidden ? s.player : undefined;
+  const player = s.player && !s.player.hidden && !s.player.destroyed ? s.player : undefined;
   const lit = player ? [...shown, player] : shown;
   for (const a of lit) {
     for (const comp of a.components) {
@@ -383,6 +383,17 @@ function drawWidgetFrame(c: CanvasRenderingContext2D, a: ActorRT, comp: Componen
 
 function drawPlayer(c: CanvasRenderingContext2D, p: ActorRT): void {
   c.save();
+  // A Character in the air (V7.95): seen from above, its shadow stays on the floor and it grows as it rises.
+  if (p.character?.falling) {
+    c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    c.beginPath();
+    c.arc(p.x, p.y, PLAYER_RADIUS * 0.9, 0, Math.PI * 2);
+    c.fill();
+    const k = 1 + Math.min(0.6, Math.max(0, feetZ(p) - p.character.groundZ) / 300);
+    c.translate(p.x, p.y);
+    c.scale(k, k);
+    c.translate(-p.x, -p.y);
+  }
   c.fillStyle = WORLD.player;
   c.strokeStyle = '#ffffff';
   c.lineWidth = 3;

@@ -10,6 +10,7 @@
  * goes below Z = 0; a ray that runs on it, at Z = 0, does not hit it.
  */
 import { collisionQueries } from '../types/enums';
+import { onFloor } from './characterMovement';
 import { componentShape, playerShape, raycast3, type Shape } from './physics';
 import type { ActorRT, ComponentRT } from './world';
 
@@ -72,7 +73,9 @@ export function lineTrace(actors: ActorRT[], start: Vec, end: Vec, channel: numb
   // The floor: crossed from above, from Z >= 0 to below.
   if (floor && !ignore.has(floor.id) && start.z >= 0 && end.z < 0) {
     const t = (start.z / (start.z - end.z)) * len;
-    if (!best || t < best.distance) best = { actor: floor, ...at(t), z: 0, nx: 0, ny: 0, nz: 1, distance: t };
+    const p = at(t);
+    // The Floor is 400 m wide (V7.95): past its edges, the void.
+    if ((!best || t < best.distance) && onFloor(p.x, p.y)) best = { actor: floor, ...p, z: 0, nx: 0, ny: 0, nz: 1, distance: t };
   }
   return best;
 }

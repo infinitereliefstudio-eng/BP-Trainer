@@ -206,10 +206,16 @@ export interface ComponentProps {
  * one (Default GameMode, or the level's GameMode Override); its Class
  * Defaults say which pawn and Player Controller the game makes for the player.
  */
-export type ParentClass = 'Actor' | 'Pawn' | 'PlayerController' | 'SaveGame' | 'ActorComponent' | 'UserWidget' | 'GameInstance' | 'GameModeBase';
+export type ParentClass = 'Actor' | 'Pawn' | 'Character' | 'PlayerController' | 'SaveGame' | 'ActorComponent' | 'UserWidget' | 'GameInstance' | 'GameModeBase';
 
 /** Native parents a Blueprint can be created from. */
-export const NATIVE_PARENTS: ParentClass[] = ['Actor', 'Pawn', 'PlayerController', 'SaveGame', 'ActorComponent', 'UserWidget', 'GameInstance', 'GameModeBase'];
+export const NATIVE_PARENTS: ParentClass[] = ['Actor', 'Pawn', 'Character', 'PlayerController', 'SaveGame', 'ActorComponent', 'UserWidget', 'GameInstance', 'GameModeBase'];
+
+/**
+ * Is this native parent a Pawn? Character (V7.95) is UE's ACharacter, a Pawn with a capsule and a Character
+ * Movement that walks, falls and jumps: wherever a Pawn is wanted, a Character fits.
+ */
+export const isPawnParent = (parent: ParentClass | string | undefined): boolean => parent === 'Pawn' || parent === 'Character';
 
 /**
  * Six families that never mix: actors (Actor, Pawn, PlayerController),
@@ -232,7 +238,7 @@ export const familyOf = (parent: ParentClass): ClassFamily =>
             : 'actor';
 
 /** Can instances of this native class be placed in the level or spawned? */
-export const isPlaceableParent = (parent: ParentClass): boolean => parent === 'Actor' || parent === 'Pawn';
+export const isPlaceableParent = (parent: ParentClass): boolean => parent === 'Actor' || isPawnParent(parent);
 
 /** A parameter of an Event Dispatcher (and of the events bound to it). */
 export interface Param {
@@ -291,6 +297,19 @@ export interface BlueprintClass {
    * type, after the parent changed the variable, is ignored). Unset: the parent's default.
    */
   inheritedDefaults?: Record<string, InheritedDefault>;
+  /** A Character's Character Movement, its Class Defaults (V7.95); unset: inherited from its parent Blueprint, else UE's. */
+  characterMovement?: CharacterMovementDefaults;
+}
+
+/**
+ * The Character Movement settings the app simulates (format 20), each unset = UE's default for a Character:
+ * Max Walk Speed 600, Jump Z Velocity 420, Gravity Scale 1, Air Control 0.05.
+ */
+export interface CharacterMovementDefaults {
+  maxWalkSpeed?: number;
+  jumpZVelocity?: number;
+  gravityScale?: number;
+  airControl?: number;
 }
 
 /** A child's own default for an inherited variable: the value, and the variable's type when it was set. */
@@ -346,6 +365,10 @@ export interface Level {
   otherStarts?: PlacedPlayerStart[];
   /** World Settings › GameMode Override: a GameModeBase Blueprint (class id) used in this level instead of the Default GameMode. */
   gameModeOverride?: string;
+  /** The level's Floor was deleted (format 20): nothing under the actors but the void. Absent: the Floor is there, as in a new UE level. */
+  noFloor?: boolean;
+  /** World Settings › Kill Z (format 20): a Character that falls below it is destroyed. Absent: UE's default, -1048575. */
+  killZ?: number;
 }
 
 /** A Player Start: where the GameMode may make the player appear. */
@@ -514,7 +537,7 @@ export interface Project {
   updatedAt: number;
 }
 
-export const PROJECT_FORMAT = 19;
+export const PROJECT_FORMAT = 20;
 
 const DEFAULT_PROPS: Record<ComponentKind, Partial<ComponentProps>> = {
   Scene: {},

@@ -112,6 +112,11 @@ function checkClass(c: unknown): void {
     if (!isObj(cls.inheritedDefaults)) delete cls.inheritedDefaults;
     else for (const [k, d] of Object.entries(cls.inheritedDefaults)) if (!isObj(d) || !isObj(d.type) || !('value' in d)) delete (cls.inheritedDefaults as Obj)[k];
   }
+  // A Character's Character Movement settings (format 20): a value that is not a number is forgotten (UE's default).
+  if (cls.characterMovement !== undefined) {
+    if (!isObj(cls.characterMovement) || cls.parent !== 'Character') delete cls.characterMovement;
+    else for (const [k, v] of Object.entries(cls.characterMovement)) if (typeof v !== 'number' || !Number.isFinite(v)) delete (cls.characterMovement as Obj)[k];
+  }
   const graphs = list(cls, 'graphs', where);
   need(graphs.length > 0, `${where} : aucun graphe (il faut au moins l’Event Graph).`);
   for (const g of graphs) checkGraph(g, String(cls.name));
@@ -220,6 +225,9 @@ function checkLevel(level: Obj, classIds: Set<string>): void {
       need(isObj(actor.componentOverrides) && Object.values(actor.componentOverrides).every(isObj), `${where} : valeurs de ses composants mal formées.`);
     }
   }
+  // Format 20: a deleted Floor and World Settings › Kill Z.
+  if (level.noFloor !== undefined && level.noFloor !== true) delete level.noFloor;
+  if (level.killZ !== undefined && (typeof level.killZ !== 'number' || !Number.isFinite(level.killZ))) delete level.killZ;
   level.playerStart ??= { x: 0, y: 0, yaw: 0 };
   const start = level.playerStart;
   need(isObj(start), 'Player Start mal formé.');

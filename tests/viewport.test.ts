@@ -48,7 +48,7 @@ describe('level Outliner', () => {
     pb.place(lampe, 0, 0);
     pb.place(b, 100, 0);
     const rows = outlinerRows(pb.project, '');
-    expect(rows.map((r) => `${r.label}:${r.type}`)).toEqual(['BP_Lampe:BP_Lampe', 'BP_Porte:BP_Porte', 'Player Start:PlayerStart', 'WorldSettings:WorldSettings']);
+    expect(rows.map((r) => `${r.label}:${r.type}`)).toEqual(['BP_Lampe:BP_Lampe', 'BP_Porte:BP_Porte', 'Floor:StaticMeshActor', 'Player Start:PlayerStart', 'WorldSettings:WorldSettings']);
     expect(outlinerRows(pb.project, 'porte').map((r) => r.label)).toEqual(['BP_Porte']);
     expect(outlinerRows(pb.project, 'start')[0].id).toBe('playerStart');
   });

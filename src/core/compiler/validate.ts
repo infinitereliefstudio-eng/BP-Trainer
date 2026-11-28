@@ -20,6 +20,7 @@ import { componentDispatcher, NOT_IN_COMPONENT, selfIs } from '../nodes/library/
 import { NOT_IN_WIDGET, WIDGET_ONLY, widgetVariable } from '../nodes/library/widgets';
 import { GAME_INSTANCE_ONLY, NOT_IN_GAME_INSTANCE } from '../nodes/library/gameInstance';
 import { NOT_IN_GAME_MODE } from '../nodes/library/gameMode';
+import { CHARACTER_ONLY } from '../nodes/library/character';
 import { interfaceMatch } from '../operations/interfaceOps';
 import { functionGraph } from '../nodes/library/functions';
 import type { NodeContext } from '../nodes/definition';
@@ -64,6 +65,7 @@ export type CompileCode =
   | 'notInComponent'
   | 'notInGameInstance'
   | 'gameInstanceOnly'
+  | 'characterOnly'
   | 'notInGameMode';
 
 export interface CompileMessage {
@@ -192,6 +194,9 @@ function checkGraph(g: Graph, cls: BlueprintClass, ctx: NodeContext, out: Compil
     }
     if (NOT_IN_GAME_MODE[n.def] && selfIs(ctx, 'GameModeBase')) {
       out.push({ severity: 'error', code: 'notInGameMode', text: `${title} n’est pas permis dans un GameMode : ${NOT_IN_GAME_MODE[n.def]}`, ...at });
+    }
+    if (CHARACTER_ONLY.has(n.def) && !selfIs(ctx, 'Character')) {
+      out.push({ severity: 'error', code: 'characterOnly', text: `${title} n’existe que dans un Blueprint de classe parente Character.`, ...at });
     }
     if (GAME_INSTANCE_ONLY.has(n.def) && !selfIs(ctx, 'GameInstance')) {
       out.push({ severity: 'error', code: 'gameInstanceOnly', text: `${title} n’existe que dans un Blueprint de classe parente GameInstance.`, ...at });

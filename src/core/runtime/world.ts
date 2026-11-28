@@ -71,7 +71,10 @@ export interface ActorRT {
   isPlayer: boolean;
   x: number;
   y: number;
-  /** Location Z (V7.92): the actor's height. The player stays at 0 until the pawn has gravity (3D-5). */
+  /**
+   * Location Z (V7.92): the actor's height. A Character's is the centre of its capsule, as in UE (V7.95): 90 above
+   * what it stands on. The app's other pawns keep theirs at their feet, on the floor (feetZ).
+   */
   z: number;
   yaw: number;
   components: ComponentRT[];
@@ -122,6 +125,33 @@ export interface ActorRT {
    * of that chain still runs; its latent actions and later events do not.
    */
   destroyedInRun?: number;
+  /** A Character (V7.95): its Character Movement, walking, falling and jumping (runtime/characterMovement.ts). */
+  character?: CharacterRT;
+}
+
+/** The state of a Character's Character Movement during a game. */
+export interface CharacterRT {
+  /** Its settings (Class Defaults › Character Movement), changed by Set nodes during the game. */
+  maxWalkSpeed: number;
+  jumpZVelocity: number;
+  gravityScale: number;
+  airControl: number;
+  /** Velocity in cm/s (Get Velocity). */
+  vx: number;
+  vy: number;
+  vz: number;
+  /** Movement Mode: Falling (in the air) or Walking (on a floor). */
+  falling: boolean;
+  /** Jump was called and not yet done (UE's bPressedJump): it jumps at its next move, if it can. */
+  pressedJump: boolean;
+  /** The height of the last floor it stood on (its feet there): how high it is in the air, for the top view. */
+  groundZ: number;
+  /** Jumps since it left the floor (Jump Max Count 1, as UE's default). */
+  jumpCount: number;
+  /** What it stands on (UE's movement base), and where that component was: a moving platform carries it. */
+  base?: { actor: string; comp?: string; x: number; y: number; z: number };
+  /** Launch Character was called: this velocity replaces (or adds to) its own at its next move. */
+  launch?: { x: number; y: number; z: number; xyOverride: boolean; zOverride: boolean };
 }
 
 /**
@@ -187,3 +217,13 @@ export function componentTransform(actor: ActorRT, comp: ComponentRT): Transform
 /** Player capsule radius and speed: UE's default Character values. */
 export const PLAYER_RADIUS = 34;
 export const PLAYER_SPEED = 600;
+/** Half the capsule's height: a Character standing on the floor has its Location Z there (UE: 88 + the floor distance). */
+export const PLAYER_HALF_HEIGHT = 90;
+
+/** The id of a Character's Character Movement in a component reference (Get Character Movement, V7.95). */
+export const CHAR_MOVE_ID = 'CharMoveComp';
+
+/** Where an actor's feet are: a Character's capsule bottom, any other actor's own Z (V7.95). */
+export function feetZ(a: ActorRT): number {
+  return a.character ? a.z - PLAYER_HALF_HEIGHT : a.z;
+}

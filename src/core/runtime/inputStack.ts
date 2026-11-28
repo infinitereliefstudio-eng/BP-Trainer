@@ -21,7 +21,8 @@ import type { ActorRT, RValue } from './world';
 export function buildInputStack(actors: readonly ActorRT[], controller: ActorRT, player: ActorRT): ActorRT[] {
   const listening = actors.filter((a) => a.receivesInput && !a.destroyed).reverse();
   const pc = controller.classId ? [controller] : [];
-  const pawn = player.classId && player.receivesInput ? [player] : [];
+  // A destroyed pawn (Destroy Actor, Kill Z: V7.95) hears nothing: the controller possesses nothing.
+  const pawn = player.classId && player.receivesInput && !player.destroyed ? [player] : [];
   return [...listening, ...pc, ...pawn];
 }
 

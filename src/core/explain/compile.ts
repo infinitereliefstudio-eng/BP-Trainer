@@ -160,6 +160,13 @@ const COMPILE: Record<CompileCode, Explanation> = {
     why: 'Event Init et Event Shutdown appartiennent au GameInstance : un acteur, un composant ou un widget ne les reçoit jamais.',
     fixes: ['Dans un acteur : Event BeginPlay et Event End Play.', 'Pour un GameInstance : crée un Blueprint de classe parente GameInstance, puis choisis-le dans Project Settings › Maps & Modes.'],
   },
+  characterOnly: {
+    why: 'Event On Landed et Event On Jumped appartiennent au Character : seul un pion de classe parente Character marche, saute et retombe avec son Character Movement.',
+    fixes: [
+      'Mets l’événement dans le Blueprint du joueur, si sa classe parente est Character (Class Settings › Parent Class).',
+      'Ailleurs : demande au Character (Get Player Character, Cast To) ou écoute ce qu’il appelle (un Event Dispatcher).',
+    ],
+  },
   widgetOnly: {
     why: 'Event Construct, Pre Construct, Destruct et On Initialized appartiennent aux Widget Blueprints : un acteur ne les reçoit jamais.',
     fixes: ['Dans un acteur : Event BeginPlay.', 'Pour une interface : crée un Widget Blueprint (Content Drawer › + Add › User Interface › Widget Blueprint).'],

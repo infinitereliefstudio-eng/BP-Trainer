@@ -20,8 +20,9 @@ export class FollowCamera {
   readonly three = new PerspectiveCamera(34, 1, 10, 40000);
   /** Distance from the point looked at, in cm. */
   distance = 1700;
-  /** The point looked at, on the floor (level X, level Y). */
+  /** The point looked at (level X, level Y), and its height: the player's feet (V7.95: a Character climbs and falls). */
   readonly target = { x: 0, y: 0 };
+  h = 0;
   private width = 1;
   private height = 1;
   private placed = false;
@@ -38,24 +39,27 @@ export class FollowCamera {
     this.distance = Math.min(MAX_DISTANCE, Math.max(MIN_DISTANCE, this.distance / factor));
   }
 
-  /** Follow (x, y) smoothly; the first call jumps there. `dt` in seconds. */
-  follow(x: number, y: number, dt: number): void {
+  /** Follow (x, y) at height `h` smoothly; the first call jumps there. `dt` in seconds. Heights follow slower: a jump barely moves the view. */
+  follow(x: number, y: number, dt: number, h = 0): void {
     if (!this.placed) {
       this.target.x = x;
       this.target.y = y;
+      this.h = h;
       this.placed = true;
     } else {
       const k = 1 - Math.exp(-Math.max(0, dt) * 8);
       this.target.x += (x - this.target.x) * k;
       this.target.y += (y - this.target.y) * k;
+      this.h += (h - this.h) * (1 - Math.exp(-Math.max(0, dt) * 3));
     }
     this.place();
   }
 
   /** Look at (x, y) at once, without following there: a new level (Open Level), a new Player Start (V7.81). */
-  jumpTo(x: number, y: number): void {
+  jumpTo(x: number, y: number, h = 0): void {
     this.target.x = x;
     this.target.y = y;
+    this.h = h;
     this.placed = true;
     this.place();
   }
@@ -67,8 +71,8 @@ export class FollowCamera {
     const ahead = this.distance * 0.06;
     const tx = this.target.x,
       tz = this.target.y - ahead;
-    this.three.position.set(tx, Math.sin(p) * this.distance, tz + Math.cos(p) * this.distance);
-    this.three.lookAt(tx, 0, tz);
+    this.three.position.set(tx, this.h + Math.sin(p) * this.distance, tz + Math.cos(p) * this.distance);
+    this.three.lookAt(tx, this.h, tz);
     this.three.updateMatrixWorld();
   }
 

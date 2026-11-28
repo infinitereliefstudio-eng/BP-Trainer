@@ -57,6 +57,8 @@ const NODE_NOTIONS: [RegExp, string][] = [
   [/^event\.hit$/, 'hit'],
   [/^widgetComponent\./, 'widget-component'],
   [/^level\./, 'levels'],
+  // The Character and its Character Movement (V7.95).
+  [/^(character\.|movement\.|event\.(landed|jumped)$|actor\.getVelocity$)/, 'character'],
   [/^(game\.getGameInstance|event\.gameInit|event\.gameShutdown)$/, 'game-instance'],
   [/^game\.getGameMode$/, 'game-mode'],
   [/^(component\.getOwner|actor\.getComponentsByClass|actor\.getComponentByClass|event\.componentDispatcher|dispatcher\.bindNative)$/, 'actor-components'],

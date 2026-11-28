@@ -3,6 +3,7 @@
  * each player: it possesses the pawn, sits on the input stack between the
  * actors and the pawn, and owns the Enhanced Input Local Player Subsystem.
  */
+import { isPawnParent } from '../../model/project';
 import { T } from '../../types/pins';
 import { dataIn, dataOut, execIn, execOut, type NodeDefinition } from '../definition';
 
@@ -27,7 +28,7 @@ export const controllerNodes: NodeDefinition[] = [
     keywords: ['get controller', 'controller', 'contrôleur', 'possess', 'pawn'],
     // Self is a Pawn only in a Pawn Blueprint: elsewhere the Target must be connected, as in UE.
     pins: (_n, ctx) => [
-      dataIn('target', 'Target', T.object('Pawn'), ctx.cls.parent === 'Pawn' ? { defaultsToSelf: true } : { required: true }),
+      dataIn('target', 'Target', T.object('Pawn'), isPawnParent(ctx.cls.parent) ? { defaultsToSelf: true } : { required: true }),
       dataOut('result', 'Return Value', T.object('Controller')),
     ],
   },

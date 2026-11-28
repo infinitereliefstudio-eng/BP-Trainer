@@ -1043,6 +1043,24 @@ export const LESSON_QUIZ: QuizQuestion[] = [
     'Écrire sur le disque prend du temps : on sauve au moment qui compte, une fois. Event Tick écrirait à chaque image.',
   ),
   q(
+    'l-saut',
+    'Un Character est déjà en l’air (il saute). On appelle Jump encore une fois. Que se passe-t-il ?',
+    ['Rien : avec Jump Max Count 1, on ne saute que depuis un sol', 'Il saute encore, de Jump Z Velocity en plus', 'Il retombe aussitôt au sol', 'Une erreur : Jump ne s’appelle pas en l’air'],
+    'Jump ne fait sauter que depuis un sol (Can Jump le dit). Pour un double saut, il faut monter Jump Max Count ; pour un tremplin, Launch Character.',
+  ),
+  q(
+    'l-etage',
+    'Un monte-charge monte par Set Actor Location, le joueur (un Character) debout dessus. Que faut-il ajouter pour que le joueur monte aussi ?',
+    ['Rien : le Character Movement suit sa base, le plateau sur lequel il se tient', 'Set Actor Location du joueur à chaque Update', 'Attach Actor To Actor du joueur au plateau', 'Un Jump à chaque image'],
+    'Le Character Movement retient la base de mouvement (ce sur quoi il se tient) : quand elle bouge, il bouge avec elle.',
+  ),
+  q(
+    'l-vide',
+    'Le joueur (un Character) tombe dans le vide d’un niveau sans Floor, Kill Z à -500. Que se passe-t-il une fois sous -500 ?',
+    ['Il est détruit : Event End Play puis Event Destroyed ; rien ne refait de pion tout seul', 'Il réapparaît au Player Start', 'Le niveau recommence de lui-même', 'Il s’arrête à -500 et attend'],
+    'Sous la Kill Z, UE détruit le Character (FellOutOfWorld). Relancer le niveau ou refaire un pion est le travail du jeu, par exemple depuis Event Destroyed.',
+  ),
+  q(
     'l-couloir',
     'Une porte fait Open Level (by Name) vers Lvl_Atelier. Que devient le niveau quitté ?',
     ['Tout disparaît : acteurs, pion, Player Controller, widgets ; l’atelier démarre comme au premier Play', 'Il reste chargé en arrière-plan, prêt pour le retour', 'Seuls ses acteurs posés disparaissent, le joueur garde son pion', 'Rien ne change avant la fin de la chaîne suivante'],

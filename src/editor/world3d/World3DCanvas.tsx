@@ -21,6 +21,7 @@ import { WIDGET_HEIGHT } from './heights';
 import { LevelScene } from './levelScene';
 import { dropRenderer, makeRenderer } from './renderer';
 import { ViewCamera } from './viewCamera';
+import { feetZ } from '@core/runtime/world';
 
 interface Props {
   session: PlaySession;
@@ -71,6 +72,8 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
           const a = sim.actors.find((x) => x.label === label);
           return a && cam.toScreen(a.x, a.y, a.z + 40);
         },
+        // The player's place (V7.95: a Character's Location Z goes up when it jumps).
+        player: () => ({ x: sim.player.x, y: sim.player.y, z: sim.player.z }),
       };
     }
 
@@ -89,7 +92,7 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
       // Open Level made a new world: start the camera again on the new Player Start.
       if (session.sim !== sim) {
         sim = session.sim;
-        cam.jumpTo(sim.player.x, sim.player.y);
+        cam.jumpTo(sim.player.x, sim.player.y, feetZ(sim.player));
         // Ejected during the journey: the free camera starts again over the new level.
         free = undefined;
       }
@@ -97,7 +100,7 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
       dirty = false;
       const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
       last = t;
-      cam.follow(sim.player.x, sim.player.y, dt);
+      cam.follow(sim.player.x, sim.player.y, dt, feetZ(sim.player));
       if (session.ejected && !free) {
         // Leave the pawn where the follow camera looks from, then move freely.
         free = new ViewCamera('Perspective');
@@ -110,6 +113,7 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
       level.sync({
         actors: sim.actors,
         player: sim.player,
+        noFloor: !sim.levelFloor,
         debugLines: sim.debugLines,
         selectedId: session.selected,
         focus: free ? { x: free.target.x, y: free.target.z } : cam.target,

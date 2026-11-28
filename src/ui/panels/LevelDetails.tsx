@@ -1,8 +1,9 @@
 /** Details of what is selected in the level: an actor instance or the Player Start. */
 import { inheritedView, isA, rootParent } from '@core/model/inheritance';
-import { findClass, MAIN_START_ID, type PlayerStartSpot, playerStartsOf, type Variable, levelOf } from '@core/model/project';
+import { findClass, isPawnParent, MAIN_START_ID, type PlayerStartSpot, playerStartsOf, type Variable, levelOf } from '@core/model/project';
 import { gameModeOf } from '@core/model/gameMode';
-import { setGameModeOverride } from '@core/operations/gameModeOps';
+import { setGameModeOverride, setKillZ, setLevelFloor } from '@core/operations/gameModeOps';
+import { UE_KILL_Z } from '@core/model/characterMovement';
 import { actorRefValue, actorScale, findPlayerStart, setActorScale, removeActor, removePlayerStart, setActorOverride, setComponentOverride, setPlayerStart, updateActor } from '@core/operations/levelOps';
 import type { Value } from '@core/types/values';
 import { useStore } from '../hooks';
@@ -125,7 +126,7 @@ function VariableField({ v, actorId, value, onChange }: { v: Variable; actorId: 
       const oc = findClass(store.project, o.classId);
       const wantedId = store.project.classes.find((c) => c.name === wanted)?.id;
       // A child Blueprint fits where its parent is expected.
-      const fits = wanted === 'Actor' || (wanted === 'Pawn' && !!oc && rootParent(store.project, oc) === 'Pawn') || (!!wantedId && isA(store.project, o.classId, wantedId));
+      const fits = wanted === 'Actor' || (wanted === 'Pawn' && !!oc && isPawnParent(rootParent(store.project, oc))) || (!!wantedId && isA(store.project, o.classId, wantedId));
       return o.id !== actorId && fits;
     });
     return (
@@ -232,12 +233,70 @@ export function WorldSettingsDetails() {
       <Group title={`Selected GameMode · ${used?.name ?? 'GameModeBase'}`}>
         <GameModeFields gameModeId={used?.id} />
       </Group>
+      <Group title="World">
+        <Field label="Kill Z">
+          <NumberField
+            value={level.killZ ?? UE_KILL_Z}
+            unit="cm"
+            onCommit={(n) => store.applyProject('Régler Kill Z', (q) => setKillZ(q, level.id, n === UE_KILL_Z ? undefined : n))}
+          />
+        </Field>
+      </Group>
+      {level.noFloor && (
+        <Group title="Floor" app>
+          <p class="muted small">Le Floor de ce niveau a été supprimé : sous les acteurs, il n’y a que le vide.</p>
+          <button class="btn" onClick={() => store.applyProject('Remettre le Floor', (q) => setLevelFloor(q, level.id, true))}>
+            Remettre le Floor
+          </button>
+        </Group>
+      )}
       <AppHelp>
         <p>
           <b>World Settings</b> de {level.name} : les réglages du niveau lui-même. <b>GameMode Override</b> remplace, pour ce niveau seulement, le Default
           GameMode du projet ({defaultName}, Project Settings › Maps & Modes). Sur None, le niveau prend le Default GameMode.
         </p>
         <p>Selected GameMode montre (et règle) les classes du GameMode qu’aura ce niveau : son pion et son Player Controller.</p>
+        <p>
+          <b>Kill Z</b> : un Character qui tombe plus bas est détruit (FellOutOfWorld : Event End Play, Event Destroyed), et rien ne refait un pion. La
+          valeur d’UE, -1 048 575, est si basse qu’une chute dans le vide dure des minutes : on la remonte (par exemple à -1000) dans un niveau où l’on
+          peut tomber.
+        </p>
+      </AppHelp>
+    </>
+  );
+}
+
+/** The level's Floor (V7.95): the Static Mesh actor of a new UE level, at Z = 0, 400 m wide; it can be deleted. */
+export function FloorDetails() {
+  const store = useStore();
+  const level = levelOf(store.project);
+  const remove = () => {
+    const res = store.applyProject('Supprimer le Floor', (p) => setLevelFloor(p, level.id, false));
+    if (!res.ok) store.warn(res.reason);
+    else store.setFocus({ kind: 'worldSettings' });
+  };
+  return (
+    <>
+      <Group title="Transform">
+        <Field label="Location">
+          <span class="dbg-val">0, 0, 0</span>
+        </Field>
+      </Group>
+      <Group title="Floor" app>
+        <button class="btn danger" onClick={remove}>
+          Supprimer le Floor
+        </button>
+      </Group>
+      <AppHelp>
+        <p>
+          <b>Floor</b> : le sol d’un nouveau niveau d’UE, un StaticMeshActor posé à Z = 0, de 400 m de côté autour de l’origine. Les Character marchent dessus
+          et les Line Trace qui descendent s’y arrêtent (Hit Actor : Floor). Ailleurs que dans le niveau (Get All Actors Of Class, Outliner de Play), l’appli
+          ne le montre pas.
+        </p>
+        <p>
+          Sans lui, il n’y a sous les acteurs que le vide : un Character qui ne tient sur rien tombe jusqu’à la <b>Kill Z</b> (World Settings). On le remet
+          depuis World Settings, ou par ↶.
+        </p>
       </AppHelp>
     </>
   );

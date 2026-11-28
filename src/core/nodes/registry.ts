@@ -42,6 +42,7 @@ import { inputModeNodes } from './library/inputMode';
 import { gameInstanceNodes } from './library/gameInstance';
 import { gameModeNodes } from './library/gameMode';
 import { levelNodes } from './library/levels';
+import { characterNodes } from './library/character';
 
 const ALL: NodeDefinition[] = [
   ...controllerNodes,
@@ -61,6 +62,7 @@ const ALL: NodeDefinition[] = [
   ...widgetComponentNodes,
   ...inputModeNodes,
   ...levelNodes,
+  ...characterNodes,
   ...gameInstanceNodes,
   ...gameModeNodes,
   ...componentNodes,

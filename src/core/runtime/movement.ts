@@ -2,7 +2,7 @@
 import { collisionBlocks } from '../types/enums';
 import { PLAYER_HEIGHT } from '../model/heights';
 import { componentShape, pushOut, sameHeights } from './physics';
-import { PLAYER_RADIUS, PLAYER_SPEED, type ActorRT, type ComponentRT } from './world';
+import { feetZ, PLAYER_RADIUS, PLAYER_SPEED, type ActorRT, type ComponentRT } from './world';
 
 /** The player was stopped by a mesh this frame: where, and the surface normal (towards the player). */
 export interface BlockingHit {
@@ -27,7 +27,7 @@ export function movePlayer(player: ActorRT, move: { x: number; y: number }, acto
   let ny = player.y + my * PLAYER_SPEED * dt;
   player.yaw = (Math.atan2(my, mx) * 180) / Math.PI;
   // Only what stands at the capsule's heights blocks it (V7.94): the player walks under a raised mesh.
-  const capsule = { z0: player.z, z1: player.z + PLAYER_HEIGHT };
+  const capsule = { z0: feetZ(player), z1: feetZ(player) + PLAYER_HEIGHT };
   for (let iter = 0; iter < 3; iter++) {
     for (const a of actors) {
       if (a.destroyed) continue;

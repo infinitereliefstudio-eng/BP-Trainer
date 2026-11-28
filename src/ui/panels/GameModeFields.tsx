@@ -5,7 +5,7 @@
  */
 import { gameModeDefault } from '@core/model/gameMode';
 import { parentOf, rootParent } from '@core/model/inheritance';
-import { findClass, type GameModeDefaults } from '@core/model/project';
+import { findClass, isPawnParent, type GameModeDefaults } from '@core/model/project';
 import { setGameModeDefault } from '@core/operations/gameModeOps';
 import { useStore } from '../hooks';
 import { Field } from './fields';
@@ -50,7 +50,7 @@ export function GameModeFields({ gameModeId }: { gameModeId: string | undefined 
               {parent && <option value={INHERIT}>Hérité de {parent.name} : {name(gameModeDefault(p, parent, f.key), f.native)}</option>}
               <option value="">{f.native}</option>
               {p.classes
-                .filter((c) => rootParent(p, c) === f.root)
+                .filter((c) => (f.root === 'Pawn' ? isPawnParent(rootParent(p, c)) : rootParent(p, c) === f.root))
                 .map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}

@@ -44,7 +44,9 @@ export type Focus =
   | { kind: 'actor'; id: string }
   | { kind: 'playerStart'; id?: string }
   /** The World Settings of the level open in the editor (its GameMode Override). */
-  | { kind: 'worldSettings' };
+  | { kind: 'worldSettings' }
+  /** The level's Floor (V7.95): an actor of every new level, that can be deleted. */
+  | { kind: 'floor' };
 
 export type LogLevel = 'info' | 'warning' | 'error';
 

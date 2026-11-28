@@ -74,6 +74,13 @@ export const RULE_CHANGES: readonly RuleChange[] = [
     text:
       'Les overlaps, les collisions et les Line Trace regardent la hauteur, comme dans UE : une Box Collision ou un mesh monté plus haut que le joueur ne le touche plus, le joueur passe sous un mesh assez haut, un rayon passe au-dessus d’un mur plus bas que lui. Le sol du niveau (Floor, à Z = 0) arrête un rayon qui descend dessous.',
   },
+  {
+    version: 10,
+    since: Date.parse('2026-11-28T21:40:00+01:00'),
+    app: '7.95',
+    text:
+      'Le Floor du niveau a des bords, comme celui d’UE : il fait 400 m de côté autour de l’origine, et un rayon qui descend plus loin ne le touche plus. On peut aussi le supprimer (Outliner). Un pion Character tombe, saute et marche sur les meshes ; un Pawn garde sa hauteur comme avant.',
+  },
 ];
 
 export const RULES_VERSION = RULE_CHANGES[RULE_CHANGES.length - 1].version;

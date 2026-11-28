@@ -7,7 +7,8 @@ import { widgetUsers } from '@core/operations/widgetOps';
 import { useStore } from '../hooks';
 import type { OpenOverlay } from '../overlayTypes';
 import { NameField } from '../widgets/NameField';
-import { AppHelp, Field, Group } from './fields';
+import { CHARACTER_MOVEMENT, characterMovementOf, setCharacterMovement } from '@core/model/characterMovement';
+import { AppHelp, Field, Group, NumberField } from './fields';
 
 export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
   const store = useStore();
@@ -269,6 +270,7 @@ export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
           <select class="field" value={cls.parentClassId ?? cls.parent} onChange={(e) => setParent((e.target as HTMLSelectElement).value)}>
             <option value="Actor">Actor</option>
             <option value="Pawn">Pawn</option>
+            <option value="Character">Character</option>
             <option value="PlayerController">PlayerController</option>
             {store.project.classes
               .filter((c) => c.id !== cls.id && familyOf(c.parent) === 'actor' && !isA(store.project, c.id, cls.id))
@@ -326,9 +328,11 @@ export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
         </button>
       </Group>
 
-      {(root === 'Pawn' || root === 'PlayerController') && (
+      {root === 'Character' && <CharacterMovementGroup />}
+
+      {(root === 'Pawn' || root === 'Character' || root === 'PlayerController') && (
         <Group title="GameMode" app>
-          <Field label={root === 'Pawn' ? 'Default Pawn Class de' : 'Player Controller Class de'}>
+          <Field label={root === 'PlayerController' ? 'Player Controller Class de' : 'Default Pawn Class de'}>
             <span class="dbg-val">{usedBy.length ? usedBy.map((g) => g.name).join(', ') : 'aucun GameMode'}</span>
           </Field>
           <button class="btn" onClick={() => openOverlay({ kind: 'projectSettings' })}>
@@ -355,14 +359,37 @@ export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
         <p>
           <b>Implemented Interfaces</b> : un Blueprint qui implémente une interface peut répondre à ses messages, sans que l’appelant connaisse son type.
         </p>
-        {(root === 'Pawn' || root === 'PlayerController') && (
+        {root === 'Character' && (
           <p>
-            <b>GameMode</b> : {root === 'Pawn' ? 'ce pion' : 'ce Player Controller'} ne sert au joueur que si un GameMode le choisit dans ses Class Defaults (
-            {root === 'Pawn' ? 'Default Pawn Class' : 'Player Controller Class'}). Le jeu prend le GameMode du niveau (World Settings › GameMode Override),
+            <b>Character</b> : un Pawn qui marche, tombe et saute grâce à son <b>Character Movement</b> (Jump, Is Falling, Event On Landed). Dans UE, ses
+            réglages sont dans les Details du composant Character Movement (CharMoveComp), choisi dans la liste Components ; ici, dans la section ci-dessus.
+            Sa racine est sa CapsuleComponent (Radius 34, Half Height 88) : sa Location est le <b>centre de sa capsule</b>, à 90 cm au-dessus du sol.
+          </p>
+        )}
+        {(root === 'Pawn' || root === 'Character' || root === 'PlayerController') && (
+          <p>
+            <b>GameMode</b> : {root === 'PlayerController' ? 'ce Player Controller' : 'ce pion'} ne sert au joueur que si un GameMode le choisit dans ses Class Defaults (
+            {root === 'PlayerController' ? 'Player Controller Class' : 'Default Pawn Class'}). Le jeu prend le GameMode du niveau (World Settings › GameMode Override),
             sinon le Default GameMode de Project Settings › Maps & Modes, où l’on peut aussi régler ses classes.
           </p>
         )}
       </AppHelp>
     </>
+  );
+}
+
+/** Class Defaults › Character Movement of a Character Blueprint (V7.95): the settings the app simulates, UE's defaults. */
+function CharacterMovementGroup() {
+  const store = useStore();
+  const cls = store.cls;
+  const values = characterMovementOf(store.project, cls);
+  return (
+    <Group title="Character Movement (CharMoveComp)">
+      {CHARACTER_MOVEMENT.map((s) => (
+        <Field key={s.key} label={s.label}>
+          <NumberField value={values[s.key]} unit={s.unit} onCommit={(n) => store.apply(s.label, (c) => setCharacterMovement(c, s.key, n))} />
+        </Field>
+      ))}
+    </Group>
   );
 }

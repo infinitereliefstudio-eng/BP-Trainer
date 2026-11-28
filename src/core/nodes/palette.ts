@@ -12,6 +12,7 @@ import { classById, NATIVE_CASTS } from './library/communication';
 import { NOT_IN_COMPONENT, selfIs } from './library/actorComponents';
 import { GAME_INSTANCE_ONLY, NOT_IN_GAME_INSTANCE } from './library/gameInstance';
 import { NOT_IN_GAME_MODE } from './library/gameMode';
+import { CHARACTER_ONLY } from './library/character';
 import { BUTTON_EVENTS, NOT_IN_WIDGET, WIDGET_ONLY, widgetVariable } from './library/widgets';
 import { NATIVE_DISPATCHERS, NATIVE_SIGNATURE_OWNER } from './library/nativeDispatchers';
 import { allDefinitions, getDefinition, resolvePins } from './registry';
@@ -50,6 +51,8 @@ export function paletteEntries(ctx: NodeContext, graph: Pick<Graph, 'id' | 'kind
     // The GameInstance is an object for the whole game: Event Init and Shutdown are its own, actor events are not.
     if (inGameInstance ? NOT_IN_GAME_INSTANCE[d.id] : GAME_INSTANCE_ONLY.has(d.id)) continue;
     if (inGameMode && NOT_IN_GAME_MODE[d.id]) continue;
+    // On Landed and On Jumped are a Character's own events (V7.95).
+    if (CHARACTER_ONLY.has(d.id) && !selfIs(ctx, 'Character')) continue;
     const config = { ...(d.defaultConfig ?? {}) };
     if (d.id === 'fn.return') config.graph = graph.id;
     const title =

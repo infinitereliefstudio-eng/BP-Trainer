@@ -90,6 +90,7 @@ import { lessonComponentInventory } from './library/componentInventory';
 import { autonomyEnergy } from './library/stationEnergy';
 import { debug26, lessonBarPerEnemy, lessonEnemyBar } from './library/widgetBars';
 import { transferNames } from './library/widgetNames';
+import { lessonJump, lessonUpperFloor, lessonVoid } from './library/jumping';
 import { AVOID } from './library/avoid';
 import { QUALITY } from './library/quality';
 import { isNumbered, type Lesson } from './types';
@@ -254,6 +255,10 @@ export const LESSONS: Lesson[] = [
   transferDrone,
   complete8,
   autonomyResume,
+  // 3D-5 (V7.96): the Character jumps, rides a lift, falls into the void (after the levels: « Le vide » opens one again).
+  lessonJump,
+  lessonUpperFloor,
+  lessonVoid,
   mixedMarket,
   debug26,
   complete6,

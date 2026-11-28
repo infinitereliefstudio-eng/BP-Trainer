@@ -65,7 +65,7 @@ export function LiveOutliner({ session }: Props) {
   useEffect(() => session.onUi(() => force(0)), [session]);
   const sim = session.sim;
   // The GameMode is an actor the level spawns: listed when it is a Blueprint (its variables can then be read).
-  const actors = [...sim.actors.filter((a) => !a.destroyed), ...(sim.gameMode.classId ? [sim.gameMode] : []), sim.player];
+  const actors = [...sim.actors.filter((a) => !a.destroyed), ...(sim.gameMode.classId ? [sim.gameMode] : []), ...(sim.player.destroyed ? [] : [sim.player])];
   // Widget objects are not actors: UE lists them in its Widget Reflector, here under the actors.
   const widgets = sim.umg.widgetObjects().filter((o) => !o.widget!.placedIn);
   // The GameInstance is no actor either: one object for the whole game, kept through Open Level.

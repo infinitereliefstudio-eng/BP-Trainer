@@ -13,8 +13,11 @@ export interface LessonCard {
 /** What the automatic test does, step by step, like a player would. */
 export type ScenarioStep =
   | { wait: number }
-  | { teleport: [number, number] }
+  /** Move the player there; a Character is set down on what is under it, or put at Location Z (the third number), and falls. */
+  | { teleport: [number, number] | [number, number, number] }
   | { walk: [number, number]; seconds: number }
+  /** Push the joystick and keep it pushed for the steps that follow (V7.95: run, then jump while running); [0, 0] lets go. */
+  | { move: [number, number] }
   | { press: InputKey }
   | { release: InputKey }
   | { checkpoint: string }

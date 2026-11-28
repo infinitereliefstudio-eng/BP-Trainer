@@ -168,6 +168,7 @@ export function Level3DEditor({ store, requests, kind, mode, center, gizmo: sett
       level.sync({
         actors: list,
         playerStarts: starts(),
+        noFloor: !!levelOf(store.project).noFloor,
         references: levelReferences(store.project),
         selectedId: sel,
         focus: { x: cam.target.x, y: cam.target.z },

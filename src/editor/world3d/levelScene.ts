@@ -46,7 +46,7 @@ import {
 } from 'three';
 import { componentShape } from '@core/runtime/physics';
 import type { DebugLine } from '@core/runtime/trace';
-import { componentTransform, PLAYER_RADIUS, type ActorRT, type ComponentRT } from '@core/runtime/world';
+import { componentTransform, feetZ, PLAYER_RADIUS, type ActorRT, type ComponentRT } from '@core/runtime/world';
 import { actorRadius, WORLD } from '../world/worldRender';
 import { meshHeight, PLAYER_HEIGHT, ZONE_HEIGHT } from './heights';
 import { glowTexture, textSprite } from './textures';
@@ -57,6 +57,8 @@ export const MAX_LIGHTS = 8;
 /** UE's Intensity (5000 by default) to three.js's, for a light that fades as 1 / distance (decay 1). */
 const LIGHT_SCALE = 260 / 5000;
 const FLOOR_SIZE = 40000;
+/** The background when the level has no Floor: the void. */
+const VOID_COLOR = '#101114';
 
 interface Item {
   sig: string;
@@ -76,6 +78,8 @@ export interface SyncInput {
   /** The Blueprint's Viewport: the selected component (`actor id|component id`), outlined. */
   selectedComponent?: string;
   player?: ActorRT;
+  /** The level's Floor was deleted (V7.95): the void under the actors (in Play, no grid either). */
+  noFloor?: boolean;
   debugLines?: readonly DebugLine[];
   selectedId?: string;
   /** Where the camera looks: the lights nearest to it get a real light. */
@@ -87,6 +91,8 @@ export class LevelScene {
   private readonly items = new Map<string, Item>();
   private readonly pool: PointLight[] = [];
   private readonly capsule: Group;
+  private readonly floor: Mesh;
+  private readonly grid: GridHelper;
   private readonly ring: Mesh;
   private traces?: LineSegments;
   private readonly pickable: Object3D[] = [];
@@ -95,6 +101,7 @@ export class LevelScene {
   private axes?: LineSegments;
   /** Lit, Unlit or Wireframe (UE's view modes, editor only). */
   mode: ViewMode = 'Lit';
+  private bg: string = WORLD.floor;
 
   constructor(readonly editor = false) {
     this.scene.background = new Color(WORLD.floor);
@@ -108,12 +115,14 @@ export class LevelScene {
     const floor = new Mesh(new PlaneGeometry(FLOOR_SIZE, FLOOR_SIZE), new MeshStandardMaterial({ color: 0x34383f, roughness: 0.95, metalness: 0 }));
     floor.rotation.x = -Math.PI / 2;
     floor.name = 'floor';
+    this.floor = floor;
     this.scene.add(floor);
     // One line per metre, a stronger one every 5 m, as the top view's grid.
     const grid = new GridHelper(FLOOR_SIZE, FLOOR_SIZE / 100, 0x4a4f58, 0x3e434b);
     grid.position.y = 0.6;
     (grid.material as Material).transparent = true;
     (grid.material as Material).opacity = 0.7;
+    this.grid = grid;
     this.scene.add(grid);
 
     for (let i = 0; i < MAX_LIGHTS; i++) {
@@ -135,6 +144,14 @@ export class LevelScene {
 
   sync(input: SyncInput): void {
     const seen = new Set<string>();
+    // Without its Floor, the level hangs over the void; the editor keeps its grid, as UE's viewport does.
+    this.floor.visible = !input.noFloor;
+    this.grid.visible = !input.noFloor || this.editor;
+    const bg = input.noFloor ? VOID_COLOR : WORLD.floor;
+    if (this.bg !== bg) {
+      this.bg = bg;
+      this.scene.background = new Color(bg);
+    }
     this.pickable.length = 0;
     const lights: { x: number; y: number; h: number; color: string; intensity: number; radius: number }[] = [];
     const player = input.player && !input.player.hidden && !input.player.destroyed ? input.player : undefined;
@@ -354,7 +371,8 @@ export class LevelScene {
   private placePlayer(p: ActorRT | undefined): void {
     this.capsule.visible = !!p;
     if (!p) return;
-    this.capsule.position.set(p.x, p.z, p.y);
+    // A Character's Location Z is its capsule's centre (V7.95): the capsule is drawn from its feet.
+    this.capsule.position.set(p.x, feetZ(p), p.y);
     this.capsule.rotation.y = -p.yaw * DEG;
   }
 

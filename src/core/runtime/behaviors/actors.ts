@@ -30,7 +30,8 @@ export const actorBehaviors: Record<string, Behavior> = {
       }
       const a = cx.world.actor(cx.in('target'), 'Target');
       if (!a) return ['then'];
-      if (!a.isPlayer && a.id !== cx.world.playerController().id) {
+      // A Character pawn can be destroyed too (V7.95); the default pawn and a Pawn cannot yet (world.destroy says so).
+      if ((!a.isPlayer || a.character) && a.id !== cx.world.playerController().id) {
         const endPlay = (n: { def: string }) => n.def === 'event.endPlay';
         let calls = cx.callEvents(a, endPlay, { reason: 0 });
         for (const c of cx.world.componentsOf(a)) calls += cx.callEvents(c, endPlay, { reason: 0 });

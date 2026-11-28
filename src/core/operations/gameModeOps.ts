@@ -4,13 +4,13 @@
  * Maps & Modes › Default GameMode, and a level's World Settings › GameMode Override.
  */
 import { rootParent } from '../model/inheritance';
-import { findClass, type BlueprintClass, type GameModeDefaults, type Level, type Project } from '../model/project';
+import { findClass, isPawnParent, type BlueprintClass, type GameModeDefaults, type Level, type Project } from '../model/project';
 import type { OpResult } from './graphOps';
 import { addClass } from './projectOps';
 
 /** Which native class each Class Default takes, and how UE names it. */
 const WANTS: Record<keyof GameModeDefaults, { root: string; label: string }> = {
-  defaultPawnClass: { root: 'Pawn', label: 'Default Pawn Class : choisis un Blueprint de classe parente Pawn.' },
+  defaultPawnClass: { root: 'Pawn', label: 'Default Pawn Class : choisis un Blueprint de classe parente Pawn (ou Character).' },
   playerControllerClass: { root: 'PlayerController', label: 'Player Controller Class : choisis un Blueprint de classe parente PlayerController.' },
 };
 
@@ -29,7 +29,8 @@ export function setGameModeDefault(p: Project, gameModeId: string, key: keyof Ga
   if (!gm || rootParent(p, gm) !== 'GameModeBase') return { ok: false, reason: 'Ce Blueprint n’est pas un GameMode (classe parente GameModeBase).' };
   if (classId) {
     const cls = findClass(p, classId);
-    if (!cls || rootParent(p, cls) !== WANTS[key].root) return { ok: false, reason: WANTS[key].label };
+    const root = cls && rootParent(p, cls);
+    if (!root || (WANTS[key].root === 'Pawn' ? !isPawnParent(root) : root !== WANTS[key].root)) return { ok: false, reason: WANTS[key].label };
   }
   const defaults = { ...gm.gameMode };
   if (classId === undefined) delete defaults[key];
@@ -55,6 +56,24 @@ export function setGameModeOverride(p: Project, levelId: string, classId: string
   if (classId && !isMode(p, classId)) return { ok: false, reason: 'Choisis un Blueprint de classe parente GameModeBase.' };
   if (classId) level.gameModeOverride = classId;
   else delete level.gameModeOverride;
+  return { ok: true, value: undefined };
+}
+
+/** Delete a level's Floor (UE: the Floor actor of a new level, deleted in the Outliner), or put it back (V7.95). */
+export function setLevelFloor(p: Project, levelId: string, present: boolean): OpResult {
+  const level = p.levels.find((l) => l.id === levelId);
+  if (!level) return { ok: false, reason: 'Niveau introuvable.' };
+  if (present) delete level.noFloor;
+  else level.noFloor = true;
+  return { ok: true, value: undefined };
+}
+
+/** World Settings › Kill Z of a level (V7.95); undefined: UE's default. */
+export function setKillZ(p: Project, levelId: string, value: number | undefined): OpResult {
+  const level = p.levels.find((l) => l.id === levelId);
+  if (!level) return { ok: false, reason: 'Niveau introuvable.' };
+  if (value === undefined || !Number.isFinite(value)) delete level.killZ;
+  else level.killZ = value;
   return { ok: true, value: undefined };
 }
 

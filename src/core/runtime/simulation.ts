@@ -10,7 +10,7 @@
  */
 import { explainRuntime } from '../explain/runtime';
 import { inheritedView, isA, lineage, rootParent } from '../model/inheritance';
-import { COMPONENT_CLASS, findClass, isPlaceableParent, type BlueprintClass, type Graph, type NodeInstance, type Level, type OverridableFunction, type Project, type SavedGame, levelOf, playerStartsOf } from '../model/project';
+import { COMPONENT_CLASS, findClass, isPawnParent, isPlaceableParent, type BlueprintClass, type Graph, type NodeInstance, type Level, type OverridableFunction, type Project, type SavedGame, levelOf, playerStartsOf } from '../model/project';
 import { BUILTIN_HIERARCHY, makeHierarchy } from '../types/pins';
 import type { Value } from '../types/values';
 import { copyValue } from './values';
@@ -24,16 +24,34 @@ import { buildInputStack, keyKept, sendAction, sendKey } from './inputStack';
 import { Journal, nextId, type ScreenMessage, type SimLogEntry } from './journal';
 import { RunRecord, type NoteCode } from './runRecord';
 import { blockedAt, movePlayer, type BlockingHit } from './movement';
+import { moveCharacter, supportUnder, type CharacterMoveResult } from './characterMovement';
+import { characterMovementOf, UE_KILL_Z } from '../model/characterMovement';
+import { PLAYER_HEIGHT } from '../model/heights';
 import { endOverlapsWith, updateOverlaps, type Broadcast, type Fire } from './overlaps';
 import { TimerSet } from './timers';
 import { lineTrace, type DebugLine, type TraceHit } from './trace';
+import { componentShape } from './physics';
+import { collisionBlocks } from '../types/enums';
 import { Umg, type UmgEvent } from '../umg/runtime';
 import { type InputMode, TouchInput, type TouchOutcome } from '../umg/touchInput';
-import { isRef, type ActorRT, type ComponentRT, type ObjRef, type RValue, type TimerRT } from './world';
+import { CHAR_MOVE_ID, isRef, PLAYER_HALF_HEIGHT, type ActorRT, type ComponentRT, type ObjRef, type RValue, type TimerRT } from './world';
 
 export type { ScreenMessage, SimLogEntry, SimLogLevel } from './journal';
 
 export const STEP = 1 / 60;
+
+/** The blocking meshes of these actors, as the Character Movement sees them. */
+function meshesOf(actors: ActorRT[]): Parameters<typeof supportUnder>[3] {
+  const out: Parameters<typeof supportUnder>[3] = [];
+  for (const a of actors) {
+    for (const c of a.components) {
+      if (c.kind !== 'StaticMesh' || !c.props.blocks || !collisionBlocks(c.props.collision)) continue;
+      const shape = componentShape(a, c);
+      if (shape) out.push({ actor: a, comp: c, shape });
+    }
+  }
+  return out;
+}
 
 export type InputKey = 'E' | 'F' | 'SpaceBar';
 
@@ -170,6 +188,16 @@ export class Simulation implements InterpreterHost {
    * once they go below it (Hit Actor = Floor). Not among the level's actors: it is always there, under every level.
    */
   readonly floor: ActorRT = { ...blank('floor', 'Floor', 'Floor', 'StaticMeshActor') };
+  /** The level's Floor, unless it was deleted (Level.noFloor, V7.95): nothing under the actors but the void. */
+  get levelFloor(): ActorRT | undefined {
+    return this.level.noFloor ? undefined : this.floor;
+  }
+  /** World Settings › Kill Z (V7.95): a Character below it is destroyed (UE's FellOutOfWorld). */
+  get killZ(): number {
+    return this.level.killZ ?? UE_KILL_Z;
+  }
+  /** The destroyed pawn's overlaps and timers were let go (removeDestroyed). */
+  private playerGone = false;
   /** Event Init is running: no GameMode, Player Controller nor pawn yet, as in UE. */
   beforePlayers = false;
   /** Actors (and components) that already got Event End Play: never twice. */
@@ -271,6 +299,7 @@ export class Simulation implements InterpreterHost {
     this.player.x = ps.x;
     this.player.y = ps.y;
     this.player.yaw = ps.yaw;
+    this.makeCharacter(this.player);
     if (this.player.classId) this.counters.set(this.player.classId, 1);
     this.controller = createController(pcClass && inheritedView(pcClass, project, true));
     if (this.controller.classId) this.counters.set(this.controller.classId, 1);
@@ -414,7 +443,7 @@ export class Simulation implements InterpreterHost {
    * components first, then the actor's own Event BeginPlay.
    */
   private scripted(): ActorRT[] {
-    const list = [...this.actors.filter((a) => !a.destroyed), ...[this.gameMode, this.controller, this.player].filter((a) => a.classId)];
+    const list = [...this.actors.filter((a) => !a.destroyed), ...[this.gameMode, this.controller, this.player].filter((a) => a.classId && !a.destroyed)];
     const rank = (a: ActorRT) => this.rank.get(a.id) ?? Number.MAX_SAFE_INTEGER;
     return list.sort((a, b) => rank(a) - rank(b)).flatMap((a) => [...this.componentsOf(a), a]);
   }
@@ -446,6 +475,7 @@ export class Simulation implements InterpreterHost {
       this.player.y = spot.y;
       this.player.yaw = spot.yaw;
     }
+    this.standCharacter(this.player);
     // The pawn is spawned now: its Construction Script runs, before every BeginPlay.
     this.interp.construct(this.player);
   }
@@ -472,7 +502,7 @@ export class Simulation implements InterpreterHost {
     const ret = o.graph.fn!.outputs[0];
     const id = ret ? out[ret.id] : undefined;
     const cls = typeof id === 'string' && id ? findClass(this.project, id) : undefined;
-    if (!cls || rootParent(this.project, cls) !== 'Pawn') {
+    if (!cls || !isPawnParent(rootParent(this.project, cls))) {
       this.journal.warning(
         this.time,
         `SpawnDefaultPawnFor: Get Default Pawn Class For Controller de ${o.gm.name} a rendu ${cls ? `${cls.name}, qui n’est pas un Pawn` : 'None'} : dans UE, le joueur n’aurait aucun pion. Ici il garde la Default Pawn Class.`,
@@ -485,6 +515,7 @@ export class Simulation implements InterpreterHost {
     const fresh = { ...createPlayer(inheritedView(cls, this.project, true)), x: this.player.x, y: this.player.y, yaw: this.player.yaw };
     for (const k of Object.keys(this.player) as (keyof ActorRT)[]) if (!(k in fresh)) delete this.player[k];
     Object.assign(this.player, fresh);
+    this.makeCharacter(this.player);
     this.counters.set(cls.id, Math.max(this.counters.get(cls.id) ?? 0, 1));
     this.markClass(cls.id);
     this.attachComponents(this.player);
@@ -582,10 +613,12 @@ export class Simulation implements InterpreterHost {
       () => {
         // UI Only: the joystick is input too, and the game gets none.
         const move = this.inputMode === 'UIOnly' ? { x: 0, y: 0 } : this.move;
-        for (const h of movePlayer(this.player, move, this.actors, dt)) this.fireHit(h);
+        if (this.player.destroyed) return;
+        if (this.player.character) this.characterMoved(moveCharacter(this.player, move, this.actors, dt, this.levelFloor));
+        else for (const h of movePlayer(this.player, move, this.actors, dt)) this.fireHit(h);
       },
       () => {
-        updateOverlaps([this.player, ...this.actors.filter((a) => !a.destroyed)], this.fire, this.broadcast);
+        updateOverlaps([...(this.player.destroyed ? [] : [this.player]), ...this.actors.filter((a) => !a.destroyed)], this.fire, this.broadcast);
       },
       () => this.fireAll((n) => n.def === 'event.tick', 'then', { delta: dt }),
       () => {
@@ -686,13 +719,18 @@ export class Simulation implements InterpreterHost {
 
   private removeDestroyed(): void {
     const gone = this.actors.filter((a) => a.destroyed);
+    // A destroyed pawn (V7.95) stays the Simulation's player, gone from the world: its overlaps end, its timers stop.
+    if (this.player.destroyed && !this.playerGone) {
+      this.playerGone = true;
+      gone.push(this.player);
+    }
     if (!gone.length) return;
     this.actors = this.actors.filter((a) => !a.destroyed);
     // An actor's Actor Components go with it.
     const goneObjects = this.objects.filter((o) => o.destroyed && o.owner);
     for (let i = this.objects.length - 1; i >= 0; i--) if (this.objects[i].destroyed && this.objects[i].owner) this.objects.splice(i, 1);
     const goneIds = new Set([...gone, ...goneObjects].map((g) => g.id));
-    const remaining = [this.player, ...this.actors];
+    const remaining = [...(this.player.destroyed ? [] : [this.player]), ...this.actors];
     for (const a of [...remaining, this.controller, ...this.objects]) {
       for (const key of Object.keys(a.bindings)) a.bindings[key] = a.bindings[key].filter((b) => !goneIds.has(b.actor));
     }
@@ -938,9 +976,88 @@ export class Simulation implements InterpreterHost {
     return this.touch.tap(widgetClass, button, nth, row);
   }
 
-  teleportPlayer(x: number, y: number): void {
+  /**
+   * The lesson runner moves the player there (a scenario's teleport). A Character is set down on what is under it
+   * (or at Location Z `z`, then it falls or lands), and stops.
+   */
+  teleportPlayer(x: number, y: number, z?: number): void {
     this.player.x = x;
     this.player.y = y;
+    const c = this.player.character;
+    if (!c) {
+      if (z !== undefined) this.player.z = z;
+      return;
+    }
+    c.vx = c.vy = c.vz = 0;
+    c.base = undefined;
+    if (z !== undefined) {
+      this.player.z = z;
+      c.falling = true;
+    } else this.standCharacter(this.player);
+  }
+
+  /** A Character pawn gets its Character Movement, from its class (Class Defaults, inherited, else UE's). */
+  private makeCharacter(a: ActorRT): void {
+    if (a.native !== 'Character' || !a.classId) {
+      delete a.character;
+      return;
+    }
+    const m = characterMovementOf(this.project, findClass(this.project, a.classId));
+    a.character = { ...m, vx: 0, vy: 0, vz: 0, falling: false, pressedJump: false, jumpCount: 0, groundZ: 0 };
+    this.standCharacter(a);
+  }
+
+  /**
+   * A Character appears standing on what is under its Player Start (the app's Player Starts have no height): the top
+   * of what stands there from the ground up (a platform, however high; not a beam hung above), else the level's
+   * Floor; with neither, it starts falling.
+   */
+  private standCharacter(a: ActorRT): void {
+    const c = a.character;
+    if (!c) return;
+    const meshes = meshesOf(this.actors.filter((k) => !k.destroyed)).filter((m) => (m.shape.z0 ?? 0) < PLAYER_HEIGHT);
+    const s = supportUnder(a.x, a.y, Number.POSITIVE_INFINITY, meshes, this.levelFloor);
+    a.z = (s?.h ?? 0) + PLAYER_HALF_HEIGHT;
+    c.groundZ = s?.h ?? 0;
+    c.falling = !s;
+    c.base = undefined;
+  }
+
+  /** After a Character's move: Event Hit, Event On Jumped, Event On Landed, then the Kill Z. */
+  private characterMoved(r: CharacterMoveResult): void {
+    for (const h of r.hits) this.fireHit(h);
+    if (!this.player.classId) return;
+    if (r.jumped) this.fire(this.player, (n) => n.def === 'event.jumped', 'then');
+    if (r.landed) {
+      const l = r.landed;
+      this.fire(this.player, (n) => n.def === 'event.landed', 'then', {
+        hitActor: { ref: 'actor', id: l.support.actor.id },
+        hitComponent: l.support.comp ? { ref: 'component', actor: l.support.actor.id, id: l.support.comp.id } : null,
+        location: { x: l.x, y: l.y, z: l.z },
+        normal: { x: 0, y: 0, z: 1 },
+      });
+    }
+    if (this.player.z < this.killZ) this.fellOutOfWorld();
+  }
+
+  /**
+   * The Character went below the level's Kill Z: UE's FellOutOfWorld hides it and destroys it (Event End Play with
+   * Destroyed, Event Destroyed). Nothing makes a new pawn: the game goes on without one, as in UE.
+   */
+  private fellOutOfWorld(): void {
+    const p = this.player;
+    this.journal.info(this.time, `${p.objectName} est passé sous la Kill Z du niveau (${this.killZ}) : il est détruit (FellOutOfWorld), comme dans UE.`);
+    p.hidden = true;
+    this.destroyWithEvents(p);
+  }
+
+  /** Destroy Actor from the engine (not a node): Event End Play (Destroyed), then Event Destroyed, then it goes. */
+  private destroyWithEvents(a: ActorRT): void {
+    const endPlay = (n: NodeInstance) => n.def === 'event.endPlay';
+    this.fire(a, endPlay, 'then', { reason: 0 });
+    for (const c of this.componentsOf(a)) this.fire(c, endPlay, 'then', { reason: 0 });
+    this.fire(a, (n) => n.def === 'event.destroyed', 'then');
+    this.phases.unshift(() => this.destroy(a));
   }
 
   // ------------------------------------------------------------ WorldApi
@@ -1083,7 +1200,7 @@ export class Simulation implements InterpreterHost {
     if (ref.ref === 'actor') return !!this.tryActor(ref);
     if (ref.ref === 'timer') return this.timers.has(ref.id);
     const a = this.findActor(ref.actor);
-    return !!a && !a.destroyed && (ref.ref === 'delegate' || a.components.some((c) => c.id === ref.id));
+    return !!a && !a.destroyed && (ref.ref === 'delegate' || a.components.some((c) => c.id === ref.id) || (ref.id === CHAR_MOVE_ID && !!a.character));
   }
 
   /** The actor's class with everything it inherits. */
@@ -1133,7 +1250,7 @@ export class Simulation implements InterpreterHost {
   }
 
   allActors(): ActorRT[] {
-    return [...this.actors.filter((a) => !a.destroyed), this.player];
+    return [...this.actors.filter((a) => !a.destroyed), ...(this.player.destroyed ? [] : [this.player])];
   }
 
   spawn(classId: string, x: number, y: number, yaw: number, z = 0): ActorRT | null {
@@ -1178,7 +1295,7 @@ export class Simulation implements InterpreterHost {
   }
 
   lineTrace(start: { x: number; y: number; z: number }, end: { x: number; y: number; z: number }, channel: number, ignore: Set<string>): TraceHit | undefined {
-    return lineTrace(this.allActors(), start, end, channel, ignore, this.floor);
+    return lineTrace(this.allActors(), start, end, channel, ignore, this.levelFloor);
   }
 
   debugLine(line: DebugLine): void {
@@ -1199,8 +1316,8 @@ export class Simulation implements InterpreterHost {
   }
 
   destroy(actor: ActorRT): void {
-    if (actor.isPlayer) {
-      this.runtimeError('Destroy Actor : le joueur ne peut pas être détruit dans cette version.');
+    if (actor.isPlayer && !actor.character) {
+      this.runtimeError('Destroy Actor : dans l’appli, seul un pion Character peut être détruit (le pion par défaut et un Pawn ne le peuvent pas encore).');
       return;
     }
     if (actor.id === this.controller.id) {
@@ -1227,6 +1344,7 @@ export class Simulation implements InterpreterHost {
     if (ref.ref === 'timer') return this.timers.has(ref.id) ? `Timer Handle ${ref.id}` : 'Timer Handle (invalide)';
     const a = this.findActor(ref.actor);
     if (ref.ref === 'delegate') return a ? `${a.label} (événement)` : 'None';
+    if (ref.id === CHAR_MOVE_ID && a?.character) return 'CharMoveComp';
     return a?.components.find((c) => c.id === ref.id)?.name ?? 'None';
   }
 

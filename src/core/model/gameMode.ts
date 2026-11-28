@@ -7,7 +7,10 @@
  * parent Blueprint, and UE's GameModeBase gives DefaultPawn and PlayerController.
  */
 import { lineage, rootParent } from './inheritance';
-import { type BlueprintClass, findClass, type GameModeDefaults, type Level, type Project } from './project';
+import { type BlueprintClass, findClass, type GameModeDefaults, isPawnParent, type Level, type Project } from './project';
+
+/** A Pawn slot takes a Character too (V7.95): it is a Pawn. */
+const sameRoot = (root: string, wanted: string): boolean => (wanted === 'Pawn' ? isPawnParent(root) : root === wanted);
 
 /** The GameMode Blueprint a level is played with (undefined: UE's GameModeBase). */
 export function gameModeOf(p: Project, level: Level): BlueprintClass | undefined {
@@ -31,7 +34,7 @@ export function playerClassesFor(p: Project, level: Level): { pawn?: BlueprintCl
   const pick = (key: keyof GameModeDefaults, root: string) => {
     const id = gameModeDefault(p, gameMode, key);
     const cls = id ? findClass(p, id) : undefined;
-    return cls && rootParent(p, cls) === root ? cls : undefined;
+    return cls && sameRoot(rootParent(p, cls), root) ? cls : undefined;
   };
   return { gameMode, pawn: pick('defaultPawnClass', 'Pawn'), controller: pick('playerControllerClass', 'PlayerController') };
 }
@@ -44,7 +47,7 @@ export function playerClassesFor(p: Project, level: Level): { pawn?: BlueprintCl
 export function pruneGameModes(p: Project): void {
   const is = (id: string | undefined, root: string) => {
     const cls = id ? findClass(p, id) : undefined;
-    return !!cls && rootParent(p, cls) === root;
+    return !!cls && sameRoot(rootParent(p, cls), root);
   };
   if (p.mapsModes?.defaultGameMode && !is(p.mapsModes.defaultGameMode, 'GameModeBase')) delete p.mapsModes.defaultGameMode;
   for (const l of p.levels) if (l.gameModeOverride && !is(l.gameModeOverride, 'GameModeBase')) delete l.gameModeOverride;

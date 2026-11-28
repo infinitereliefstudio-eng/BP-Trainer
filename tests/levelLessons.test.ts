@@ -33,7 +33,8 @@ describe('the level steps (V7.50)', () => {
     const at = ids.indexOf('l-checkpoint');
     // V7.56: C8 (E40 of the collection) after T6.
     expect(ids.slice(at + 1, at + 10)).toEqual([...IDS, 'l-bonne-porte', 'd28-objet-revient', 't6-pion-atelier', 'c8-personnage', 'a4-reprendre']);
-    expect(LESSONS.length).toBe(155);
+    // V7.96: three Character steps after A4 (155 → 158).
+    expect(LESSONS.length).toBe(158);
     for (const id of [...IDS, 'l-bonne-porte', 'd28-objet-revient', 't6-pion-atelier', 'c8-personnage', 'a4-reprendre']) {
       expect(lesson(id).level, id).toBe('avance');
       for (const n of lesson(id).notions) expect(notionHelp(n), `${id}: ${n}`).toBeDefined();

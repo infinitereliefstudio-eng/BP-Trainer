@@ -95,6 +95,6 @@ describe('Line Trace in 3D', () => {
   });
 
   it('is a change of the simulation rules', () => {
-    expect(RULES_VERSION).toBe(9);
+    expect(RULES_VERSION).toBeGreaterThanOrEqual(9);
   });
 });

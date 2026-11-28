@@ -147,6 +147,8 @@ export const BUILTIN_HIERARCHY: Record<string, string | undefined> = {
   Object: undefined,
   Actor: 'Object',
   Pawn: 'Actor',
+  // UE's ACharacter (V7.95): a Pawn that walks, falls and jumps with its Character Movement.
+  Character: 'Pawn',
   Controller: 'Actor',
   PlayerController: 'Controller',
   EnhancedInputLocalPlayerSubsystem: 'Object',
@@ -164,6 +166,7 @@ export const BUILTIN_HIERARCHY: Record<string, string | undefined> = {
   PointLightComponent: 'SceneComponent',
   TextRenderComponent: 'PrimitiveComponent',
   WidgetComponent: 'PrimitiveComponent',
+  CharacterMovementComponent: 'ActorComponent',
   // UMG: a Widget Blueprint is a UserWidget; the widgets of its Designer have UE's classes.
   Visual: 'Object',
   Widget: 'Visual',

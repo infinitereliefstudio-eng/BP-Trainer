@@ -443,14 +443,14 @@ async def main():
         await page.wait_for_timeout(500)
         await show_level(page, 'Avancé')
         await shot('20_home_advanced')
-        # UI-2 (V7.85): levels and chapters are folded but the step to do next; « Tout déplier » shows the 155 steps.
+        # UI-2 (V7.85): levels and chapters are folded but the step to do next; « Tout déplier » shows the 158 steps (V7.96).
         folded = await page.locator('.lesson-item').count()
         if folded >= 60:
             errs.append(f'Parcours : {folded} étapes visibles, les niveaux et chapitres ne sont pas repliés')
         await page.locator('.path-tool', has_text='Tout déplier').tap()
         await page.wait_for_timeout(300)
-        if await page.locator('.lesson-item').count() != 155:
-            errs.append(f"Parcours : {await page.locator('.lesson-item').count()} étapes au lieu de 155 une fois tout déplié")
+        if await page.locator('.lesson-item').count() != 158:
+            errs.append(f"Parcours : {await page.locator('.lesson-item').count()} étapes au lieu de 158 une fois tout déplié")
         await page.locator('.path-tool', has_text='Tout replier').tap()
         await page.wait_for_timeout(200)
         await page.locator('.path-tool', has_text='Codes').tap()
@@ -2281,6 +2281,87 @@ async def main():
             errs.append('Possess : le joystick ne revient pas')
         await page.locator('.tb.stop').tap()
         await page.wait_for_timeout(300)
+
+        # 3D-5 (V7.95, V7.96): « Le saut » played in 3D, Espace makes the Character jump; Class Settings › Character
+        # Movement; « Le vide » has no Floor in its Outliner, and World Settings shows Kill Z.
+        await page.locator('button[aria-label="Accueil"]').tap()
+        await page.wait_for_timeout(300)
+        await page.locator('.rail [data-space="settings"]').tap()
+        await page.wait_for_timeout(300)
+        await page.locator('.segmented button', has_text='Vue 3D (essai)').tap()
+        await page.locator('.dialog .btn', has_text='Fermer').tap()
+        await page.wait_for_timeout(300)
+        # « Le saut » solved: Vérifier passes in the app.
+        await page.evaluate(PUT, ['project:lesson:l-saut', (HERE / 'out' / 'l-saut.json').read_text()])
+        await page.goto(home)
+        await page.wait_for_timeout(500)
+        await open_step(page, 'Le saut', first=True)
+        await page.wait_for_timeout(600)
+        await page.locator('button', has_text='Vérifier').first.tap()
+        await page.wait_for_timeout(1200)
+        if await page.locator('.success').count() == 0:
+            errs.append('Le saut : la solution de référence ne passe pas dans l’appli')
+        await shot('131_lesson_jump_passed')
+        if await page.locator('.finish').count():
+            await page.locator('.finish .btn', has_text='Revoir ma solution').tap()
+            await page.wait_for_timeout(300)
+        await page.evaluate('() => { const s = window.bpStore; const c = s.project.classes.find(k => k.name === "BP_Joueur"); s.openClass(c.id); s.setFocus({ kind: "class" }); }')
+        await page.wait_for_timeout(400)
+        await page.locator('.edge-handle[aria-label="Ouvrir Details"]').tap()
+        await page.wait_for_timeout(300)
+        if not await page.locator('.d-label', has_text='Jump Z Velocity').count():
+            errs.append('Character : Class Settings ne montre pas Character Movement › Jump Z Velocity')
+        await shot('131b_character_movement')
+        await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').first.tap()
+        await page.wait_for_timeout(200)
+        # Play in 3D: Espace jumps (the Character's Location Z goes up).
+        if await page.locator('.doc-tab.level').count():
+            await page.locator('.doc-tab.level').tap()
+        await page.locator('.tb.play').tap()
+        await page.wait_for_timeout(1200)
+        z0 = await page.evaluate('() => window.bp3d && window.bp3d.player().z')
+        await page.locator('.key', has_text='Espace').first.dispatch_event('pointerdown')
+        await page.wait_for_timeout(300)
+        z1 = await page.evaluate('() => window.bp3d && window.bp3d.player().z')
+        await page.locator('.key', has_text='Espace').first.dispatch_event('pointerup')
+        await shot('132_play_jump_3d')
+        if z0 is None or z1 is None or not z1 > z0 + 20:
+            errs.append(f'Le saut : Espace ne fait pas sauter le Character ({z0} → {z1})')
+        await page.wait_for_timeout(900)
+        await page.locator('.tb.stop').tap()
+        await page.wait_for_timeout(300)
+        await page.locator('button[aria-label="Accueil"]').tap()
+        await page.wait_for_timeout(300)
+        await open_step(page, 'Le vide', first=True)
+        await page.wait_for_timeout(500)
+        if await page.locator('.doc-tab.level').count():
+            await page.locator('.doc-tab.level').tap()
+        await page.wait_for_timeout(200)
+        await page.locator('.edge-handle[aria-label="Ouvrir Details"]').tap()
+        await page.wait_for_timeout(300)
+        rows = ' '.join(await page.locator('.outliner-pick').all_inner_texts())
+        if 'Floor' in rows:
+            errs.append('Le vide : le Floor supprimé est encore dans l’Outliner')
+        ws = page.locator('.outliner-pick', has_text='WorldSettings')
+        if await ws.count():
+            await ws.first.tap()
+            await page.wait_for_timeout(300)
+            await page.locator('.drawer-tab', has_text='Details').first.tap()
+            await page.wait_for_timeout(300)
+            if not await page.locator('.d-label', has_text='Kill Z').count():
+                errs.append('World Settings : pas de Kill Z')
+            if not await page.locator('.btn', has_text='Remettre le Floor').count():
+                errs.append('World Settings : pas de « Remettre le Floor » dans un niveau sans Floor')
+        await shot('133_void_world_settings')
+        await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').first.tap()
+        await page.wait_for_timeout(200)
+        await page.locator('button[aria-label="Accueil"]').tap()
+        await page.wait_for_timeout(300)
+        await page.locator('.rail [data-space="settings"]').tap()
+        await page.wait_for_timeout(300)
+        await page.locator('.segmented button', has_text='Vue de dessus').tap()
+        await page.locator('.dialog .btn', has_text='Fermer').tap()
+        await page.wait_for_timeout(200)
 
         print('errors', errs)
         await b.close()

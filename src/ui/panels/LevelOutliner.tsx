@@ -5,7 +5,7 @@
  * into view; its Details are one tab away.
  */
 import { useState } from 'preact/hooks';
-import { outlinerRows } from '@core/model/outliner';
+import { FLOOR_ID, outlinerRows } from '@core/model/outliner';
 import { useStore } from '../hooks';
 import { isPlayerStartId, levelOf, MAIN_START_ID, playerStartsOf } from '@core/model/project';
 
@@ -20,10 +20,14 @@ export function LevelOutliner({ onCenter, onDetails }: Props) {
   const [search, setSearch] = useState('');
   const rows = outlinerRows(store.project, search);
   const f = store.focus;
-  const selected = f.kind === 'actor' ? f.id : f.kind === 'playerStart' ? (f.id ?? MAIN_START_ID) : f.kind === 'worldSettings' ? 'worldSettings' : undefined;
+  const selected = f.kind === 'actor' ? f.id : f.kind === 'playerStart' ? (f.id ?? MAIN_START_ID) : f.kind === 'worldSettings' ? 'worldSettings' : f.kind === 'floor' ? FLOOR_ID : undefined;
   const pick = (id: string) => {
     if (id === 'worldSettings') {
       store.setFocus({ kind: 'worldSettings' });
+      return;
+    }
+    if (id === FLOOR_ID) {
+      store.setFocus({ kind: 'floor' });
       return;
     }
     store.setFocus(isPlayerStartId(id) ? { kind: 'playerStart', id } : { kind: 'actor', id });

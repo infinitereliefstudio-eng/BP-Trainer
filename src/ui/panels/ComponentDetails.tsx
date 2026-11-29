@@ -269,6 +269,7 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
         </Group>
       )}
       <AppHelp>
+        {!isRoot && <p><b>Attach Parent</b> : pour l’attacher à un autre composant, touche le <b>⋯</b> de sa ligne dans Components › Attacher à… (dans UE, on le glisse sur son nouveau parent). Il garde sa place : sa Location est recalculée depuis le nouveau parent.</p>}
         {!isRoot && <p><b>Transform</b> : relatif au composant parent (Attach Parent), comme la Relative Location d’UE. <b>Location Z</b> est la hauteur : le centre d’une Box Collision, comme dans UE (une neuve : Location Z 0, Box Extent 32) ; la base d’un Static Mesh de l’appli. Dans UE, c’est le pivot du mesh : en bas pour les murs et les portes du Starter Content, au centre pour le Cube et le Cylinder des Basic Shapes (posé au sol, un Cube est à Z = 50). Les overlaps, les collisions et les Line Trace en tiennent compte : le joueur passe sous un mesh assez haut.</p>}
         {c.kind === 'StaticMesh' && <p><b>Static Mesh</b> : dans UE, la forme est un asset (Cube, Cylinder…) ; ici, une forme simple. « Bloque le joueur » résume la collision Block All.</p>}
         {(c.kind === 'PointLight' || c.kind === 'StaticMesh' || c.kind === 'TextRender' || c.kind === 'Widget') && (

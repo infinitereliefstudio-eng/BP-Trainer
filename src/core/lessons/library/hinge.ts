@@ -4,6 +4,7 @@
  * Scene component placed at the hinge (Attach Parent), and the Scene turns.
  */
 import type { Project } from '../../model/project';
+import { attachComponent } from '../../operations/attachOps';
 import { addComponent, updateComponentProps } from '../../operations/classOps';
 import { componentTransform } from '../../runtime/world';
 import { edit, ProjectBuilder } from '../builder';
@@ -112,7 +113,8 @@ export const lessonHinge: Lesson = {
         'Ouvre l’onglet **Viewport** de BP_Porte. Le battant va de X = -100 à X = 100.\n\n' +
         '1. Components › **+** › **Scene** : un composant invisible, un simple repère. Nomme-le `Gond`.\n' +
         '2. Place-le au bout du battant : Details › Transform › Location **X = -100**.\n' +
-        '3. Sélectionne **Porte**, et dans Details › **Attach Parent**, choisis **Gond** : la Porte pend maintenant au Gond. Sa Location devient **relative au Gond** : mets **X = 100** pour qu’elle reste à sa place.\n\n' +
+        '3. Accroche **Porte** au **Gond** : dans Components, touche le **⋯** de la ligne Porte › **Attacher à…** › **Gond**. Dans UE, on glisse Porte sur Gond dans Components. La Porte pend maintenant au Gond, et s’affiche en dessous de lui, décalée.\n\n' +
+        'Comme dans UE, elle garde sa place dans le Viewport : sa Location devient **relative au Gond**, et passe toute seule à **X = 100** (100 cm depuis le Gond). Vérifie-le dans Details. Si le Gond n’était pas encore à X = -100 au moment de l’accrocher, mets la Porte à X = 100 à la main.\n\n' +
         'Le Viewport ne change pas d’aspect. Mais si le Gond tourne, la Porte tourne avec lui, autour de lui.',
     },
     {
@@ -129,7 +131,7 @@ export const lessonHinge: Lesson = {
   ],
   hints: [
     'La rotation se fait autour de l’origine du composant tourné. Il faut un composant dont l’origine est au gond.',
-    'Viewport : + Scene (Gond, X = -100) ; Porte : Attach Parent = Gond, X = 100. Graphe : la Target de Set Relative Rotation devient Gond.',
+    'Viewport : + Scene (Gond, X = -100) ; Components › ⋯ de Porte › Attacher à… › Gond (elle passe à X = 100). Graphe : la Target de Set Relative Rotation devient Gond.',
     'Solution : Gond (Scene) à Location X = -100 ; Porte accrochée au Gond à Location X = 100 ; Set Relative Rotation (Target = Gond, Yaw 90).',
   ],
   challenge: 'Fais ouvrir la porte vers l’autre côté (Yaw -90). Que faut-il changer, et que ne faut-il surtout pas changer ?',
@@ -150,8 +152,9 @@ export const lessonHinge: Lesson = {
     gond.name = 'Gond';
     updateComponentProps(b.cls, gond.id, { x: -100 });
     const porte = b.cls.components.find((c) => c.name === 'Porte')!;
-    porte.parent = gond.id;
-    updateComponentProps(b.cls, porte.id, { x: 100 });
+    // As in UE, the Porte keeps its place: attached to the Gond at X = -100, its Location becomes X = 100.
+    const r = attachComponent(p, b.cls, porte.id, gond.id);
+    if (!r.ok) throw new Error(r.reason);
     for (const n of Object.values(b.graph.nodes)) if (n.def === 'var.component' && n.config.component === porte.id) n.config.component = gond.id;
   },
 };

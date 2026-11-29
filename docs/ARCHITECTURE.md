@@ -233,6 +233,7 @@ Un **Widget Blueprint** est une classe de parent `UserWidget` (famille `widget`)
 
 - `core/model/nativeComponents.ts` : les composants qu'un Blueprint hérite de sa classe native (seul Character en a : CapsuleComponent, Arrow, Mesh, CharacterMovement, comme la liste Components d'UE 5), montrés par `ui/panels/MyBlueprint.tsx` (focus `nativeComponent`) ; leurs Details dans `ui/panels/NativeComponentDetails.tsx` (les réglages du Character Movement par catégories d'UE). Rien dans le modèle du projet.
 - Les Hit d'un Character (`runtime/characterMovement.ts`, `BlockingHit.z` / `nz`, `comp` facultatif pour le Floor) : à la hauteur de la capsule, et à l'atterrissage et sous un plafond ; Event On Landed avec Hit Impact Point.
+- `operations/attachOps.ts` (V8.4) : `attachComponent`, le glisser-déposer de Components d'UE ; le composant garde sa place (inverse de `compose` de `model/scale.ts`), `attachTargets` pour le menu ⋯ › Attacher à… de Components.
 - `operations/classOps.ts` `addComponent` : une Box Collision neuve comme dans UE (`UE_BOX_SIZE`, Location Z 0). `lessons/builder.ts` écrit la hauteur des zones des leçons et, pour un mesh sans hauteur, celle de `lessons/meshHeights.ts` (plaques, petits objets, insignes) ; `tests/lessons3d.test.ts` vérifie chaque étape en 3D (rien de caché dans un mesh, pas de joueur dans un mur, pas de texte dans un mesh).
 
 ## Marche C (V8.0 et suivantes, docs/PLAN_MARCHE_C.md)

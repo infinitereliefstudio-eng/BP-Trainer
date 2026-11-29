@@ -10,6 +10,7 @@ Ce fichier suffit pour reprendre le travail sans l'historique des conversations.
 
 ### Où on en est
 
+- **29 novembre, 16 h 52 : correctif V8.4** (Tristan : « dans la leçon 10 je dois mettre Gond dans Attach Parent de Porte mais dans Details je n'arrive pas à modifier cela », puis « Ok pour la correction »). Bug réel : Details › Attach Parent n'a jamais été modifiable et rien d'autre ne changeait le parent d'un composant ; « La porte sur son gond » était infaisable (sa solution de référence écrivait `parent` directement). Voir la section V8.4. Prochaine étape inchangée : ses essais, puis 3D-10 sur son feu vert.
 - **29 novembre, 15 h 42 : 3D-9 lancée** (« Lance 3d9 ») **et faite** (V8.3) : Possess, Unpossess, Get Controlled Pawn, Event Possessed et Event Unpossessed ; l'ancien pion reste dans le niveau, la caméra, les entrées et la Control Rotation passent au nouveau. Floating Pawn Movement, Set Control Rotation et l'icône de caméra restent à proposer (pas demandés). Prochaine étape : 3D-10 (les étapes de la marche C), sur son feu vert ; ses essais depuis la V7.80 restent à faire.
 - **29 novembre, 15 h 39 : pause demandée par Tristan** (« Met a jour le backlog et on arrête ici ») : **rien n'est en cours**, tout est poussé et déployé (8.2.0, page de test à jour). À la reprise : voir BACKLOG.md, « Reprise par un autre agent » (ses essais, puis 3D-9 sur son feu vert).
 - **29 novembre, 15 h 15 : 3D-8 lancée** (« Tu peux lancer la suite ») **et faite** (V8.2) : Spring Arm, Camera, la vue de Play depuis la Camera du pion, le projet Third Person. Prochaine étape : 3D-9 (Possess et Unpossess), sur son feu vert ; ses essais depuis la V7.80 restent à faire.
@@ -1834,3 +1835,14 @@ L'APK étant installée et liée au site, un push sur `main` est une mise en pro
 - `GraphCanvas.focusNode` appelé juste après le montage (taille 0) est différé jusqu'au premier redimensionnement.
 - Play tourne sur une copie du projet (`structuredClone`) : modifier le graphe pendant Play n'a d'effet qu'au Play suivant ; les breakpoints, eux, sont partagés.
 - Sauvegarde : IndexedDB `bp-trainer`, magasin `kv`, clés `project:sandbox`, `project:lesson:<id>`, `progress`, `rescue:*` ; valeurs `{ text, rev }` (anciennes : chaînes). Toujours passer par `storage/storage.ts`, jamais par `kv` ou localStorage directement. Format de projet versionné : `PROJECT_FORMAT` et `migrate()` dans `core/serialization/serialize.ts`.
+
+## V8.4 (2026-11-29) : correctif, attacher un composant (Attach Parent)
+
+Signalé par Tristan dans la leçon 10, « La porte sur son gond ». Details › Attach Parent n'était qu'un affichage, et ni Components ni le Viewport ne changeaient le parent d'un composant : l'étape ne pouvait pas être réussie à la main.
+
+- `core/operations/attachOps.ts` : `attachComponent` et `attachTargets`. Comme le glisser-déposer de Components d'UE (Attach), le composant **garde sa place dans le Viewport** : Location, Rotation et Scale sont recalculées depuis le nouveau parent (l'inverse de `compose`, Location Z comprise, une Location de Widget Component ne tournant pas). Ses enfants le suivent. Refusés : la racine, lui-même ou un de ses enfants, un Actor Component (comme composant ou comme parent), un composant hérité (on peut en revanche attacher un composant à soi à un composant hérité).
+- Components (My Blueprint) : un bouton **⋯** (famille tactile, appui long : le geste d'UE, `UE_HINT.attach`) sur chaque composant à soi qui n'est pas la racine, avec Details et **Attacher à…**, sur le modèle de la Hierarchy du Designer. Details › Attach Parent reste un affichage, avec une aide qui renvoie au ⋯.
+- Leçon « La porte sur son gond » : texte, indice et solution de référence passent par `attachComponent` (la Porte passe toute seule à X = 100) ; fiche de glossaire « Pivot et Attach Parent » corrigée (plus de « Details › Attach Parent »). La révision de la leçon n'est pas changée (son projet de départ est le même).
+- `tests/attach.test.ts` (6 tests). 2 364 tests verts ; essai au téléphone simulé (ouvrir la leçon, ⋯ de Porte, Attacher à… › Gond : Porte sous Gond à X = 100, aucune erreur).
+- À vérifier dans UE, sans enjeu pour l'étape : que le glisser-déposer d'un composant sur un autre garde bien sa place dans un Blueprint (ici oui, d'après le code de l'éditeur de composants d'UE : « maintain its preview world position »).
+

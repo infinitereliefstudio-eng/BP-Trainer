@@ -7,6 +7,7 @@ import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useState } from 'preact/hooks';
 import { nativeComponentsOf, nativeLabel, type NativeComponent } from '@core/model/nativeComponents';
 import { COMPONENT_LABEL, familyOf, isSceneComponent, type Component, type ComponentKind } from '@core/model/project';
+import { attachComponent, attachTargets } from '@core/operations/attachOps';
 import { addActorComponent, addComponent, addDispatcher, addVariable } from '@core/operations/classOps';
 import { ensureConstructionScript } from '@core/operations/constructionOps';
 import { addFunction, overrideFunction, overridableFunctions } from '@core/operations/functionOps';
@@ -15,7 +16,7 @@ import type { Value } from '@core/types/values';
 import { PIN_COLOR } from '@editor/theme';
 import { useStore } from '../hooks';
 import type { OpenOverlay } from '../overlayTypes';
-import { origin } from '../origins';
+import { origin, type UeHint } from '../origins';
 
 interface Props {
   openOverlay: OpenOverlay;
@@ -122,6 +123,48 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
     />
   );
 
+  // UE's drag and drop in Components (Attach), as a menu on a phone, like the Designer's Hierarchy.
+  const componentMenu = (c: Component, e: MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const targets = attachTargets(store.project, cls, c.id);
+    const attach = () =>
+      openOverlay({
+        kind: 'menu',
+        sx: r.left,
+        sy: r.bottom,
+        title: `Attacher ${c.name} à…`,
+        items: targets.map((t) => ({
+          label: `${t.name} (${COMPONENT_LABEL[t.kind]})`,
+          action: () => {
+            const res = store.apply(`Attacher ${c.name} à ${t.name}`, (cl) => attachComponent(store.project, cl, c.id, t.id));
+            if (!res.ok) store.warn(res.reason);
+            else store.setFocus({ kind: 'component', id: c.id });
+          },
+        })),
+      });
+    openOverlay({
+      kind: 'menu',
+      sx: r.left,
+      sy: r.bottom,
+      title: c.name,
+      items: [
+        {
+          label: 'Details',
+          action: () => {
+            store.setFocus({ kind: 'component', id: c.id });
+            onOpenDetails();
+          },
+        },
+        {
+          label: 'Attacher à…',
+          hint: 'Dans UE : glisser le composant sur son nouveau parent. Il garde sa place.',
+          disabled: targets.length === 0,
+          action: attach,
+        },
+      ],
+    });
+  };
+
   const addLocal = () => {
     if (!openFn) return;
     const l = store.apply('Ajouter une variable locale', (cl) => addLocalVariable(store.project, cl, openFn.id));
@@ -163,7 +206,10 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
               onClick={mine ? () => store.setFocus({ kind: 'component', id: c.id }) : fromParent}
               label={c.name}
               sub={`${COMPONENT_LABEL[c.kind]}${mine ? '' : ' · hérité'}`}
-              actions={c.parent ? [{ label: 'Get', onClick: () => placeNode('var.component', { component: c.id }) }] : []}
+              actions={[
+                ...(c.parent ? [{ label: 'Get', onClick: () => placeNode('var.component', { component: c.id }) }] : []),
+                ...(mine && c.parent ? [{ label: '⋯', aria: `Menu de ${c.name}`, hint: 'attach' as const, onClick: (e: MouseEvent) => componentMenu(c, e) }] : []),
+              ]}
             />
           );
         })}
@@ -454,7 +500,7 @@ function Row(props: {
   indent?: number;
   selected?: boolean;
   onClick: () => void;
-  actions?: { label: string; onClick: () => void }[];
+  actions?: { label: string; onClick: (e: MouseEvent) => void; aria?: string; hint?: UeHint }[];
 }) {
   const query = useContext(Search);
   if (query && !fold(`${props.label} ${props.sub ?? ''}`).includes(query)) return null;
@@ -466,7 +512,7 @@ function Row(props: {
         {props.sub && <span class="mb-sub">{props.sub}</span>}
       </button>
       {props.actions?.map((a) => (
-        <button key={a.label} class="chip" {...origin('touch', 'dragToGraph')} onClick={a.onClick}>
+        <button key={a.label} class="chip" aria-label={a.aria} {...origin('touch', a.hint ?? 'dragToGraph')} onClick={a.onClick}>
           {a.label}
         </button>
       ))}

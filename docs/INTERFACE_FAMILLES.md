@@ -49,6 +49,7 @@ Comme dans UE, dans ce menu : Class Settings, Project Settings.
 | ✕ des tiroirs | le panneau reste ouvert (`closePanel`) | `App.tsx` |
 | Poignée du panneau du bas | panneaux accrochés en bas, Ctrl+Espace (`bottomPanel`) | `editor/BottomBar.tsx` |
 | Get, Set, Appeler, Override, Event de My Blueprint | glisser dans le graphe, Ctrl ou Alt (`dragToGraph`) | `panels/MyBlueprint.tsx` |
+| ⋯ d'un composant dans Components (Attacher à…) | glisser le composant sur son nouveau parent (`attach`, V8.4) | `panels/MyBlueprint.tsx` |
 | Outliner de Play | l'Outliner reste ouvert (`liveOutliner`) | `play/PlayOverlay.tsx` |
 | F du viewport (V7.78) | la touche F cadre l'acteur choisi (`frame`) | `editor/ViewportBar.tsx` |
 | Joystick, E, F, Espace | pas d'appui long (on tient ces touches pour jouer) ; leur équivalent est dans `title` (`joystick`, `keys`) | `play/PlayOverlay.tsx` |

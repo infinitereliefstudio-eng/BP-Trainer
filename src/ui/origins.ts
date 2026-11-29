@@ -27,6 +27,7 @@ export const UE_HINT = {
   levelPanel: 'Dans UE : l’Outliner et Details restent ouverts à droite de l’éditeur de niveau.',
   closePanel: 'Dans UE : ce panneau reste ouvert, accroché à l’éditeur.',
   bottomPanel: 'Dans UE : ces onglets sont des panneaux accrochés en bas (Compiler Results, Find Results…) ; le Content Drawer s’ouvre par Ctrl+Espace.',
+  attach: 'Dans UE : glisser le composant sur son nouveau parent dans Components (Attach) ; il garde sa place dans le Viewport.',
   dragToGraph: 'Dans UE : glisser l’élément de My Blueprint dans le graphe (Ctrl en lâchant : Get ; Alt : Set ; une fonction : son appel).',
   liveOutliner: 'Dans UE : l’Outliner reste ouvert pendant Play et montre les acteurs en direct.',
   joystick: 'Dans UE : les touches Z, Q, S, D (W, A, S, D sur un clavier anglais) ou le stick gauche d’une manette.',

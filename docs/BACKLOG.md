@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 29 novembre 2026, après la V8.3)
+## Reprise par un autre agent (à jour le 29 novembre 2026, après la V8.4)
+
+**29 novembre, 16 h 52 : correctif V8.4** demandé par Tristan (leçon 10, « La porte sur son gond », infaisable : Attach Parent non modifiable). Components › ⋯ › Attacher à…, le composant garde sa place (voir HANDOFF.md). La suite ci-dessous ne change pas ; ajouter aux essais : la leçon 10 refaite à la main.
 
 **29 novembre, 15 h 42 : 3D-9 lancée (« Lance 3d9 ») et faite (V8.3)** : Possess, Unpossess, Get Controlled Pawn, Event Possessed / Unpossessed (voir HANDOFF.md). Tout est poussé. À la reprise, dans l'ordre :
 1. **Ses essais sur téléphone** des V7.81 à V8.3 (aucun depuis la V7.80, soit 23 versions) : l'accueil et le parcours, la fiche de leçon à droite, les composants hérités du Character et les Details de CharacterMovement, *Le saut* / *L'étage* / *Le vide* en 3D, une plaque de pression en 3D, puis **Créer › Mes projets › Third Person** joué en vue 3D (joystick, glisser à droite pour regarder, Espace, la caméra qui se rapproche contre le mur). Possess ne se voit encore dans aucune étape (c'est 3D-10) : seulement dans un projet de Mes projets.
@@ -628,4 +630,5 @@ Dans tous les cas : demander l'autorisation après une première leçon réussie
 - V7.78 (26 novembre 2026), feuille de route, 3D-1 : l'éditeur de niveau en 3D (`Level3DEditor`, `ViewCamera`), barre du viewport (Viewport Type, View Mode, F), orbite, glisser au sol, Placer sous le doigt ; Top reste la vue de dessus.
 - V7.79 (26 novembre 2026), feuille de route, 3D-2 (première partie) : gizmo Move / Rotate / Scale, World / Local, trois accrochages, Viewport du Blueprint en 3D (`Viewport3DEditor`).
 - V7.80 (26 novembre 2026), feuille de route, 3D-2 (seconde partie) : barre du niveau d'UE 5.8 (UI-6), Eject / Possess, textes relus pour la 3D. Fin de la phase 2 (marche A).
+- V8.4 (29 novembre 2026), correctif : attacher un composant à un autre (Components › ⋯ › Attacher à…), il garde sa place comme dans UE ; « La porte sur son gond » faisable à la main.
 - V8.3 (29 novembre 2026), marche C, 3D-9 : Possess, Unpossess, Get Controlled Pawn, Event Possessed / Unpossessed ; l'ancien pion reste dans le niveau, la caméra, les entrées et la Control Rotation passent au nouveau (voir HANDOFF.md).

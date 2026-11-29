@@ -148,13 +148,14 @@ export const characterNodes: NodeDefinition[] = [
     unique: true,
     allowedIn: ['event'],
     description:
-      'Se déclenche quand le Character retombe sur un sol après un saut ou une chute (Movement Mode Falling → Walking). Hit dit sur quoi : l’acteur touché (le Floor, une plateforme…) et le point d’arrivée.',
+      'Se déclenche quand le Character retombe sur un sol après un saut ou une chute (Movement Mode Falling → Walking). Hit dit sur quoi : l’acteur touché (le Floor, une plateforme…), Hit Location où s’arrête la capsule (son centre) et Hit Impact Point le point touché sous les pieds. Event Hit part aussi, une fois, avec ce sol.',
     keywords: ['landed', 'atterrir', 'retomber', 'sol', 'saut', 'chute', 'on landed'],
     pins: [
       execOut(),
       dataOut('hitActor', 'Hit Hit Actor', T.object('Actor')),
       dataOut('hitComponent', 'Hit Hit Component', T.object('PrimitiveComponent')),
       dataOut('location', 'Hit Location', T.vector),
+      dataOut('impactPoint', 'Hit Impact Point', T.vector),
       dataOut('normal', 'Hit Normal', T.vector),
     ],
   },

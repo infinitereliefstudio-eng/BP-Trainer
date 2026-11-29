@@ -2305,13 +2305,23 @@ async def main():
         if await page.locator('.finish').count():
             await page.locator('.finish .btn', has_text='Revoir ma solution').tap()
             await page.wait_for_timeout(300)
-        await page.evaluate('() => { const s = window.bpStore; const c = s.project.classes.find(k => k.name === "BP_Joueur"); s.openClass(c.id); s.setFocus({ kind: "class" }); }')
+        # V7.97: its inherited components in Components, as UE; CharacterMovement's Details hold its settings.
+        await page.evaluate('() => { const s = window.bpStore; const c = s.project.classes.find(k => k.name === "BP_Joueur"); s.openClass(c.id); s.setFocus({ kind: "none" }); }')
         await page.wait_for_timeout(400)
-        await page.locator('.edge-handle[aria-label="Ouvrir Details"]').tap()
+        await page.locator('.doc-tab.bp .doc-open', has_text='BP_Joueur').first.tap()
+        await page.wait_for_timeout(400)
+        await page.locator('button[aria-label="Ouvrir My Blueprint"]').tap()
         await page.wait_for_timeout(300)
+        for row in ('CapsuleComponent (CollisionCylinder)', 'Arrow (Arrow)', 'Mesh (CharacterMesh0)', 'CharacterMovement (CharMoveComp)'):
+            if not await page.locator('.drawer.left .mb-label', has_text=row).count():
+                errs.append(f'Character : Components ne montre pas {row}')
+        await shot('131a_character_components')
+        await page.locator('.drawer.left .mb-main', has_text='CharacterMovement (CharMoveComp)').tap()
+        await page.wait_for_timeout(400)
         if not await page.locator('.d-label', has_text='Jump Z Velocity').count():
-            errs.append('Character : Class Settings ne montre pas Character Movement › Jump Z Velocity')
+            errs.append('Character : les Details de CharacterMovement ne montrent pas Jump Z Velocity')
         await shot('131b_character_movement')
+        # On a phone, opening Details closed the left drawer.
         await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').first.tap()
         await page.wait_for_timeout(200)
         # Play in 3D: Espace jumps (the Character's Location Z goes up).

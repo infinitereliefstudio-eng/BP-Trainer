@@ -12,6 +12,7 @@
 import { compileClass, type CompileMessage, type CompileStatus } from '../compiler/validate';
 import { History, snapshot, type Scope } from '../history/history';
 import { findGraph, type BlueprintClass, type Graph, type Project, levelOf } from '../model/project';
+import type { NativeComponentId } from '../model/nativeComponents';
 import type { NodeContext } from '../nodes/definition';
 import { contextFor } from '../nodes/registry';
 import { releaseClassWildcards } from '../operations/wildcardOps';
@@ -28,6 +29,8 @@ export type Focus =
   /** A Local Variable of the function graph `graph`. */
   | { kind: 'local'; graph: string; id: string }
   | { kind: 'component'; id: string }
+  /** A component a Character inherits from UE's ACharacter (V7.97): CapsuleComponent, Arrow, Mesh, CharacterMovement. */
+  | { kind: 'nativeComponent'; id: NativeComponentId }
   /** A widget of the Widget Blueprint's Designer. */
   | { kind: 'widget'; id: string }
   | { kind: 'class' }

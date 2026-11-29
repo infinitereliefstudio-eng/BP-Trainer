@@ -167,6 +167,13 @@ const COMPILE: Record<CompileCode, Explanation> = {
       'Ailleurs : demande au Character (Get Player Character, Cast To) ou écoute ce qu’il appelle (un Event Dispatcher).',
     ],
   },
+  characterNotPawn: {
+    why: 'Dans UE, tout Character posé dans le niveau a un Character Movement : il tombe, saute et atterrit. Dans l’appli, seul le pion du joueur en a un pour l’instant : ce Blueprint, qui ne l’est dans aucun niveau, ne reçoit jamais cet événement.',
+    fixes: [
+      'Pour le joueur : choisis ce Blueprint comme Default Pawn Class (Project Settings › Maps & Modes, ou le GameMode du niveau).',
+      'Pour un autre personnage : un Pawn ou un Actor, qu’on déplace avec ses nœuds (Timeline, Set Actor Location).',
+    ],
+  },
   widgetOnly: {
     why: 'Event Construct, Pre Construct, Destruct et On Initialized appartiennent aux Widget Blueprints : un acteur ne les reçoit jamais.',
     fixes: ['Dans un acteur : Event BeginPlay.', 'Pour une interface : crée un Widget Blueprint (Content Drawer › + Add › User Interface › Widget Blueprint).'],

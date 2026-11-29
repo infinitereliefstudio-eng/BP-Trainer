@@ -7,8 +7,7 @@ import { widgetUsers } from '@core/operations/widgetOps';
 import { useStore } from '../hooks';
 import type { OpenOverlay } from '../overlayTypes';
 import { NameField } from '../widgets/NameField';
-import { CHARACTER_MOVEMENT, characterMovementOf, setCharacterMovement } from '@core/model/characterMovement';
-import { AppHelp, Field, Group, NumberField } from './fields';
+import { AppHelp, Field, Group } from './fields';
 
 export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
   const store = useStore();
@@ -328,7 +327,6 @@ export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
         </button>
       </Group>
 
-      {root === 'Character' && <CharacterMovementGroup />}
 
       {(root === 'Pawn' || root === 'Character' || root === 'PlayerController') && (
         <Group title="GameMode" app>
@@ -361,8 +359,8 @@ export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
         </p>
         {root === 'Character' && (
           <p>
-            <b>Character</b> : un Pawn qui marche, tombe et saute grâce à son <b>Character Movement</b> (Jump, Is Falling, Event On Landed). Dans UE, ses
-            réglages sont dans les Details du composant Character Movement (CharMoveComp), choisi dans la liste Components ; ici, dans la section ci-dessus.
+            <b>Character</b> : un Pawn qui marche, tombe et saute grâce à son <b>Character Movement</b> (Jump, Is Falling, Event On Landed). Ses réglages
+            sont dans les Details de son composant CharacterMovement (CharMoveComp), choisi dans la liste Components, comme dans UE.
             Sa racine est sa CapsuleComponent (Radius 34, Half Height 88) : sa Location est le <b>centre de sa capsule</b>, à 90 cm au-dessus du sol.
           </p>
         )}
@@ -375,21 +373,5 @@ export function ClassDetails({ openOverlay }: { openOverlay: OpenOverlay }) {
         )}
       </AppHelp>
     </>
-  );
-}
-
-/** Class Defaults › Character Movement of a Character Blueprint (V7.95): the settings the app simulates, UE's defaults. */
-function CharacterMovementGroup() {
-  const store = useStore();
-  const cls = store.cls;
-  const values = characterMovementOf(store.project, cls);
-  return (
-    <Group title="Character Movement (CharMoveComp)">
-      {CHARACTER_MOVEMENT.map((s) => (
-        <Field key={s.key} label={s.label}>
-          <NumberField value={values[s.key]} unit={s.unit} onCommit={(n) => store.apply(s.label, (c) => setCharacterMovement(c, s.key, n))} />
-        </Field>
-      ))}
-    </Group>
   );
 }

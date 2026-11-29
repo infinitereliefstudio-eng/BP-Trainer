@@ -38,7 +38,7 @@ export const traceNodes: NodeDefinition[] = [
     unique: true,
     allowedIn: ['event'],
     description:
-      'Se déclenche quand cet acteur et un autre se bloquent : le joueur bute contre lui, ou lui contre un obstacle. Other est l’autre acteur, Hit Normal la direction de la poussée reçue. Tant que le contact dure, il se redéclenche à chaque image.',
+      'Se déclenche quand cet acteur et un autre se bloquent : le joueur bute contre lui, ou lui contre un obstacle. Other est l’autre acteur, Hit Normal la direction de la poussée reçue. Tant que le contact dure, il se redéclenche à chaque image. Un Character le reçoit aussi une fois quand il atterrit (avec le sol) et quand sa tête cogne un plafond.',
     keywords: ['hit', 'collision', 'bloquer', 'cogner', 'pousser', 'contact', 'choc'],
     pins: [
       execOut(),

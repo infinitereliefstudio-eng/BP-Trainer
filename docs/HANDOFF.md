@@ -1728,6 +1728,16 @@ Vérifiée avec la V7.96 et livrée dans le même envoi (version 7.96.0).
 
 Version 7.96.0.
 
+## V7.97 (2026-11-29) : revue de la marche B, lot 1
+
+Tristan a pris les recommandations des questions 1 et 2 de [REVUE_MARCHE_B.md](REVUE_MARCHE_B.md) (« Ok pour 1 et 2 », 29 nov. à 11 h 01).
+
+- **C1, les composants hérités d'un Character** : `core/model/nativeComponents.ts` (CapsuleComponent (CollisionCylinder), Arrow (Arrow), Mesh (CharacterMesh0), CharacterMovement (CharMoveComp), comme la liste Components d'UE 5), montrés par `MyBlueprint` pour tout Blueprint dont la classe native est Character (enfants compris), grisés « hérité », avant ses propres composants (indentés sous la capsule). Focus `nativeComponent`, Details dans `panels/NativeComponentDetails.tsx` : les réglages du Character Movement dans les catégories d'UE (General Settings, Walking, Jumping / Falling), Max Step Height en lecture ; la capsule (34 × 88, en lecture), la flèche et le mesh expliqués. « Get » sur CharacterMovement pose Get Character Movement. **Class Settings n'a plus de section Character Movement** ; « Le saut » et le glossaire disent où sont les réglages. Rien ne change dans le modèle (format 20).
+- **H1, les Hit d'un Character** : `BlockingHit` a `z` et `nz` (et `comp` facultatif, pour le Floor). Contre un mur, Hit Location est à la hauteur du centre de la capsule ; à l'**atterrissage**, Event Hit part une fois avec le sol (Normal Z 1, Other Comp None pour le Floor) ; la **tête sous un plafond** aussi (Normal Z -1). Event On Landed a **Hit Impact Point** (le contact, sous les pieds) et Hit Location devient le centre de la capsule, comme le FHitResult d'UE.
+- **N1** : Jump & co. sur un Character qui n'est pas le pion disent « est un Character, mais dans l'appli seul le pion du joueur a un Character Movement… » ; Event On Landed et Event On Jumped dans un Character qui n'est le pion d'aucun niveau (ni lui ni ses enfants) donnent l'avertissement `characterNotPawn` (avec son « Pourquoi ? »).
+- **T1** (avancé ici, avec les textes de C1) : la fiche « Dans UE » de « Le saut » dit que le template Blueprint branche Jump sur Triggered selon les versions (5.1), le C++ sur Started.
+- Tests : `tests/characterHits.test.ts`. Smoke : `131a_character_components`, `131b_character_movement` (Details de CharacterMovement).
+
 ## Méthode de travail
 
 1. Annoncer l'étape, créer une liste de tâches, travailler par petits fichiers.

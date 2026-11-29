@@ -1,4 +1,5 @@
 /** The Character and its Character Movement (V7.95): nodes of nodes/library/character.ts. */
+import { rootParent } from '../../model/inheritance';
 import { canJump } from '../characterMovement';
 import { toVec } from '../values';
 import { CHAR_MOVE_ID, isRef, type ActorRT, type CharacterRT, type RValue } from '../world';
@@ -9,7 +10,13 @@ function character(cx: ValueCx): ActorRT | null {
   const a = cx.world.actor(cx.in('target'), 'Target');
   if (!a) return null;
   if (!a.character) {
-    cx.world.runtimeError(`${a.label} n’est pas un Character : il n’a pas de Character Movement.`);
+    const cls = cx.world.project.classes.find((c) => c.id === a.classId);
+    // A Character that is not the player's pawn (V7.97): UE moves it too, the app does not yet.
+    if (cls && rootParent(cx.world.project, cls) === 'Character')
+      cx.world.runtimeError(
+        `${a.label} est un Character, mais dans l’appli seul le pion du joueur a un Character Movement qui marche, saute et tombe (dans UE, un Character posé dans le niveau en a un aussi).`,
+      );
+    else cx.world.runtimeError(`${a.label} n’est pas un Character : il n’a pas de Character Movement.`);
     return null;
   }
   return a;

@@ -130,7 +130,7 @@ export const lessonJump: Lesson = {
       body:
         'Un **Character** est un Pawn qui a un **Character Movement** (CharMoveComp) : le composant qui le fait **marcher** (Max Walk Speed, 600 cm/s), **tomber** (la gravité du monde, -980 cm/s²) et **sauter**. Sa racine est une capsule de 34 cm de rayon et 88 cm de demi-hauteur : sa Location est le **centre de la capsule**, à 90 cm au-dessus de ses pieds.\n\n' +
         'Il monte tout seul une marche de **45 cm** au plus (Max Step Height) : au-delà, c’est un mur, il faut sauter. La caisse fait 80 cm.\n\n' +
-        'Ses réglages (Max Walk Speed, Jump Z Velocity, Gravity Scale, Air Control) sont dans **Class Settings** de BP_Joueur, section Character Movement.',
+        'Dans la liste **Components** de BP_Joueur, il hérite de Character : **CapsuleComponent** (la racine), Arrow, Mesh et **CharacterMovement (CharMoveComp)**. Sélectionne CharacterMovement pour voir ses réglages dans Details (Max Walk Speed, Jump Z Velocity, Gravity Scale, Air Control).',
     },
     {
       title: 'Les nœuds',
@@ -151,8 +151,8 @@ export const lessonJump: Lesson = {
     {
       title: 'Dans UE',
       body:
-        'C’est exactement le saut du template **Third Person** : son BP_ThirdPersonCharacter a l’action IA_Jump, Started → Jump, Completed → Stop Jumping. Le template règle Jump Z Velocity à 700 (≈ 2,5 m de saut) ; un Character neuf a 420, comme ici.\n\n' +
-        'Dans UE, les réglages du Character Movement sont dans ses Details : sélectionne **Character Movement (CharMoveComp)** dans la liste Components. L’appli les montre dans Class Settings.',
+        'Le template **Third Person** fait presque pareil : son BP_ThirdPersonCharacter a l’action IA_Jump, avec Completed → Stop Jumping, mais selon les versions, Jump est branché sur **Triggered** (UE 5.1 par exemple) : tant qu’Espace est tenue, il ressaute à chaque atterrissage. **Started** ne saute qu’une fois par appui ; c’est ce que fait le template C++. Regarde lequel ta version utilise.\n\n' +
+        'Le template règle aussi Jump Z Velocity à 700 (≈ 2,5 m de saut) ; un Character neuf a 420, comme ici. Ces réglages sont dans les Details de **CharacterMovement (CharMoveComp)**, choisi dans la liste Components, comme dans l’appli.',
     },
   ],
   objectives: [`${JUMP_ACTION} fait sauter le joueur (Started → Jump, Completed → Stop Jumping).`, `À chaque retour au sol, BP_Joueur affiche « ${LANDED} ».`, 'Le joueur atteint la passerelle.', 'Touche Vérifier.'],
@@ -161,7 +161,7 @@ export const lessonJump: Lesson = {
     `Nœuds : l’événement ${JUMP_ACTION}, Jump, Stop Jumping, Event On Landed, Print String.`,
     `Solution : BP_Joueur, ${JUMP_ACTION} Started → Jump, Completed → Stop Jumping ; Event On Landed → Print String « ${LANDED} ».`,
   ],
-  challenge: 'Dans Class Settings › Character Movement, mets Jump Z Velocity à 700, comme le template Third Person : peux-tu monter sur la passerelle d’un seul saut ?',
+  challenge: 'Sélectionne CharacterMovement dans Components et mets Jump Z Velocity à 700, comme le template Third Person : peux-tu monter sur la passerelle d’un seul saut ?',
   setup: jumpProject,
   scenario: JUMP_SCENARIO,
   checks: [

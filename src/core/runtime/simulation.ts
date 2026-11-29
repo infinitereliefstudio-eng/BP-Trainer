@@ -697,14 +697,14 @@ export class Simulation implements InterpreterHost {
    */
   private fireHit(h: BlockingHit): void {
     const isHit = (n: NodeInstance) => n.def === 'event.hit';
-    const at: RValue = { x: h.x, y: h.y, z: 0 };
-    const comp: RValue = { ref: 'component', actor: h.actor.id, id: h.comp.id };
+    const at: RValue = { x: h.x, y: h.y, z: h.z ?? 0 };
+    const comp: RValue = h.comp ? { ref: 'component', actor: h.actor.id, id: h.comp.id } : null;
     this.fire(h.actor, isHit, 'then', {
       myComp: comp,
       other: { ref: 'actor', id: this.player.id },
       otherComp: null,
       location: at,
-      normal: { x: -h.nx, y: -h.ny, z: 0 },
+      normal: { x: -h.nx, y: -h.ny, z: -(h.nz ?? 0) },
     });
     if (this.player.classId) {
       this.fire(this.player, isHit, 'then', {
@@ -712,7 +712,7 @@ export class Simulation implements InterpreterHost {
         other: { ref: 'actor', id: h.actor.id },
         otherComp: comp,
         location: at,
-        normal: { x: h.nx, y: h.ny, z: 0 },
+        normal: { x: h.nx, y: h.ny, z: h.nz ?? 0 },
       });
     }
   }
@@ -1033,7 +1033,9 @@ export class Simulation implements InterpreterHost {
       this.fire(this.player, (n) => n.def === 'event.landed', 'then', {
         hitActor: { ref: 'actor', id: l.support.actor.id },
         hitComponent: l.support.comp ? { ref: 'component', actor: l.support.actor.id, id: l.support.comp.id } : null,
-        location: { x: l.x, y: l.y, z: l.z },
+        // As UE's FHitResult: Location is where the capsule stops (its centre), Impact Point where it touches.
+        location: { x: l.x, y: l.y, z: l.z + PLAYER_HALF_HEIGHT },
+        impactPoint: { x: l.x, y: l.y, z: l.z },
         normal: { x: 0, y: 0, z: 1 },
       });
     }

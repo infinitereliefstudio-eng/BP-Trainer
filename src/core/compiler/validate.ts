@@ -22,6 +22,7 @@ import { GAME_INSTANCE_ONLY, NOT_IN_GAME_INSTANCE } from '../nodes/library/gameI
 import { NOT_IN_GAME_MODE } from '../nodes/library/gameMode';
 import { CHARACTER_ONLY } from '../nodes/library/character';
 import { interfaceMatch } from '../operations/interfaceOps';
+import { isPlayerPawnClass } from '../model/gameMode';
 import { functionGraph } from '../nodes/library/functions';
 import type { NodeContext } from '../nodes/definition';
 import { contextFor, getDefinition, nodeTitle, resolvePins } from '../nodes/registry';
@@ -66,6 +67,7 @@ export type CompileCode =
   | 'notInGameInstance'
   | 'gameInstanceOnly'
   | 'characterOnly'
+  | 'characterNotPawn'
   | 'notInGameMode';
 
 export interface CompileMessage {
@@ -197,6 +199,14 @@ function checkGraph(g: Graph, cls: BlueprintClass, ctx: NodeContext, out: Compil
     }
     if (CHARACTER_ONLY.has(n.def) && !selfIs(ctx, 'Character')) {
       out.push({ severity: 'error', code: 'characterOnly', text: `${title} n’existe que dans un Blueprint de classe parente Character.`, ...at });
+    } else if (CHARACTER_ONLY.has(n.def) && ctx.project && !pawnOfSomeLevel(ctx.project, cls)) {
+      // V7.97: only the player's pawn has a Character Movement in the app.
+      out.push({
+        severity: 'warning',
+        code: 'characterNotPawn',
+        text: `${title} ne partira pas : dans l’appli, seul le pion du joueur (Default Pawn Class) marche, saute et retombe, et ${cls.name} ne l’est dans aucun niveau.`,
+        ...at,
+      });
     }
     if (GAME_INSTANCE_ONLY.has(n.def) && !selfIs(ctx, 'GameInstance')) {
       out.push({ severity: 'error', code: 'gameInstanceOnly', text: `${title} n’existe que dans un Blueprint de classe parente GameInstance.`, ...at });
@@ -402,4 +412,9 @@ function checkCustomEventNames(cls: BlueprintClass, out: CompileMessage[]): void
       seen.set(name, true);
     }
   }
+}
+
+/** Is this Blueprint, or one of its children, the player's pawn in a level (V7.97)? */
+function pawnOfSomeLevel(p: Project, cls: BlueprintClass): boolean {
+  return p.classes.some((c) => lineage(p, c).some((l) => l.id === cls.id) && isPlayerPawnClass(p, c.id));
 }

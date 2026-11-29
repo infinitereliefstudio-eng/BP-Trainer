@@ -163,7 +163,7 @@ export function moveCharacter(p: ActorRT, input: { x: number; y: number }, actor
       if (d > 1e-6 && !hits.has(m.comp.id + m.actor.id)) {
         const ux = (px - nx) / d,
           uy = (py - ny) / d;
-        hits.set(m.comp.id + m.actor.id, { actor: m.actor, comp: m.comp, x: px - ux * PLAYER_RADIUS, y: py - uy * PLAYER_RADIUS, nx: ux, ny: uy });
+        hits.set(m.comp.id + m.actor.id, { actor: m.actor, comp: m.comp, x: px - ux * PLAYER_RADIUS, y: py - uy * PLAYER_RADIUS, nx: ux, ny: uy, z: feet + PLAYER_HALF_HEIGHT });
       }
       nx = px;
       ny = py;
@@ -187,6 +187,8 @@ export function moveCharacter(p: ActorRT, input: { x: number; y: number }, actor
         if (!footprintsOverlap({ kind: 'circle', cx: p.x, cy: p.y, r: PLAYER_RADIUS }, m.shape)) continue;
         next = bottom - PLAYER_HEIGHT;
         c.vz = 0;
+        // UE's falling sweep is blocked by it: Event Hit, as for a wall (V7.97).
+        out.hits.push({ actor: m.actor, comp: m.comp, x: p.x, y: p.y, z: bottom, nx: 0, ny: 0, nz: -1 });
       }
     }
     // A floor under it: up to its lower half, so that a capsule sunk in a floor (a teleport) is pushed out of it.
@@ -197,6 +199,8 @@ export function moveCharacter(p: ActorRT, input: { x: number; y: number }, actor
       c.falling = false;
       c.jumpCount = 0;
       out.landed = { support: s, x: p.x, y: p.y, z: s.h };
+      // The falling sweep that lands is a blocking hit too: Event Hit with the floor, once (V7.97), as in UE.
+      out.hits.push({ actor: s.actor, comp: s.comp, x: p.x, y: p.y, z: s.h, nx: 0, ny: 0, nz: 1 });
       setBase(c, s);
     } else {
       feet = s && s.h > next ? s.h : next;

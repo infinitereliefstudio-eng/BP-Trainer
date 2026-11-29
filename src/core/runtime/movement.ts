@@ -7,11 +7,16 @@ import { feetZ, PLAYER_RADIUS, PLAYER_SPEED, type ActorRT, type ComponentRT } fr
 /** The player was stopped by a mesh this frame: where, and the surface normal (towards the player). */
 export interface BlockingHit {
   actor: ActorRT;
-  comp: ComponentRT;
+  /** The component hit; none for the level's Floor (V7.97: a Character lands on it). */
+  comp?: ComponentRT;
   x: number;
   y: number;
   nx: number;
   ny: number;
+  /** The height of the hit (V7.97): a Character's capsule centre against a wall, its feet on a floor. Absent: 0. */
+  z?: number;
+  /** The normal's Z (V7.97): 1 for a floor it lands on, -1 for a ceiling it bumps into. Absent: 0. */
+  nz?: number;
 }
 
 export function movePlayer(player: ActorRT, move: { x: number; y: number }, actors: ActorRT[], dt: number): BlockingHit[] {

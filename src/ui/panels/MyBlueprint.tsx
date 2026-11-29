@@ -5,6 +5,7 @@
  */
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useState } from 'preact/hooks';
+import { nativeComponentsOf, nativeLabel, type NativeComponent } from '@core/model/nativeComponents';
 import { COMPONENT_LABEL, familyOf, isSceneComponent, type Component, type ComponentKind } from '@core/model/project';
 import { addActorComponent, addComponent, addDispatcher, addVariable } from '@core/operations/classOps';
 import { ensureConstructionScript } from '@core/operations/constructionOps';
@@ -104,6 +105,23 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
     functions: view.graphs.filter((g) => g.kind === 'function' && !g.iface && !cls.graphs.some((o) => o.id === g.id)),
   };
 
+  // What a Character inherits from UE's ACharacter (V7.97): its capsule (the root), arrow and mesh, then CharacterMovement.
+  const natives = familyOf(cls.parent) === 'actor' ? nativeComponentsOf(store.project, cls) : [];
+  const nativeRow = (n: NativeComponent) => (
+    <Row
+      key={`native-${n.id}`}
+      selected={focus.kind === 'nativeComponent' && focus.id === n.id}
+      indent={n.child ? 1 : 0}
+      onClick={() => {
+        store.setFocus({ kind: 'nativeComponent', id: n.id });
+        onOpenDetails();
+      }}
+      label={nativeLabel(n)}
+      sub="hérité"
+      actions={n.id === 'movement' ? [{ label: 'Get', onClick: () => placeNode('character.getMovement', {}) }] : []}
+    />
+  );
+
   const addLocal = () => {
     if (!openFn) return;
     const l = store.apply('Ajouter une variable locale', (cl) => addLocalVariable(store.project, cl, openFn.id));
@@ -134,13 +152,14 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
             onOpenDetails();
           }}
         />
+        {natives.filter((n) => n.scene).map(nativeRow)}
         {tree(view.components.filter(isSceneComponent)).map(({ c, depth }) => {
           const mine = cls.components.some((o) => o.id === c.id);
           return (
             <Row
               key={c.id}
               selected={focus.kind === 'component' && focus.id === c.id}
-              indent={depth}
+              indent={depth + (natives.length ? 1 : 0)}
               onClick={mine ? () => store.setFocus({ kind: 'component', id: c.id }) : fromParent}
               label={c.name}
               sub={`${COMPONENT_LABEL[c.kind]}${mine ? '' : ' · hérité'}`}
@@ -148,6 +167,7 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
             />
           );
         })}
+        {natives.filter((n) => !n.scene).map(nativeRow)}
         {/* Actor Components have no place in the actor: listed under the tree, as UE does. */}
         {view.components
           .filter((c) => !isSceneComponent(c))

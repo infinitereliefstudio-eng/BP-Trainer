@@ -27,6 +27,7 @@ import { gameInstanceBehaviors, gameModeBehaviors } from './gameInstance';
 import { levelBehaviors } from './levels';
 import { characterBehaviors } from './character';
 import { pawnControlBehaviors } from './pawnControl';
+import { possessionBehaviors } from './possession';
 import type { Behavior } from './types';
 
 const ALL: Record<string, Behavior> = {
@@ -41,6 +42,7 @@ const ALL: Record<string, Behavior> = {
   ...levelBehaviors,
   ...characterBehaviors,
   ...pawnControlBehaviors,
+  ...possessionBehaviors,
   ...gameInstanceBehaviors,
   ...gameModeBehaviors,
   ...actionBehaviors,

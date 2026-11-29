@@ -17,7 +17,7 @@ export const pawnControlBehaviors: Record<string, Behavior> = {
     exec: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
       // Only a controlled pawn moves (UE: no controller, the input is dropped unless Force).
-      if (a && a === cx.world.player) {
+      if (a && a === cx.world.controlledPawn()) {
         const d = toVec(cx.in('direction'));
         const k = cx.num('scale');
         const p = a.pendingInput ?? { x: 0, y: 0, z: 0 };
@@ -29,14 +29,14 @@ export const pawnControlBehaviors: Record<string, Behavior> = {
   'pawn.addControllerYawInput': {
     exec: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      if (a && a === cx.world.player) cx.world.controlRotation.yaw += cx.num('val') * INPUT_YAW_SCALE;
+      if (a && a === cx.world.controlledPawn()) cx.world.controlRotation.yaw += cx.num('val') * INPUT_YAW_SCALE;
       return ['then'];
     },
   },
   'pawn.addControllerPitchInput': {
     exec: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      if (a && a === cx.world.player) {
+      if (a && a === cx.world.controlledPawn()) {
         const r = cx.world.controlRotation;
         r.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, r.pitch + cx.num('val') * INPUT_PITCH_SCALE));
       }
@@ -47,7 +47,7 @@ export const pawnControlBehaviors: Record<string, Behavior> = {
     pure: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
       // A pawn with no controller has none: zero, as UE's GetControlRotation.
-      return { result: a && a === cx.world.player ? rotator(cx.world.controlRotation) : { x: 0, y: 0, z: 0 } };
+      return { result: a && a === cx.world.controlledPawn() ? rotator(cx.world.controlRotation) : { x: 0, y: 0, z: 0 } };
     },
   },
   'math.getForwardVector': {

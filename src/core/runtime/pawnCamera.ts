@@ -34,6 +34,8 @@ const forward = (yaw: number, pitch: number) => ({
 
 export interface CameraWorld {
   player: ActorRT;
+  /** The Player Controller possesses `player` (3D-9): after Unpossess, no pawn's Camera is the view. */
+  possessed?: boolean;
   controlRotation: { pitch: number; yaw: number };
   allActors(): ActorRT[];
   levelFloor?: ActorRT;
@@ -41,7 +43,7 @@ export interface CameraWorld {
 
 export function pawnView(w: CameraWorld): PawnView | undefined {
   const p = w.player;
-  if (p.destroyed) return undefined;
+  if (p.destroyed || w.possessed === false) return undefined;
   const cam = p.components.find((c) => c.kind === 'Camera');
   if (!cam) return undefined;
   const control = w.controlRotation;

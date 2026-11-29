@@ -13,6 +13,7 @@ import { NOT_IN_COMPONENT, selfIs } from './library/actorComponents';
 import { GAME_INSTANCE_ONLY, NOT_IN_GAME_INSTANCE } from './library/gameInstance';
 import { NOT_IN_GAME_MODE } from './library/gameMode';
 import { CHARACTER_ONLY } from './library/character';
+import { PAWN_ONLY } from './library/possession';
 import { BUTTON_EVENTS, NOT_IN_WIDGET, WIDGET_ONLY, widgetVariable } from './library/widgets';
 import { NATIVE_DISPATCHERS, NATIVE_SIGNATURE_OWNER } from './library/nativeDispatchers';
 import { allDefinitions, getDefinition, resolvePins } from './registry';
@@ -53,6 +54,8 @@ export function paletteEntries(ctx: NodeContext, graph: Pick<Graph, 'id' | 'kind
     if (inGameMode && NOT_IN_GAME_MODE[d.id]) continue;
     // On Landed and On Jumped are a Character's own events (V7.95).
     if (CHARACTER_ONLY.has(d.id) && !selfIs(ctx, 'Character')) continue;
+    // Possessed and Unpossessed are a Pawn's (3D-9).
+    if (PAWN_ONLY.has(d.id) && !selfIs(ctx, 'Pawn')) continue;
     const config = { ...(d.defaultConfig ?? {}) };
     if (d.id === 'fn.return') config.graph = graph.id;
     const title =

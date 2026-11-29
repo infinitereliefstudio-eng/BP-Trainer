@@ -124,7 +124,13 @@ export class Simulation implements InterpreterHost {
   time = 0;
   frame = 0;
   actors: ActorRT[] = [];
-  readonly player: ActorRT;
+  /**
+   * The player's pawn: the one the Player Controller possesses (3D-9: Possess changes it; the pawn let go goes back
+   * among `actors`, it stays in the level), or after Unpossess the one it let go, until the next Possess.
+   */
+  player: ActorRT;
+  /** The Player Controller possesses `player` (3D-9): false after Unpossess. */
+  possessed = true;
   /** The level being played. */
   readonly level: Level;
   /** The player's PlayerController (a Blueprint when Player Controller Class is set), and its Enhanced Input subsystem. */
@@ -494,13 +500,90 @@ export class Simulation implements InterpreterHost {
     this.standCharacter(this.player);
     // Possess: the Player Controller takes the pawn's rotation as its Control Rotation (3D-7).
     this.controlRotation = { pitch: 0, yaw: this.player.yaw, roll: 0 };
-    // The pawn's class decides who moves it (3D-7): its graph if it calls Add Movement Input, else the app.
+    this.adoptPawnClass();
+    // The pawn is spawned now: its Construction Script runs, before every BeginPlay.
+    this.interp.construct(this.player);
+    // Then the Player Controller possesses it (3D-9): UE's Event Possessed comes before the pawn's Event BeginPlay.
+    this.fire(this.player, (n) => n.def === 'event.possessed', 'then', { newController: { ref: 'actor', id: this.controller.id } });
+  }
+
+  /** The possessed pawn's class decides who moves it (3D-7): its graph if it calls Add Movement Input, else the app. */
+  private adoptPawnClass(): void {
     const cls = this.player.classId ? findClass(this.project, this.player.classId) : undefined;
     this.movesByGraph = !!cls && lineage(this.project, cls).some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => n.def === 'pawn.addMovementInput')));
     this.useControllerYaw = useControllerYawOf(this.project, cls);
     this.orientRotation = orientRotationOf(this.project, cls);
-    // The pawn is spawned now: its Construction Script runs, before every BeginPlay.
-    this.interp.construct(this.player);
+  }
+
+  // ---------------------------------------------------------- possession
+
+  /** The pawn the Player Controller possesses now (3D-9), or null (after Unpossess, or destroyed). */
+  controlledPawn(): ActorRT | null {
+    return this.possessed && !this.player.destroyed ? this.player : null;
+  }
+
+  /**
+   * Possess (3D-9), as UE's APlayerController::OnPossess: the pawn it has goes (UnPossess), the new one comes
+   * (PossessedBy), the Control Rotation takes its rotation, the view and the input follow it. The pawn let go stays in
+   * the level, still: no controller moves it (UE's bRunPhysicsWithNoController is off, a Character in the air stays).
+   * Returns whose Event Unpossessed and Event Possessed the node calls.
+   */
+  possess(pawn: ActorRT | null): { unpossessed?: ActorRT; possessed?: ActorRT } {
+    if (!pawn || pawn.destroyed) {
+      this.journal.warning(this.time, 'Possess : In Pawn est None, le Player Controller garde ce qu’il avait (comme dans UE).');
+      return {};
+    }
+    if (!isPawnParent(pawn.native)) {
+      this.runtimeError(`Possess : ${pawn.label} n’est pas un Pawn (sa classe parente est ${pawn.native}) : seul un Pawn, ou un Character, se possède.`);
+      return {};
+    }
+    if (pawn === this.player) {
+      // Its own pawn again: no event (UE's PossessedBy with the same controller); after Unpossess, Event Possessed.
+      const again = !this.possessed;
+      this.possessed = true;
+      pawn.receivesInput = true;
+      this.controlRotation = { pitch: 0, yaw: pawn.yaw, roll: 0 };
+      return again ? { possessed: pawn } : {};
+    }
+    const i = this.actors.indexOf(pawn);
+    if (i < 0) return {};
+    const old = this.controlledPawn() ?? undefined;
+    this.releasePawn();
+    this.actors.splice(i, 1);
+    this.player = pawn;
+    this.possessed = true;
+    this.playerGone = false;
+    pawn.receivesInput = true;
+    pawn.pendingInput = undefined;
+    // A Character gets its Character Movement now, standing on what is under it (the app gives it only to the pawn).
+    if (!pawn.character) this.makeCharacter(pawn);
+    this.controlRotation = { pitch: 0, yaw: pawn.yaw, roll: 0 };
+    this.adoptPawnClass();
+    return { unpossessed: old, possessed: pawn };
+  }
+
+  /** Unpossess (3D-9): the Player Controller keeps no pawn; the pawn stays where it is, deaf. */
+  unpossess(): ActorRT | undefined {
+    const p = this.controlledPawn();
+    if (!p) return undefined;
+    this.possessed = false;
+    p.pendingInput = undefined;
+    p.receivesInput = this.autoReceives(p);
+    return p;
+  }
+
+  /** The pawn let go goes back among the level's actors: it hears input only if its class says Auto Receive Input. */
+  private releasePawn(): void {
+    const old = this.player;
+    if (old.destroyed) return;
+    old.receivesInput = this.autoReceives(old);
+    old.pendingInput = undefined;
+    this.actors.push(old);
+  }
+
+  /** A pawn no controller has hears input only with its class's Auto Receive Input. */
+  private autoReceives(a: ActorRT): boolean {
+    return !!(a.classId && findClass(this.project, a.classId)?.autoReceiveInput);
   }
 
   /** The GameMode's override of a native function (Functions › Override), its own or inherited. */
@@ -636,7 +719,8 @@ export class Simulation implements InterpreterHost {
       () => {
         // UI Only: the joystick is input too, and the game gets none.
         const move = this.inputMode === 'UIOnly' ? { x: 0, y: 0 } : this.move;
-        if (this.player.destroyed) return;
+        // After Unpossess (3D-9), nothing moves the pawn: it has no controller.
+        if (this.player.destroyed || !this.possessed) return;
         if (this.movesByGraph) this.moveByGraph(dt);
         else if (this.player.character) this.characterMoved(moveCharacter(this.player, move, this.actors, dt, this.levelFloor));
         else for (const h of movePlayer(this.player, move, this.actors, dt)) this.fireHit(h);
@@ -953,7 +1037,10 @@ export class Simulation implements InterpreterHost {
 
   /** UE's input stack, from the top (see inputStack.ts). */
   inputStack(): ActorRT[] {
-    return buildInputStack(this.actors, this.controller, this.player);
+    const pawn = this.controlledPawn();
+    // A pawn let go by Unpossess (3D-9) still hears input if its class has Auto Receive Input (UE's EnableInput).
+    const loose = !pawn && !this.player.destroyed && this.player.receivesInput ? [this.player] : [];
+    return buildInputStack([...this.actors, ...loose], this.controller, pawn);
   }
 
   /** When an actor keeps a key (Consume Input), the actors below it that bind it too. */

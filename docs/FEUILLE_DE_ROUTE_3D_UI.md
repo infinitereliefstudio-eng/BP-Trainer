@@ -67,4 +67,5 @@ Bonne nouvelle pour les étapes à touche : le modèle Third Person d'UE fait to
 | Revue de la marche B ([REVUE_MARCHE_B.md](REVUE_MARCHE_B.md)) : six constats, deux lots proposés (V7.97, V7.98), trois questions | V7.97, V7.98, V7.99 | **faite** le 28 nov. à 22 h 59 ; **corrigée** le 29 nov. (V7.97, V7.98), avec toutes les étapes vérifiées en 3D (V7.99) ; ensuite la marche C, sur son feu vert |
 | Marche C : plan ([PLAN_MARCHE_C.md](PLAN_MARCHE_C.md)), découpage 3D-6 à 3D-10 et quatre questions | — | **écrit** le 29 nov. à 12 h 37 (« Passe a c ») ; rien de codé avant ses réponses |
 | 3D-6 (Axis1D / Axis2D, joystick et glisser, Negate, Swizzle) et 3D-7 (Add Movement Input, Control Rotation) | V8.0, V8.1 | **fait** le 29 nov. ; pause pour les essais ; ensuite 3D-8 |
-| 3D-8 : Spring Arm et Camera, la vue de Play depuis la Camera du pion, le projet Third Person | V8.2 | **fait** le 29 nov. ; ensuite 3D-9 (Possess) |
+| 3D-8 : Spring Arm et Camera, la vue de Play depuis la Camera du pion, le projet Third Person | V8.2 | **fait** le 29 nov. |
+| 3D-9 : Possess et Unpossess | V8.3 | **fait** le 29 nov. ; ensuite 3D-10 (les étapes) |

@@ -96,10 +96,16 @@ export function PlayOverlay({ session }: Pick<Props, 'session'>) {
     // over the widgets); Game and UI, the widgets' buttons first; UI Only, the widgets alone.
     <div class={`play-overlay ${MODE_CLASS[sim.inputMode]}`}>
       <WidgetLayer session={session} />
-      {(sim.inputMode !== 'GameOnly' || sim.showMouseCursor) && (
-        <div class="play-badges" title="Le mode d’entrée du Player Controller (Set Input Mode) et son curseur">
+      {(sim.inputMode !== 'GameOnly' || sim.showMouseCursor || !sim.possessed) && (
+        <div class="play-badges" title="Le mode d’entrée du Player Controller (Set Input Mode), son curseur et son pion">
           {sim.inputMode !== 'GameOnly' && <span class="play-badge">{sim.inputMode === 'UIOnly' ? 'UI Only : le jeu ne reçoit rien' : 'Game and UI'}</span>}
           {sim.showMouseCursor && <span class="play-badge">Curseur</span>}
+          {/* 3D-9: after Unpossess the Player Controller has no pawn; the joystick drives nothing. */}
+          {!sim.possessed && (
+            <span class="play-badge" data-origin="app" title="Unpossess : le Player Controller ne possède aucun pion jusqu’au prochain Possess">
+              Aucun pion possédé
+            </span>
+          )}
         </div>
       )}
       {/* PAUSED says the game is paused; a widget on the screen (a pause menu…) says it itself, and PAUSED would cross it. */}

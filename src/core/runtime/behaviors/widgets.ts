@@ -68,7 +68,9 @@ export const widgetBehaviors: Record<string, Behavior> = {
     pure: (cx) => {
       const o = cx.world.tryActor(cx.in('target'));
       const owner = o?.widget?.owner ?? (o?.widgetEl ? cx.world.tryActor({ ref: 'actor', id: o.widgetEl.host })?.widget?.owner : null);
-      return { result: owner ? { ref: 'actor', id: 'player' } : null };
+      // The owning Player Controller's pawn (3D-9): the one it possesses now.
+      const pawn = owner ? cx.world.controlledPawn() : null;
+      return { result: pawn ? { ref: 'actor', id: pawn.id } : null };
     },
   },
 

@@ -8,10 +8,10 @@ export const controllerBehaviors: Record<string, Behavior> = {
     pure: (cx) => ({ result: Math.trunc(cx.num('index')) === 0 && !cx.world.beforePlayers ? { ref: 'actor', id: cx.world.playerController().id } : null }),
   },
   'pawn.getController': {
-    // Only the possessed pawn has a controller; any other pawn gives None, as in UE.
+    // Only the possessed pawn has a controller; any other pawn gives None, as in UE (3D-9: after Unpossess too).
     pure: (cx) => {
       const pawn = cx.world.actor(cx.in('target'), 'Target');
-      return { result: pawn?.isPlayer ? { ref: 'actor', id: cx.world.playerController().id } : null };
+      return { result: pawn && pawn === cx.world.controlledPawn() ? { ref: 'actor', id: cx.world.playerController().id } : null };
     },
   },
   'game.setGamePaused': {

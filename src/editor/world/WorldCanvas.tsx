@@ -107,7 +107,8 @@ export function WorldCanvas({ store, session, requests, center }: Props) {
     const f = store.focus;
     if (s) {
       // Ejected (UE's F8): the view stays where the fingers put it.
-      if (!s.ejected) followPlayer(camera(), s.sim.player, l.size.w, l.size.h);
+      // After Unpossess (3D-9) the view follows no pawn: it stays where it is.
+      if (!s.ejected && s.sim.possessed) followPlayer(camera(), s.sim.player, l.size.w, l.size.h);
       s.camera = camera();
     }
     renderWorld(

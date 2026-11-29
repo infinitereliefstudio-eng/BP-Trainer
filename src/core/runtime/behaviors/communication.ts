@@ -33,7 +33,11 @@ export const communicationBehaviors: Record<string, Behavior> = {
     // One local player: any Player Index but 0 gives None, as in UE.
     // During Event Init no pawn exists yet (UE: Init comes before the GameMode spawns the player).
     // A destroyed pawn (Destroy Actor, Kill Z: V7.95) is gone: None, as in UE until a new one is spawned.
-    pure: (cx) => ({ result: Math.trunc(cx.num('index')) === 0 && !cx.world.beforePlayers && cx.world.tryActor({ ref: 'actor', id: 'player' }) ? { ref: 'actor', id: 'player' } : null }),
+    // It is the Player Controller's pawn (3D-9): the one it possesses, None after Unpossess.
+    pure: (cx) => {
+      const p = Math.trunc(cx.num('index')) === 0 && !cx.world.beforePlayers ? cx.world.controlledPawn() : null;
+      return { result: p ? { ref: 'actor', id: p.id } : null };
+    },
   },
 
   'flow.isValid': {

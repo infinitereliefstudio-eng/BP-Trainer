@@ -167,10 +167,18 @@ const COMPILE: Record<CompileCode, Explanation> = {
       'Ailleurs : demande au Character (Get Player Character, Cast To) ou écoute ce qu’il appelle (un Event Dispatcher).',
     ],
   },
+  pawnOnly: {
+    why: 'Event Possessed et Event Unpossessed appartiennent au Pawn : c’est le pion qu’un Controller prend (Possess) ou lâche (Unpossess) qui les reçoit.',
+    fixes: [
+      'Mets l’événement dans le Blueprint du pion (classe parente Pawn ou Character).',
+      'Dans le Player Controller : c’est lui qui appelle Possess et Unpossess, mets ce qui doit suivre juste après ces nœuds.',
+    ],
+  },
   characterNotPawn: {
     why: 'Dans UE, tout Character posé dans le niveau a un Character Movement : il tombe, saute et atterrit. Dans l’appli, seul le pion du joueur en a un pour l’instant : ce Blueprint, qui ne l’est dans aucun niveau, ne reçoit jamais cet événement.',
     fixes: [
       'Pour le joueur : choisis ce Blueprint comme Default Pawn Class (Project Settings › Maps & Modes, ou le GameMode du niveau).',
+      'Ou fais-le posséder par le Player Controller (Possess) : le Character possédé devient le pion du joueur et reçoit un Character Movement.',
       'Pour un autre personnage : un Pawn ou un Actor, qu’on déplace avec ses nœuds (Timeline, Set Actor Location).',
     ],
   },

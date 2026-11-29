@@ -155,8 +155,10 @@ export class LevelScene {
     this.pickable.length = 0;
     const lights: { x: number; y: number; h: number; color: string; intensity: number; radius: number }[] = [];
     const player = input.player && !input.player.hidden && !input.player.destroyed ? input.player : undefined;
-    const drawn = input.actors.filter((a) => (this.editor || !a.hidden) && !a.destroyed && !a.isPlayer);
+    // After Possess (3D-9), the default pawn let go is among the actors: drawn there, with its capsule.
+    const drawn = input.actors.filter((a) => (this.editor || !a.hidden) && !a.destroyed && a !== input.player);
     if (player) drawn.push(player);
+    const body = drawn.find((a) => a.isPlayer);
 
     for (const a of drawn) {
       for (const c of a.components) {
@@ -265,7 +267,7 @@ export class LevelScene {
 
     this.placeLights(this.mode === 'Lit' ? lights : [], input.focus);
     this.placeReferences(input.references ?? [], drawn);
-    this.placePlayer(player);
+    this.placePlayer(body);
     const sel = input.selectedId ? drawn.find((a) => a.id === input.selectedId) : undefined;
     const start = input.selectedId ? input.playerStarts?.find((p) => p.id === input.selectedId) : undefined;
     this.placeRing(sel ? { x: sel.x, y: sel.y, r: actorRadius(sel) + 14 } : start ? { x: start.x, y: start.y, r: PLAYER_RADIUS + 26 } : undefined);

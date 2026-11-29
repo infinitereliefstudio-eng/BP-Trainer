@@ -113,8 +113,20 @@ export interface WorldApi {
   readonly beforePlayers: boolean;
   /** The Player Starts of the level (actors of the native class PlayerStart). */
   playerStarts(): ActorRT[];
-  /** The player's pawn (3D-7: Add Movement Input and the Control Rotation only act on it, the one a controller has). */
+  /** The player's pawn: the one the Player Controller possesses, or the last one it let go (3D-9). */
   readonly player: ActorRT;
+  /**
+   * The pawn the Player Controller possesses now (3D-9): Get Controlled Pawn, Get Player Pawn, Get Controller. None
+   * after Unpossess or when the pawn is destroyed. Add Movement Input and the Control Rotation only act on it.
+   */
+  controlledPawn(): ActorRT | null;
+  /**
+   * Possess (3D-9), as UE's APlayerController::OnPossess: the pawn let go and the pawn taken, whose Event Unpossessed
+   * and Event Possessed the node then calls. None, or the pawn it has already: nothing to call.
+   */
+  possess(pawn: ActorRT | null): { unpossessed?: ActorRT; possessed?: ActorRT };
+  /** Unpossess (3D-9): the pawn let go, whose Event Unpossessed the node then calls; nothing if it had none. */
+  unpossess(): ActorRT | undefined;
   /** The Player Controller's Control Rotation, in degrees (3D-7). */
   controlRotation: { pitch: number; yaw: number; roll: number };
 }

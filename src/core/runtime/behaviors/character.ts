@@ -72,7 +72,7 @@ export const characterBehaviors: Record<string, Behavior> = {
   'character.getPlayerCharacter': {
     pure: (cx) => {
       if (Math.trunc(cx.num('index')) !== 0 || cx.world.beforePlayers) return { result: null };
-      const p = cx.world.tryActor({ ref: 'actor', id: 'player' });
+      const p = cx.world.controlledPawn();
       return { result: p?.character ? { ref: 'actor', id: p.id } : null };
     },
   },

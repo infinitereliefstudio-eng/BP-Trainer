@@ -91,7 +91,9 @@ export function renderWorld(c: CanvasRenderingContext2D, s: WorldScene, dpr: num
   if (s.viewport) drawViewportSelection(c, s);
   if (!s.playing && s.references?.length) drawReferences(c, s);
   if (!s.playing) for (const ps of s.playerStarts ?? []) drawPlayerStart(c, ps, cam.zoom, s.selectedId === ps.id);
-  if (player) drawPlayer(c, player);
+  // The capsule is the default pawn's (3D-9): a pawn possessed instead is drawn by its components alone.
+  const body = player?.isPlayer ? player : shown.find((a) => a.isPlayer && !a.destroyed);
+  if (body) drawPlayer(c, body);
   if (s.playing && s.debugLines?.length) drawDebugLines(c, s.debugLines, cam.zoom);
 }
 

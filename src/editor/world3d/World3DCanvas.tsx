@@ -106,7 +106,8 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
       // 3D-8: the pawn's Camera (Spring Arm, Control Rotation) when it has one, as UE; else the app's follow camera.
       const view = pawnView(sim);
       if (view) cam.view(view);
-      else cam.follow(sim.player.x, sim.player.y, dt, feetZ(sim.player));
+      // After Unpossess (3D-9) the view follows no pawn: it stays where it is (UE: the Player Controller is the view target).
+      else if (sim.possessed) cam.follow(sim.player.x, sim.player.y, dt, feetZ(sim.player));
       if (session.ejected && !free) {
         // Leave the pawn where the follow camera looks from, then move freely.
         free = new ViewCamera('Perspective');

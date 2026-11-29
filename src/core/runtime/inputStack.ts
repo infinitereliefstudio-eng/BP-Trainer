@@ -18,11 +18,11 @@ import type { ActorRT, RValue } from './world';
  * then the PlayerController, then the possessed pawn, which "gets last
  * dibs". Not shuffled by the actor order option: UE's stack order is fixed.
  */
-export function buildInputStack(actors: readonly ActorRT[], controller: ActorRT, player: ActorRT): ActorRT[] {
+export function buildInputStack(actors: readonly ActorRT[], controller: ActorRT, player: ActorRT | null): ActorRT[] {
   const listening = actors.filter((a) => a.receivesInput && !a.destroyed).reverse();
   const pc = controller.classId ? [controller] : [];
-  // A destroyed pawn (Destroy Actor, Kill Z: V7.95) hears nothing: the controller possesses nothing.
-  const pawn = player.classId && player.receivesInput && !player.destroyed ? [player] : [];
+  // The possessed pawn (3D-9): none after Unpossess. A destroyed pawn (Destroy Actor, Kill Z: V7.95) hears nothing either.
+  const pawn = player?.classId && player.receivesInput && !player.destroyed ? [player] : [];
   return [...listening, ...pc, ...pawn];
 }
 

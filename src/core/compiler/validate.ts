@@ -21,6 +21,7 @@ import { NOT_IN_WIDGET, WIDGET_ONLY, widgetVariable } from '../nodes/library/wid
 import { GAME_INSTANCE_ONLY, NOT_IN_GAME_INSTANCE } from '../nodes/library/gameInstance';
 import { NOT_IN_GAME_MODE } from '../nodes/library/gameMode';
 import { CHARACTER_ONLY } from '../nodes/library/character';
+import { PAWN_ONLY } from '../nodes/library/possession';
 import { interfaceMatch } from '../operations/interfaceOps';
 import { isPlayerPawnClass } from '../model/gameMode';
 import { functionGraph } from '../nodes/library/functions';
@@ -68,6 +69,7 @@ export type CompileCode =
   | 'gameInstanceOnly'
   | 'characterOnly'
   | 'characterNotPawn'
+  | 'pawnOnly'
   | 'notInGameMode';
 
 export interface CompileMessage {
@@ -207,6 +209,10 @@ function checkGraph(g: Graph, cls: BlueprintClass, ctx: NodeContext, out: Compil
         text: `${title} ne partira pas : dans l’appli, seul le pion du joueur (Default Pawn Class) marche, saute et retombe, et ${cls.name} ne l’est dans aucun niveau.`,
         ...at,
       });
+    }
+    // Event Possessed and Event Unpossessed are a Pawn's own events (3D-9).
+    if (PAWN_ONLY.has(n.def) && !selfIs(ctx, 'Pawn')) {
+      out.push({ severity: 'error', code: 'pawnOnly', text: `${title} n’existe que dans un Blueprint de classe parente Pawn ou Character.`, ...at });
     }
     if (GAME_INSTANCE_ONLY.has(n.def) && !selfIs(ctx, 'GameInstance')) {
       out.push({ severity: 'error', code: 'gameInstanceOnly', text: `${title} n’existe que dans un Blueprint de classe parente GameInstance.`, ...at });
@@ -416,5 +422,7 @@ function checkCustomEventNames(cls: BlueprintClass, out: CompileMessage[]): void
 
 /** Is this Blueprint, or one of its children, the player's pawn in a level (V7.97)? */
 function pawnOfSomeLevel(p: Project, cls: BlueprintClass): boolean {
+  // A Possess somewhere (3D-9): a Character placed in the level may become the player's pawn, and get its Character Movement.
+  if (p.classes.some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => n.def === 'controller.possess')))) return true;
   return p.classes.some((c) => lineage(p, c).some((l) => l.id === cls.id) && isPlayerPawnClass(p, c.id));
 }

@@ -54,7 +54,7 @@ export const GENERATOR_AT: At = [-250, -850];
 export const FUSES_AT: At[] = [
   [-680, -650],
   [-680, -900],
-  [-450, -950],
+  [-450, -910],
 ];
 /** The lamps of the dormitory. */
 export const LAMPS_AT: At[] = [
@@ -98,13 +98,19 @@ export function inLevel(p: Project, level: Level, fill: () => void): void {
 function wallRun(pb: ProjectBuilder, piece: { h: ClassBuilder; v: ClassBuilder }, a: At, b: At): void {
   const along = a[1] === b[1] ? 0 : 1;
   const len = Math.abs(b[along] - a[along]);
-  const n = Math.max(1, Math.ceil(len / 300));
+  // Pieces end to end, each stretched by its Scale to cover the run exactly (V7.99): no two pieces in the same
+  // place, whose faces would flicker in the 3D view.
+  const n = Math.max(1, Math.round(len / 300));
+  const size = len / n;
+  const from = Math.min(a[along], b[along]);
   for (let i = 0; i < n; i++) {
-    const t = n === 1 ? 0.5 : i / (n - 1);
-    const lo = Math.min(a[along], b[along]) + 150;
-    const hi = Math.max(a[along], b[along]) - 150;
-    const c = len <= 300 ? (a[along] + b[along]) / 2 : lo + (hi - lo) * t;
-    pb.place(along === 0 ? piece.h : piece.v, along === 0 ? c : a[0], along === 0 ? a[1] : c);
+    const c = from + size * (i + 0.5);
+    const id = pb.place(along === 0 ? piece.h : piece.v, along === 0 ? c : a[0], along === 0 ? a[1] : c);
+    if (Math.abs(size - 300) > 0.5) {
+      const placed = pb.project.levels.flatMap((l) => l.actors).find((x) => x.id === id)!;
+      if (along === 0) placed.scaleX = size / 300;
+      else placed.scaleY = size / 300;
+    }
   }
 }
 

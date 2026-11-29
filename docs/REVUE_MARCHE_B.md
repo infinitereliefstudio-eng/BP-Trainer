@@ -1,6 +1,6 @@
 # Revue de la marche B (la hauteur dans la logique), V7.92 à V7.96 (28 novembre 2026)
 
-Demandée par Tristan le 28 novembre à 22 h 59 (« Passons a la revue de ce qui a été fait »), en redonnant l'accès en écriture. Revue de la phase 4 de la [feuille de route](FEUILLE_DE_ROUTE_3D_UI.md) : 3D-3 (V7.92, V7.93), 3D-4 (V7.94), 3D-5 (V7.95, V7.96). Tristan n'a encore rien essayé sur son téléphone depuis la V7.80. **Rien n'est lancé** : attendre ses réponses et son feu vert.
+Demandée par Tristan le 28 novembre à 22 h 59 (« Passons a la revue de ce qui a été fait »), en redonnant l'accès en écriture. Revue de la phase 4 de la [feuille de route](FEUILLE_DE_ROUTE_3D_UI.md) : 3D-3 (V7.92, V7.93), 3D-4 (V7.94), 3D-5 (V7.95, V7.96). Tristan n'a encore rien essayé sur son téléphone depuis la V7.80. **Réponses de Tristan (29 nov., 11 h 01)** : recommandations prises pour les questions 1 et 2 ; pour la 3, les valeurs d'UE et les leçons adaptées ; et vérifier que toutes les leçons intègrent bien la 3D. **Fait** : V7.97 (lot 1, et T1), V7.98 (lot 2), V7.99 (les étapes en 3D), voir HANDOFF.md.
 
 État de départ : lint, types et build sans erreur, **2 299 tests**, smoke test sans erreur (`errors []`). Chaque constat a été reproduit par un test jetable (non versionné), se lit dans le code, ou s'appuie sur les sources citées en bas. Ce que le BACKLOG note déjà (« Aller plus loin après 3D-5 » : Player Start avec Z, base qui tourne, Sweep, Hit Component du Floor, Restart Player…) n'est pas repris ici.
 

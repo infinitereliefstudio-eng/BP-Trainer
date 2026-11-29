@@ -12,6 +12,7 @@ import { addClass } from '../operations/projectOps';
 import { addLevel } from '../operations/levelAssetOps';
 import type { PinType } from '../types/pins';
 import { ZONE_HEIGHT } from '../model/heights';
+import { LESSON_MESH_HEIGHTS } from './meshHeights';
 import type { Value } from '../types/values';
 
 export class ClassBuilder {
@@ -46,6 +47,9 @@ export class ClassBuilder {
       const sizeZ = props.sizeZ ?? ZONE_HEIGHT;
       props = { sizeZ, z: sizeZ / 2, ...props };
     }
+    // A lesson's plate, small object or badge (V7.99): the height it has in the lesson, for the 3D.
+    const height = kind === 'StaticMesh' && props.sizeZ === undefined ? LESSON_MESH_HEIGHTS[`${this.cls.name}.${name}`] : undefined;
+    if (height) props = { ...height, ...props };
     updateComponentProps(this.cls, c.id, props);
     return c.id;
   }

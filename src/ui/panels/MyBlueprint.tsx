@@ -23,7 +23,7 @@ interface Props {
   onOpenDetails: () => void;
 }
 
-const ADDABLE: ComponentKind[] = ['StaticMesh', 'PointLight', 'BoxCollision', 'TextRender', 'Widget', 'Scene'];
+const ADDABLE: ComponentKind[] = ['StaticMesh', 'PointLight', 'BoxCollision', 'TextRender', 'Widget', 'SpringArm', 'Camera', 'Scene'];
 
 /** The text typed in the search field of the panel a row belongs to: a row that does not match is not shown. */
 const Search = createContext('');

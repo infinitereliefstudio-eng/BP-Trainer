@@ -18,6 +18,8 @@ const DEG = Math.PI / 180;
 export class FollowCamera {
   /** A narrow field of view: a phone in landscape is wide, and a wide angle would bend the edges of the level. */
   readonly three = new PerspectiveCamera(34, 1, 10, 40000);
+  /** It shows a pawn's Camera (3D-8), not its own follow view. */
+  private viewing = false;
   /** Distance from the point looked at, in cm. */
   distance = 1700;
   /** The point looked at (level X, level Y), and its height: the player's feet (V7.95: a Character climbs and falls). */
@@ -64,8 +66,34 @@ export class FollowCamera {
     this.place();
   }
 
+  /**
+   * Show what the pawn's Camera sees (3D-8): its place and rotation, its horizontal Field Of View (UE's) turned into
+   * three.js's vertical one. The next follow() starts from there again, smoothly.
+   */
+  view(v: { x: number; y: number; z: number; yaw: number; pitch: number; fov: number }): void {
+    const vfov = 2 * Math.atan(Math.tan((v.fov * DEG) / 2) / this.three.aspect);
+    if (Math.abs(this.three.fov - vfov / DEG) > 1e-3) {
+      this.three.fov = vfov / DEG;
+      this.three.updateProjectionMatrix();
+    }
+    const cp = Math.cos(v.pitch * DEG);
+    this.three.position.set(v.x, v.z, v.y);
+    this.three.lookAt(v.x + cp * Math.cos(v.yaw * DEG), v.z + Math.sin(v.pitch * DEG), v.y + cp * Math.sin(v.yaw * DEG));
+    this.three.updateMatrixWorld();
+    this.target.x = v.x;
+    this.target.y = v.y;
+    this.h = v.z;
+    this.viewing = true;
+  }
+
   /** Put the three.js camera where `target` and `distance` say. */
   place(): void {
+    // Back from a pawn's Camera: the follow camera's own Field Of View again.
+    if (this.viewing) {
+      this.viewing = false;
+      this.three.fov = 34;
+      this.three.updateProjectionMatrix();
+    }
     const p = PITCH * DEG;
     // Look a little ahead of the player (towards the top of the screen), where he is going more often than not.
     const ahead = this.distance * 0.06;

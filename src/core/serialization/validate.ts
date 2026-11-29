@@ -22,7 +22,7 @@ export class ProjectFileError extends Error {
 }
 
 const GRAPH_KINDS = ['event', 'function', 'construction'];
-const COMPONENT_KINDS = ['Scene', 'StaticMesh', 'PointLight', 'BoxCollision', 'TextRender', 'Widget', 'ActorComponent'];
+const COMPONENT_KINDS = ['Scene', 'StaticMesh', 'PointLight', 'BoxCollision', 'TextRender', 'Widget', 'ActorComponent', 'SpringArm', 'Camera'];
 const KEYS = ['E', 'F', 'SpaceBar', 'Gamepad_Left2D', 'Mouse2D'];
 const VALUE_TYPES = ['Bool', 'Axis1D', 'Axis2D'];
 const TRIGGERS = ['Down', 'Pressed', 'Released', 'Hold'];

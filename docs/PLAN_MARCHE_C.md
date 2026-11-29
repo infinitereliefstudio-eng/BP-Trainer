@@ -48,4 +48,5 @@ Ordre de grandeur : **5 versions**, plus la revue. Chaque version laisse l'appli
 | --- | --- | --- |
 | V8.0 | 3D-6, Input Actions en Axis1D et Axis2D, le joystick et le glisser, Negate et Swizzle | **fait** (29 nov.) |
 | V8.1 | 3D-7, Add Movement Input, Control Rotation, Get Forward / Right Vector, Orient Rotation to Movement, Use Controller Rotation Yaw | **fait** (29 nov.) ; Floating Pawn Movement et Set Control Rotation reportés |
-| | 3D-8, Spring Arm et Camera, projet Third Person | à faire, sur son feu vert (pause pour ses essais) |
+| V8.2 | 3D-8, Spring Arm et Camera, la vue de Play depuis la Camera du pion, projet Third Person | **fait** (29 nov., lancée à 15 h 15) ; icône de caméra dans les vues : pas encore |
+| | 3D-9, Possess et Unpossess | à faire, sur son feu vert |

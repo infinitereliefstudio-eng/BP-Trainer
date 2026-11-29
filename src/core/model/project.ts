@@ -113,6 +113,10 @@ export function spawnPins(cls: BlueprintClass): Variable[] {
 
 export type ComponentKind =
   | 'Scene'
+  /** UE's Spring Arm Component (3D-8, V8.2): holds its child (the Camera) Target Arm Length behind it, pulled in by a wall. */
+  | 'SpringArm'
+  /** UE's Camera Component (3D-8, V8.2): Play shows what the player's pawn's Camera sees. */
+  | 'Camera'
   | 'StaticMesh'
   | 'PointLight'
   | 'BoxCollision'
@@ -189,6 +193,14 @@ export interface ComponentProps {
    */
   z?: number;
   sizeZ?: number;
+  /** Spring Arm (3D-8, format 22): its length, cm (UE: 300). */
+  targetArmLength?: number;
+  /** Spring Arm or Camera (3D-8): takes the Control Rotation instead of its parent's (UE: off). */
+  usePawnControlRotation?: boolean;
+  /** Spring Arm (3D-8): pulled in by what blocks the Camera channel between it and its camera (UE: on). */
+  doCollisionTest?: boolean;
+  /** Camera (3D-8): Field Of View, horizontal, degrees (UE: 90). */
+  fieldOfView?: number;
 }
 
 /**
@@ -576,7 +588,7 @@ export interface Project {
   updatedAt: number;
 }
 
-export const PROJECT_FORMAT = 21;
+export const PROJECT_FORMAT = 22;
 
 const DEFAULT_PROPS: Record<ComponentKind, Partial<ComponentProps>> = {
   Scene: {},
@@ -587,6 +599,9 @@ const DEFAULT_PROPS: Record<ComponentKind, Partial<ComponentProps>> = {
   // UE's default Draw Size: 500 × 500.
   Widget: { sizeX: 500, sizeY: 500 },
   ActorComponent: {},
+  // UE's defaults (3D-8): a 300 cm arm that tests collisions; a camera of 90°.
+  SpringArm: { targetArmLength: 300, doCollisionTest: true, usePawnControlRotation: false },
+  Camera: { fieldOfView: 90, usePawnControlRotation: false },
 };
 
 export function componentDefaults(kind: ComponentKind): ComponentProps {
@@ -645,6 +660,8 @@ export const COMPONENT_CLASS: Record<ComponentKind, string> = {
   TextRender: 'TextRenderComponent',
   Widget: 'WidgetComponent',
   ActorComponent: 'ActorComponent',
+  SpringArm: 'SpringArmComponent',
+  Camera: 'CameraComponent',
 };
 
 export const COMPONENT_LABEL: Record<ComponentKind, string> = {
@@ -655,6 +672,8 @@ export const COMPONENT_LABEL: Record<ComponentKind, string> = {
   TextRender: 'Text Render',
   Widget: 'Widget',
   ActorComponent: 'Actor Component',
+  SpringArm: 'Spring Arm',
+  Camera: 'Camera',
 };
 
 // ---------------------------------------------------------------- factories

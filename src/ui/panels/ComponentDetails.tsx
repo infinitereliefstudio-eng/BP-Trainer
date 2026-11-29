@@ -109,6 +109,48 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
         </Group>
       )}
 
+      {/* 3D-8: UE's Spring Arm (Camera) and Camera (Camera Settings, Camera Options) categories. */}
+      {c.kind === 'SpringArm' && (
+        <Group title="Camera">
+          <Field label="Target Arm Length">
+            <NumberField value={p.targetArmLength ?? 300} unit="cm" onCommit={(n) => set({ targetArmLength: Math.max(0, n) })} />
+          </Field>
+          <Field label="Do Collision Test">
+            <Check checked={p.doCollisionTest !== false} onChange={(doCollisionTest) => set({ doCollisionTest })} />
+          </Field>
+        </Group>
+      )}
+      {(c.kind === 'SpringArm' || c.kind === 'Camera') && (
+        <Group title={c.kind === 'Camera' ? 'Camera Options' : 'Camera Settings'}>
+          <Field label="Use Pawn Control Rotation">
+            <Check checked={!!p.usePawnControlRotation} onChange={(usePawnControlRotation) => set({ usePawnControlRotation })} />
+          </Field>
+        </Group>
+      )}
+      {c.kind === 'Camera' && (
+        <Group title="Camera Settings">
+          <Field label="Field Of View">
+            <NumberField value={p.fieldOfView ?? 90} unit="°" onCommit={(n) => set({ fieldOfView: Math.min(170, Math.max(5, n)) })} />
+          </Field>
+        </Group>
+      )}
+      {(c.kind === 'SpringArm' || c.kind === 'Camera') && (
+        <AppHelp>
+          {c.kind === 'SpringArm' ? (
+            <p>
+              Le <b>Spring Arm</b> tient son enfant (la Camera) à Target Arm Length derrière lui. Avec Use Pawn Control Rotation, il tourne avec la Control
+              Rotation (Add Controller Yaw / Pitch Input) : la caméra tourne autour du personnage. Do Collision Test le raccourcit quand un mur se met entre
+              les deux.
+            </p>
+          ) : (
+            <p>
+              En Play (vue 3D), l’écran montre ce que voit la première <b>Camera</b> du pion du joueur, comme dans UE. Attache-la à un Spring Arm pour une vue à
+              la troisième personne ; sans Spring Arm, avec Use Pawn Control Rotation, c’est une vue à la première personne. Un pion sans Camera garde la
+              caméra suiveuse de l’appli.
+            </p>
+          )}
+        </AppHelp>
+      )}
       {c.kind === 'PointLight' && (
         <Group title="Light">
           <Field label="Visible">

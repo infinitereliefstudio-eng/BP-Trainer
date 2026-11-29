@@ -2350,6 +2350,37 @@ async def main():
         await page.wait_for_timeout(900)
         await page.locator('.tb.stop').tap()
         await page.wait_for_timeout(300)
+        # 3D-8 (V8.2): Mes projets › Third Person, played in 3D: the view is the FollowCamera, behind the Character;
+        # the right half of the screen is the look pad; a drag turns the Control Rotation.
+        await page.locator('button[aria-label="Accueil"]').tap()
+        await page.wait_for_timeout(300)
+        await go_page(page, 'create', 'projects')
+        await page.locator('.projects-btn', has_text='Third Person').tap()
+        await page.wait_for_timeout(300)
+        await page.locator('.dialog .btn.primary', has_text='Créer').tap()
+        await page.wait_for_timeout(800)
+        if await page.locator('.doc-tab.level').count():
+            await page.locator('.doc-tab.level').tap()
+        await page.locator('.tb.play').tap()
+        await page.wait_for_timeout(1200)
+        if not await page.locator('.look-pad').count():
+            errs.append('Third Person : pas de pavé de regard à droite de l’écran')
+        else:
+            box = await page.locator('.look-pad').bounding_box()
+            cdp = await page.context.new_cdp_session(page)
+            x0, y0 = box['x'] + box['width'] * 0.5, box['y'] + box['height'] * 0.5
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
+            for i in range(1, 11):
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x0 + i * 15, 'y': y0}]})
+                await page.wait_for_timeout(30)
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            await page.wait_for_timeout(300)
+            yaw = await page.evaluate('() => window.bp3d && window.bp3d.controlRotation().yaw')
+            if yaw is None or not yaw > 5:
+                errs.append(f'Third Person : le glisser ne tourne pas la Control Rotation ({yaw})')
+        await shot('133_third_person_3d')
+        await page.locator('.tb.stop').tap()
+        await page.wait_for_timeout(300)
         await page.locator('button[aria-label="Accueil"]').tap()
         await page.wait_for_timeout(300)
         await open_step(page, 'Le vide', first=True)

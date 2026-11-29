@@ -6,6 +6,7 @@
  * the project `main`. The others are `project:sandbox:<id>`. Every key starts
  * with `project:`, so the full backup carries them all.
  */
+import { createThirdPersonProject } from '@core/templates/thirdPersonProject';
 import { newId } from '@core/model/ids';
 import type { Project } from '@core/model/project';
 import { checkProjectName, copyName, type ProjectSummary, summarizeProjectText, uniqueName } from '@core/projects/list';
@@ -60,9 +61,9 @@ async function saveNew(project: Project): Promise<string> {
   return id;
 }
 
-/** A new project from the starter project. Returns its id. */
-export async function createProject(name: string): Promise<string> {
-  const project = createStarterProject();
+/** A new project from the starter project, or from the Third Person template (3D-8). Returns its id. */
+export async function createProject(name: string, template: 'starter' | 'thirdPerson' = 'starter'): Promise<string> {
+  const project = template === 'thirdPerson' ? createThirdPersonProject(name) : createStarterProject();
   project.name = name;
   return saveNew(project);
 }

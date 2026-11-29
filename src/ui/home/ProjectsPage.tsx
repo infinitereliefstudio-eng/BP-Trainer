@@ -26,7 +26,14 @@ interface Props {
   onOpen: (id: string) => void;
 }
 
-type Ask = { kind: 'new'; initial: string } | { kind: 'rename'; entry: ProjectEntry } | { kind: 'delete'; entry: ProjectEntry };
+/** « Third Person », or « Third Person 2 »… if taken. */
+const uniqueThirdPerson = (list: { name: string }[]) => {
+  let n = 'Third Person';
+  for (let i = 2; list.some((e) => e.name === n); i++) n = `Third Person ${i}`;
+  return n;
+};
+
+type Ask = { kind: 'new'; initial: string; template?: 'starter' | 'thirdPerson' } | { kind: 'rename'; entry: ProjectEntry } | { kind: 'delete'; entry: ProjectEntry };
 
 const when = (t: number) =>
   t ? new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', ' à') : 'date inconnue';
@@ -87,6 +94,14 @@ export function ProjectsPage({ lastId, onOpen }: Props) {
         <button class="btn primary projects-btn" disabled={!list} onClick={() => list && setAsk({ kind: 'new', initial: nextProjectName(list) })}>
           Nouveau projet
         </button>
+        <button
+          class="btn projects-btn"
+          disabled={!list}
+          title="Comme New Project › Games › Third Person dans UE : un Character avec Spring Arm et Camera, bouger, regarder, sauter"
+          onClick={() => list && setAsk({ kind: 'new', initial: uniqueThirdPerson(list), template: 'thirdPerson' })}
+        >
+          Third Person
+        </button>
         <button class="btn projects-btn" disabled={!list} onClick={importOne}>
           Importer un fichier
         </button>
@@ -146,7 +161,7 @@ export function ProjectsPage({ lastId, onOpen }: Props) {
               list.map((e) => e.name),
             );
             if ('error' in checked) return checked.error;
-            createProject(checked.name).then(onOpen, report);
+            createProject(checked.name, ask.template).then(onOpen, report);
             return null;
           }}
           onClose={() => setAsk(null)}

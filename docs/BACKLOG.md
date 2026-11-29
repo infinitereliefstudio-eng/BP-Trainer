@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 29 novembre 2026, après la V8.1)
+## Reprise par un autre agent (à jour le 29 novembre 2026, après la V8.2)
+
+**29 novembre, 15 h 15 : 3D-8 faite** (V8.2, Spring Arm, Camera, projet Third Person dans Mes projets). **Rien n'est en cours.** Ensuite : 3D-9 (Possess et Unpossess), sur son feu vert. Petit reste de 3D-8 : dessiner le Spring Arm et la Camera dans le Viewport du Blueprint et l'éditeur de niveau.
 
 **29 novembre après-midi : marche C commencée** ([PLAN_MARCHE_C.md](PLAN_MARCHE_C.md)) : 3D-6 (V8.0, Input Actions en Axis1D et Axis2D) et 3D-7 (V8.1, Add Movement Input et Control Rotation) sont faites et poussées. **Pause pour les essais de Tristan** (aucun depuis la V7.80). Ensuite : 3D-8 (Spring Arm et Camera), sur son feu vert. Reportés par 3D-7, à proposer avec 3D-8 ou 3D-9 : **Floating Pawn Movement** (un Pawn déplacé par Add Movement Input), **Set Control Rotation**, Get Control Rotation sur un Controller. **Pitch et Roll** : au BACKLOG (choix de Tristan, question 3 du plan).
 

@@ -10,6 +10,7 @@ Ce fichier suffit pour reprendre le travail sans l'historique des conversations.
 
 ### Où on en est
 
+- **29 novembre, 15 h 15 : 3D-8 lancée** (« Tu peux lancer la suite ») **et faite** (V8.2) : Spring Arm, Camera, la vue de Play depuis la Camera du pion, le projet Third Person. Prochaine étape : 3D-9 (Possess et Unpossess), sur son feu vert ; ses essais depuis la V7.80 restent à faire.
 - **29 novembre, après-midi : 3D-6 et 3D-7 faites** (V8.0 et V8.1, voir leurs sections), d'affilée comme Tristan l'a choisi ; **pause pour ses essais**. Ensuite : 3D-8 (Spring Arm et Camera, la vue de Play qui suit la Control Rotation, le projet « Third Person »), sur son feu vert.
 - **29 novembre, 12 h 37 : marche C demandée** (« Passe a c ») : plan écrit, [PLAN_MARCHE_C.md](PLAN_MARCHE_C.md) (3D-6 Axis2D, 3D-7 mouvement par le graphe et Control Rotation, 3D-8 Spring Arm et Camera, 3D-9 Possess, 3D-10 étapes ; quatre questions). **Rien n'est codé** : attendre ses réponses.
 - **29 novembre, 11 h 01 : corrections de la revue de la marche B lancées et faites** (« Ok pour 1 et 2, pour 3 on va faire comme dans une et adapter les leçons, il faut aussi faire attention qu'avec l'ajout de la 3d, toutes les leçons l'intègre correctement ») : **V7.97** (composants hérités d'un Character, Hit d'un Character, Character non joueur, fiche du template), **V7.98** (Box Collision neuve comme dans UE, zones des leçons écrites, note sur le pivot, textes) et **V7.99** (les 158 étapes vérifiées en 3D, hauteurs des plaques et petits objets, murs du Réveil). Tout est poussé. À la reprise : ses essais sur téléphone (aucun depuis la V7.80, soit 19 versions), puis la **marche C** de la 3D, sur son feu vert.
@@ -1777,6 +1778,15 @@ Marche C ([PLAN_MARCHE_C.md](PLAN_MARCHE_C.md)), lancée le 29 nov. à 12 h 37 (
 - **Control Rotation** : celle du Player Controller, prise au pion quand il est placé (Possess). **Rotation** d'un pion déplacé par son graphe : **Use Controller Rotation Yaw** (Class Defaults › Pawn, `cls.useControllerRotationYaw`, défaut d'UE : coché) lui donne le Yaw de la Control Rotation ; sinon **Orient Rotation to Movement** (Details de CharacterMovement, défaut d'UE : décoché) le tourne vers où il va à sa **Rotation Rate (Yaw)** (360 °/s). Le pion déplacé par l'appli se tourne toujours vers le joystick.
 - **Ce qui se voit** : rien dans les étapes existantes. La caméra de Play ne suit pas encore la Control Rotation : c'est 3D-8 (Spring Arm et Camera).
 - Tests : `tests/pawnControl.test.ts` (le graphe du template : marcher, tourner de 90° par IA_Look puis marcher selon la caméra, Pitch borné, Orient Rotation to Movement, un Pawn sans composant immobile, le mouvement de l'appli gardé, format 21).
+
+## V8.2 (2026-11-29) : 3D-8, Spring Arm et Camera, le projet Third Person
+
+Lancée par Tristan le 29 nov. à 15 h 15 (« Tu peux lancer la suite »), sans retour d'essai sur téléphone depuis la V7.80.
+
+- **Composants** (format 22) : **Spring Arm** (Target Arm Length 300, Do Collision Test, Use Pawn Control Rotation) et **Camera** (Field Of View 90, Use Pawn Control Rotation), dans + Add, avec leurs Details dans les catégories d'UE. Ils ne se dessinent pas encore dans les vues (pas d'icône de caméra).
+- **La vue de Play en 3D** (`core/runtime/pawnCamera.ts`, `pawnView`, sans DOM) : la première Camera du pion du joueur ; sur un Spring Arm, au bout du bras, le long de la Control Rotation (ou de la rotation du bras), raccourci par ce qui bloque le canal Camera (Probe Size 12) ; sans Spring Arm, la Camera elle-même (Use Pawn Control Rotation : vue à la première personne). Le Field Of View horizontal d'UE devient le vertical de three.js (`FollowCamera.view`). **Un pion sans Camera garde la caméra suiveuse** (question 2 du plan) : les 158 étapes ne changent pas. Le bouton « Dessus » garde la vue de dessus.
+- **Projet « Third Person »** (Créer › Mes projets, bouton « Third Person », `core/templates/thirdPersonProject.ts`) : BP_ThirdPersonCharacter monté comme le template d'UE (CameraBoom 400 cm avec Use Pawn Control Rotation, FollowCamera ; IA_Move, IA_Look avec Negate Y, IA_Jump ; Add Movement Input selon la Control Rotation, Add Controller Yaw / Pitch Input, Jump / Stop Jumping ; Orient Rotation to Movement, Rotation Rate 500, Max Walk Speed 500, Jump Z Velocity 700, Air Control 0,35, Use Controller Rotation Yaw décoché), un petit parcours de blocs et un mur qui rapproche la caméra.
+- Tests : `tests/pawnCamera.test.ts`. Smoke : `133_third_person_3d` (le projet joué en 3D, un glisser sur le pavé de droite tourne la Control Rotation).
 
 ## Méthode de travail
 

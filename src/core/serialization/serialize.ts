@@ -198,6 +198,10 @@ function migrate(p: Project, from: number): Project {
     // a Pawn's movement settings. Nothing to convert: the number keeps an older app from losing them.
     cur = 21;
   }
+  if (cur === 21) {
+    // v22 (3D-8, V8.2): Spring Arm and Camera components. Nothing to convert.
+    cur = 22;
+  }
   p.format = cur;
   return p;
 }

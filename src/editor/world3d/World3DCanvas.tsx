@@ -17,6 +17,7 @@ import { Raycaster, Vector2 } from 'three';
 import type { PlaySession } from '../world/playSession';
 import { GestureController, type GestureHost } from '../gestures';
 import { FollowCamera } from './followCamera';
+import { pawnView } from '@core/runtime/pawnCamera';
 import { WIDGET_HEIGHT } from './heights';
 import { LevelScene } from './levelScene';
 import { dropRenderer, makeRenderer } from './renderer';
@@ -74,6 +75,8 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
         },
         // The player's place (V7.95: a Character's Location Z goes up when it jumps).
         player: () => ({ x: sim.player.x, y: sim.player.y, z: sim.player.z }),
+        // The Control Rotation (3D-8: a drag on the look pad turns it).
+        controlRotation: () => ({ ...sim.controlRotation }),
       };
     }
 
@@ -100,7 +103,10 @@ export function World3DCanvas({ session, onUnavailable, onFps }: Props) {
       dirty = false;
       const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
       last = t;
-      cam.follow(sim.player.x, sim.player.y, dt, feetZ(sim.player));
+      // 3D-8: the pawn's Camera (Spring Arm, Control Rotation) when it has one, as UE; else the app's follow camera.
+      const view = pawnView(sim);
+      if (view) cam.view(view);
+      else cam.follow(sim.player.x, sim.player.y, dt, feetZ(sim.player));
       if (session.ejected && !free) {
         // Leave the pawn where the follow camera looks from, then move freely.
         free = new ViewCamera('Perspective');

@@ -142,6 +142,8 @@ const DEFAULT_COMPONENT_NAME: Record<ComponentKind, string> = {
   TextRender: 'TextRender',
   Widget: 'Widget',
   ActorComponent: 'ActorComponent',
+  SpringArm: 'SpringArm',
+  Camera: 'Camera',
 };
 
 export function addComponent(cls: BlueprintClass, kind: ComponentKind): Component {

@@ -97,12 +97,13 @@ export const VARIABLE_CATEGORIES: PinCategory[] = [
 ];
 
 /** Engine structures the app knows, with their UE display names. Project structures go by their own name. */
-export type StructName = 'TimerHandle' | 'LinearColor' | 'RandomStream' | 'Transform';
+export type StructName = 'TimerHandle' | 'LinearColor' | 'RandomStream' | 'Transform' | 'Vector2D';
 export const STRUCT_LABEL: Record<StructName, string> = {
   TimerHandle: 'Timer Handle',
   LinearColor: 'Linear Color',
   RandomStream: 'Random Stream',
   Transform: 'Transform',
+  Vector2D: 'Vector 2D',
 };
 
 function baseLabel(t: PinType): string {

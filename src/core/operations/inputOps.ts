@@ -4,7 +4,7 @@
  * renaming an asset keeps them, as UE keeps asset references.
  */
 import { newId } from '../model/ids';
-import { type InputAction, type InputMapping, type KeyName, type MappingContext, type Project, uniqueName } from '../model/project';
+import { type InputAction, type InputMapping, type InputValueType, type KeyName, type MappingContext, type Project, uniqueName } from '../model/project';
 import { validateName } from './classOps';
 import { takenNames } from './enumOps';
 import type { OpResult } from './graphOps';
@@ -67,6 +67,17 @@ export function setTriggerWhenPaused(p: Project, id: string, on: boolean): OpRes
   if (!a) return { ok: false, reason: 'Input Action introuvable.' };
   if (on) a.triggerWhenPaused = true;
   else delete a.triggerWhenPaused;
+  return { ok: true, value: undefined };
+}
+
+/**
+ * Value Type of an Input Action (3D-6, V8.0). As in UE, the events already placed keep their links: an Action Value
+ * pin of the old type now linked to a pin of another type is reported by Compile.
+ */
+export function setInputValueType(p: Project, id: string, valueType: InputValueType): OpResult {
+  const a = findInputAction(p, id);
+  if (!a) return { ok: false, reason: 'Input Action introuvable.' };
+  a.valueType = valueType;
   return { ok: true, value: undefined };
 }
 

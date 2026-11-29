@@ -1,6 +1,6 @@
 # Marche C : le personnage et la caméra d'UE (plan, 29 novembre 2026)
 
-Demandée par Tristan le 29 novembre à 12 h 37 (« Passe a c »), après la marche B et sa revue (V7.92 à V7.99). Phase 5 de la [feuille de route](FEUILLE_DE_ROUTE_3D_UI.md), annoncée dans [ANALYSE_3D.md](ANALYSE_3D.md) § 3.3 : « la marche qui rapproche le plus de ce que Tristan trouvera dans UE (le modèle Third Person), et la plus chère ». **Rien n'est codé** tant que Tristan n'a pas tranché les questions du § 4.
+Demandée par Tristan le 29 novembre à 12 h 37 (« Passe a c »), après la marche B et sa revue (V7.92 à V7.99). Phase 5 de la [feuille de route](FEUILLE_DE_ROUTE_3D_UI.md), annoncée dans [ANALYSE_3D.md](ANALYSE_3D.md) § 3.3 : « la marche qui rapproche le plus de ce que Tristan trouvera dans UE (le modèle Third Person), et la plus chère ». **Réponses de Tristan (29 nov.)** : les quatre recommandations (1a mouvement de l'appli gardé pour les pions sans Add Movement Input, 2a caméra suiveuse pour un pion sans Camera, 3a Pitch et Roll au BACKLOG, 4a 3D-6 et 3D-7 d'affilée puis pause).
 
 ## 1. Ce qui manque aujourd'hui pour refaire le template Third Person
 
@@ -41,3 +41,11 @@ Ordre de grandeur : **5 versions**, plus la revue. Chaque version laisse l'appli
 2. **La caméra d'un pion sans Camera** : (a) *recommandé* : la caméra suiveuse de l'appli (en ambre), comme aujourd'hui ; (b) comme dans UE, la vue part des yeux du pion (une vue à la première personne), pour toutes les anciennes étapes.
 3. **Pitch et Roll** (acteurs penchés, boîtes de collision orientées en 3D) : (a) *recommandé* : au BACKLOG, aucune étape n'en a besoin pour l'instant et c'est le calcul le plus lourd ; (b) dans la marche C.
 4. **Le rythme** : (a) *recommandé* : 3D-6 puis 3D-7 d'affilée (rien ne change à l'écran avant 3D-8), puis pause pour tes essais ; (b) une version à la fois, avec ton feu vert à chaque fois.
+
+## 5. Avancement
+
+| Version | Étape | État |
+| --- | --- | --- |
+| V8.0 | 3D-6, Input Actions en Axis1D et Axis2D, le joystick et le glisser, Negate et Swizzle | **fait** (29 nov.) |
+| V8.1 | 3D-7, Add Movement Input, Control Rotation, Get Forward / Right Vector, Orient Rotation to Movement, Use Controller Rotation Yaw | **fait** (29 nov.) ; Floating Pawn Movement et Set Control Rotation reportés |
+| | 3D-8, Spring Arm et Camera, projet Third Person | à faire, sur son feu vert (pause pour ses essais) |

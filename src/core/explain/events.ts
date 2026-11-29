@@ -10,7 +10,7 @@ import { collisionBlocks, collisionQueries } from '../types/enums';
 import { type DiagnoseCx, type DiagnosisStep, secs, stepAt, times, whyNot } from './diagnose';
 import { delegateSource, findNodes, titleOf, type Site } from './where';
 
-const KEY_NAMES: Record<string, string> = { E: 'E', F: 'F', SpaceBar: 'Espace' };
+const KEY_NAMES: Record<string, string> = { E: 'E', F: 'F', SpaceBar: 'Espace', Gamepad_Left2D: 'joystick', Mouse2D: 'glisser à droite' };
 
 /** A key or an action that reached nothing because the input mode was UI Only; said differently when it came from the level before (V7.73). */
 function uiOnlyWhy(cx: DiagnoseCx, what: string): string {

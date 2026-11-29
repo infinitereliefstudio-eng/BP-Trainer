@@ -26,7 +26,7 @@ import { contextFor } from '../nodes/registry';
 import type { Graph, KeyName, Project } from '../model/project';
 import type { Lesson, LessonCard } from './types';
 
-const KEY_LABEL: Record<KeyName, string> = { E: 'E', F: 'F', SpaceBar: 'Espace' };
+const KEY_LABEL: Record<KeyName, string> = { E: 'E', F: 'F', SpaceBar: 'Espace', Gamepad_Left2D: 'le joystick', Mouse2D: 'le glisser à droite' };
 
 /** The card that says how the project's input is set up, from its own actions. */
 function inputCard(p: Project, keys: Iterable<KeyName>, names: Partial<Record<KeyName, string>>): LessonCard {
@@ -47,7 +47,7 @@ export const PLAYER_CONTEXT = 'IMC_Joueur';
 export const PLAYER_CONTROLLER = 'BP_PlayerController';
 
 /** The Input Action of each key, unless a lesson names its own (`IA_Annuler` for F…). */
-export const DEFAULT_ACTIONS: Record<KeyName, string> = { E: 'IA_Interagir', F: 'IA_Utiliser', SpaceBar: 'IA_Sauter' };
+export const DEFAULT_ACTIONS: Record<KeyName, string> = { E: 'IA_Interagir', F: 'IA_Utiliser', SpaceBar: 'IA_Sauter', Gamepad_Left2D: 'IA_Move', Mouse2D: 'IA_Look' };
 
 const KEY_PIN: Record<string, string> = { pressed: 'started', released: 'completed' };
 const ACTION_PIN: Record<string, string> = { started: 'pressed', completed: 'released' };

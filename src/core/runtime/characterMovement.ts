@@ -84,7 +84,12 @@ function baseSpot(actors: ActorRT[], base: NonNullable<CharacterRT['base']>): { 
 export const canJump = (c: CharacterRT): boolean => !c.falling && c.jumpCount < 1;
 
 /** One frame of the Character's movement. `floor`: the level's Floor, absent when it was deleted. */
-export function moveCharacter(p: ActorRT, input: { x: number; y: number }, actors: ActorRT[], dt: number, floor?: ActorRT): CharacterMoveResult {
+/**
+ * `faceInput`: the app's movement (a pawn whose graph has no Add Movement Input) turns it toward the joystick at once;
+ * a move asked by the graph (3D-7) leaves the rotation to the Simulation (Use Controller Rotation Yaw, Orient Rotation to
+ * Movement).
+ */
+export function moveCharacter(p: ActorRT, input: { x: number; y: number }, actors: ActorRT[], dt: number, floor?: ActorRT, faceInput = true): CharacterMoveResult {
   const c = p.character!;
   const out: CharacterMoveResult = { hits: [], jumped: false };
   const meshes = blockingMeshes(actors, p);
@@ -136,7 +141,7 @@ export function moveCharacter(p: ActorRT, input: { x: number; y: number }, actor
       c.vy *= cap / speed;
     }
   }
-  if (pushing) p.yaw = (Math.atan2(iy, ix) * 180) / Math.PI;
+  if (pushing && faceInput) p.yaw = (Math.atan2(iy, ix) * 180) / Math.PI;
 
   // Jump: Jump Z Velocity, from a floor only; the call is used up this frame (Jump Max Hold Time 0).
   if (c.pressedJump) {

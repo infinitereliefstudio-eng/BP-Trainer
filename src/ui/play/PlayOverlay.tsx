@@ -123,6 +123,8 @@ export function PlayOverlay({ session }: Pick<Props, 'session'>) {
         </div>
       ) : (
         <>
+          {/* 3D-6: the right half of the screen is UE's mouse (Mouse XY 2D-Axis) once a Mapping Context maps it. */}
+          {session.game.looks && <LookPad onLook={(dx, dy) => session.game.addLook(dx, dy)} />}
           {/* The game's joystick, not the world's: it still holds after an Open Level. */}
           <Joystick onMove={(x, y) => (session.game.move = { x, y })} />
 
@@ -166,6 +168,30 @@ function Key({ label, k, session, wide }: { label: string; k: InputKey; session:
 const PAD_R = 56;
 
 /** A virtual stick: drag from the centre, direction and strength in [-1, 1]. */
+/** The look pad (3D-6): a finger dragged on the right half of the screen moves like UE's mouse, Mouse XY 2D-Axis. */
+function LookPad({ onLook }: { onLook: (dx: number, dy: number) => void }) {
+  const last = useRef<{ id: number; x: number; y: number } | null>(null);
+  return (
+    <div
+      class="look-pad"
+      data-origin="touch"
+      title="Glisser pour regarder : dans UE, la souris (Mouse XY 2D-Axis)"
+      onPointerDown={(e) => {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        last.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      }}
+      onPointerMove={(e) => {
+        const l = last.current;
+        if (!l || l.id !== e.pointerId) return;
+        onLook(e.clientX - l.x, e.clientY - l.y);
+        last.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      }}
+      onPointerUp={() => (last.current = null)}
+      onPointerCancel={() => (last.current = null)}
+    />
+  );
+}
+
 function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
   const knob = useRef<HTMLDivElement>(null);
   const origin = useRef<{ x: number; y: number } | null>(null);

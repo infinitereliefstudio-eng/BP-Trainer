@@ -2,16 +2,17 @@
  * Details of a component a Character inherits from UE's ACharacter (V7.97): CharacterMovement's settings, as UE
  * shows them in its categories, and what the capsule, the arrow and the mesh are. Not removable, not renamable.
  */
-import { CHARACTER_MOVEMENT, MAX_STEP_HEIGHT, characterMovementOf, setCharacterMovement, type CharacterMovementKey } from '@core/model/characterMovement';
+import { CHARACTER_MOVEMENT, MAX_STEP_HEIGHT, characterMovementOf, orientRotationOf, setCharacterMovement, setOrientRotation, type CharacterMovementKey } from '@core/model/characterMovement';
 import { CAPSULE_HALF_HEIGHT, CAPSULE_RADIUS, nativeComponent, type NativeComponentId } from '@core/model/nativeComponents';
 import { useStore } from '../hooks';
-import { AppHelp, Field, Group, NumberField } from './fields';
+import { AppHelp, Check, Field, Group, NumberField } from './fields';
 
 /** UE's categories of the Character Movement Component, with the settings the app simulates. */
 const MOVEMENT_GROUPS: { title: string; keys: CharacterMovementKey[] }[] = [
   { title: 'Character Movement (General Settings)', keys: ['gravityScale'] },
   { title: 'Character Movement: Walking', keys: ['maxWalkSpeed'] },
   { title: 'Character Movement: Jumping / Falling', keys: ['jumpZVelocity', 'airControl'] },
+  { title: 'Character Movement (Rotation Settings)', keys: ['rotationRateYaw'] },
 ];
 
 export function NativeComponentDetails({ id }: { id: NativeComponentId }) {
@@ -46,6 +47,11 @@ export function NativeComponentDetails({ id }: { id: NativeComponentId }) {
                 </Field>
               );
             })}
+            {g.title.endsWith('(Rotation Settings)') && (
+              <Field label="Orient Rotation to Movement">
+                <Check checked={orientRotationOf(store.project, store.cls)} onChange={(on) => store.apply('Orient Rotation to Movement', (cl) => setOrientRotation(cl, on))} />
+              </Field>
+            )}
             {g.title.endsWith('Walking') && (
               <Field label="Max Step Height">
                 <span>{MAX_STEP_HEIGHT} cm</span>
@@ -56,7 +62,8 @@ export function NativeComponentDetails({ id }: { id: NativeComponentId }) {
         <AppHelp>
           <p>
             Le composant qui fait <b>marcher</b>, <b>tomber</b> et <b>sauter</b> le Character. Glisse-le dans le graphe (ou touche Get) pour avoir sa
-            référence : c’est la Target de Is Falling, Set Max Walk Speed… L’appli ne simule que ces réglages ; Max Step Height reste à 45 cm, la valeur d’UE.
+            référence : c’est la Target de Is Falling, Set Max Walk Speed… L’appli ne simule que ces réglages ; Max Step Height reste à 45 cm, la valeur d’UE. Orient Rotation to Movement et Rotation Rate ne comptent que pour un
+            Character que son graphe déplace (Add Movement Input) : celui que l’appli déplace se tourne toujours vers où il va.
           </p>
         </AppHelp>
       </>

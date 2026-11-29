@@ -157,6 +157,16 @@ export class Game {
     this.world.move = m;
   }
 
+  /** Play's look pad (3D-6): a drag of the finger on the right half of the screen, for Mouse XY 2D-Axis. */
+  addLook(dx: number, dy: number): void {
+    this.world.addLook(dx, dy);
+  }
+
+  /** Does an active Mapping Context map Mouse XY 2D-Axis? Then the right half of the screen is the look pad. */
+  get looks(): boolean {
+    return this.world.mapsKey('Mouse2D');
+  }
+
   /** BeginPlay of the first world. */
   start(): void {
     this.world.start();

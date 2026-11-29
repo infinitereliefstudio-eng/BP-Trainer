@@ -299,6 +299,11 @@ export interface BlueprintClass {
   inheritedDefaults?: Record<string, InheritedDefault>;
   /** A Character's Character Movement, its Class Defaults (V7.95); unset: inherited from its parent Blueprint, else UE's. */
   characterMovement?: CharacterMovementDefaults;
+  /**
+   * Class Defaults › Pawn › Use Controller Rotation Yaw (3D-7, format 21): a pawn moved by its graph takes the Yaw of
+   * its Control Rotation. Unset: inherited, else UE's default, on.
+   */
+  useControllerRotationYaw?: boolean;
 }
 
 /**
@@ -310,6 +315,10 @@ export interface CharacterMovementDefaults {
   jumpZVelocity?: number;
   gravityScale?: number;
   airControl?: number;
+  /** Rotation Rate, its Yaw in °/s (3D-7, format 21): how fast Orient Rotation to Movement turns it. UE: 360. */
+  rotationRateYaw?: number;
+  /** Orient Rotation to Movement (3D-7, format 21): it turns toward where it accelerates. UE's default: off. */
+  orientRotationToMovement?: boolean;
 }
 
 /** A child's own default for an inherited variable: the value, and the variable's type when it was set. */
@@ -462,8 +471,36 @@ export interface SavedGame {
 }
 
 /** Keys the app's Play offers (on-screen buttons). */
-export type KeyName = 'E' | 'F' | 'SpaceBar';
-export const KEY_NAMES: KeyName[] = ['E', 'F', 'SpaceBar'];
+export type KeyName = 'E' | 'F' | 'SpaceBar' | 'Gamepad_Left2D' | 'Mouse2D';
+/**
+ * The keys a mapping can use. 3D-6 (V8.0): two analog keys of UE, the ones a phone has: Gamepad Left Thumbstick
+ * 2D-Axis (the joystick) and Mouse XY 2D-Axis (a finger dragged on the right half of the screen, as a mouse moves).
+ */
+export const KEY_NAMES: KeyName[] = ['E', 'F', 'SpaceBar', 'Gamepad_Left2D', 'Mouse2D'];
+/** The analog keys: they give an X and a Y, not just « down ». */
+export const AXIS_KEYS: KeyName[] = ['Gamepad_Left2D', 'Mouse2D'];
+/** How UE names each key in its key picker. */
+export const KEY_LABEL: Record<KeyName, string> = {
+  E: 'E',
+  F: 'F',
+  SpaceBar: 'Space Bar',
+  Gamepad_Left2D: 'Gamepad Left Thumbstick 2D-Axis',
+  Mouse2D: 'Mouse XY 2D-Axis',
+};
+
+/** An Input Action's Value Type (3D-6, V8.0): Digital (bool), Axis1D (float), Axis2D (Vector2D). */
+export type InputValueType = 'Bool' | 'Axis1D' | 'Axis2D';
+export const INPUT_VALUE_TYPES: { value: InputValueType; label: string }[] = [
+  { value: 'Bool', label: 'Digital (bool)' },
+  { value: 'Axis1D', label: 'Axis1D (float)' },
+  { value: 'Axis2D', label: 'Axis2D (Vector2D)' },
+];
+
+/**
+ * A modifier of a mapping (3D-6, V8.0), as UE's: Negate flips the axes it names; Swizzle Input Axis Values (order
+ * YXZ) swaps X and Y, so that a key that gives X (W, a button) drives Y.
+ */
+export type InputModifier = { kind: 'Negate'; x: boolean; y: boolean } | { kind: 'Swizzle' };
 
 /**
  * When a mapped key makes its action fire, as UE's Input Triggers. None
@@ -486,7 +523,7 @@ export interface InputTrigger {
 export interface InputAction {
   id: string;
   name: string;
-  valueType: 'Bool';
+  valueType: InputValueType;
   /** UE's Trigger when Paused: the action still fires while the game is paused (Set Game Paused). */
   triggerWhenPaused?: boolean;
 }
@@ -496,6 +533,8 @@ export interface InputMapping {
   action: string;
   key: KeyName;
   triggers: InputTrigger[];
+  /** Its modifiers, applied in order (3D-6, V8.0). */
+  modifiers?: InputModifier[];
 }
 
 /** An Input Mapping Context asset: which keys drive which actions, active once added (Add Mapping Context). */
@@ -537,7 +576,7 @@ export interface Project {
   updatedAt: number;
 }
 
-export const PROJECT_FORMAT = 20;
+export const PROJECT_FORMAT = 21;
 
 const DEFAULT_PROPS: Record<ComponentKind, Partial<ComponentProps>> = {
   Scene: {},

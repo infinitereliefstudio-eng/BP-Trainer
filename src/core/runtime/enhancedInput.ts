@@ -20,10 +20,21 @@
  *    dialogue would, one frame later, also be « next line » in the
  *    dialogue's context.
  *
- * Simplifications: digital (bool) actions only, triggers on the mappings
- * only (not on the Input Action asset), no modifiers, no chorded actions.
+ * 5. Analog keys (3D-6, V8.0): the joystick (Gamepad_Left2D) and the finger
+ *    dragged on the right of the screen (Mouse2D) give an X and a Y, set each
+ *    frame by setAxis. A digital key gives X = 1 while down. The modifiers of
+ *    the mapping (Negate, Swizzle) apply, then the action keeps, axis by axis,
+ *    the value of largest size among its mappings (UE's Take Highest Absolute
+ *    Value), and its Value Type decides what Action Value is: a bool (any
+ *    mapping actuated), a float (X) or a Vector 2D. An analog key is actuated
+ *    when its value is not zero: with no trigger, the action is Triggered
+ *    every frame while the stick is pushed or the finger moves.
+ *
+ * Simplifications: triggers on the mappings only (not on the Input Action
+ * asset), Negate and Swizzle only, no chorded actions.
  */
-import type { InputTrigger, MappingContext, Project } from '../model/project';
+import { AXIS_KEYS, type InputModifier, type InputTrigger, type InputValueType, type KeyName, type MappingContext, type Project } from '../model/project';
+import type { RValue } from './world';
 
 export type TriggerState = 'None' | 'Ongoing' | 'Triggered';
 export type ActionEvent = 'started' | 'ongoing' | 'triggered' | 'canceled' | 'completed';
@@ -40,7 +51,8 @@ export function transitionEvents(from: TriggerState, to: TriggerState): ActionEv
 export interface ActionFiring {
   action: string;
   event: ActionEvent;
-  value: boolean;
+  /** Action Value, of the action's Value Type: a bool, a float or a Vector 2D ({ x, y }). */
+  value: RValue;
   elapsed: number;
   triggeredSeconds: number;
 }
@@ -78,7 +90,30 @@ function triggerState(t: InputTrigger | undefined, actuated: boolean, m: Mapping
   }
 }
 
+type Vec2 = { x: number; y: number };
+
+/** A mapping's value after its modifiers, in order. */
+function modified(v: Vec2, mods: readonly InputModifier[] | undefined): Vec2 {
+  let out = v;
+  for (const m of mods ?? []) {
+    if (m.kind === 'Negate') out = { x: m.x ? -out.x : out.x, y: m.y ? -out.y : out.y };
+    else out = { x: out.y, y: out.x };
+  }
+  return out;
+}
+
+/** The action's value, from what its mappings gave, by its Value Type. */
+function actionValue(type: InputValueType | undefined, actuated: boolean, v: Vec2): RValue {
+  if (type === 'Axis1D') return v.x;
+  if (type === 'Axis2D') return { x: v.x, y: v.y };
+  return actuated;
+}
+
+const isAxis = (key: string) => AXIS_KEYS.includes(key as KeyName);
+
 export class EnhancedInput {
+  /** The analog keys' values this frame (3D-6): the joystick, the look drag. */
+  private axes = new Map<string, Vec2>();
   /** Active contexts, in the order they were added. */
   private contexts: { id: string; priority: number }[] = [];
   private held = new Set<string>();
@@ -92,6 +127,11 @@ export class EnhancedInput {
   press(key: string): void {
     this.held.add(key);
     this.tapped.add(key);
+  }
+
+  /** An analog key's X and Y for the next frame (zero: released). */
+  setAxis(key: string, x: number, y: number): void {
+    this.axes.set(key, { x, y });
   }
 
   release(key: string): void {
@@ -163,7 +203,7 @@ export class EnhancedInput {
 
   /** One frame of evaluation: the events to fire, action by action, in UE's order. */
   process(project: Project, dt: number): ActionFiring[] {
-    const states = new Map<string, { state: TriggerState; value: boolean }>();
+    const states = new Map<string, { state: TriggerState; actuated: boolean; v: Vec2 }>();
     const consumed = new Set<string>();
     for (const { id, ctx } of this.ordered(project)) {
       const usedHere = new Set<string>();
@@ -182,7 +222,9 @@ export class EnhancedInput {
           mem.heldFor = 0;
           mem.fired = false;
         }
-        const actuated = this.held.has(m.key) || this.tapped.has(m.key);
+        const axis = isAxis(m.key) ? (this.axes.get(m.key) ?? { x: 0, y: 0 }) : undefined;
+        const actuated = axis ? Math.hypot(axis.x, axis.y) > 1e-6 : this.held.has(m.key) || this.tapped.has(m.key);
+        const raw = modified(axis ?? { x: actuated ? 1 : 0, y: 0 }, m.modifiers);
         if (actuated) mem.heldFor += dt;
         const triggers = m.triggers.length ? m.triggers : [undefined];
         let state: TriggerState = 'None';
@@ -197,9 +239,15 @@ export class EnhancedInput {
         mem.wasActuated = actuated;
         this.mappings.set(key, mem);
         if (actuated) usedHere.add(m.key);
-        const prev = states.get(m.action);
-        if (!prev || RANK[state] > RANK[prev.state]) states.set(m.action, { state, value: actuated || !!prev?.value });
-        else if (actuated) prev.value = true;
+        const prev = states.get(m.action) ?? { state: 'None' as TriggerState, actuated: false, v: { x: 0, y: 0 } };
+        if (RANK[state] > RANK[prev.state]) prev.state = state;
+        prev.actuated ||= actuated;
+        // Take Highest Absolute Value, axis by axis, among the mappings that count (actuated).
+        if (actuated) {
+          if (Math.abs(raw.x) > Math.abs(prev.v.x)) prev.v.x = raw.x;
+          if (Math.abs(raw.y) > Math.abs(prev.v.y)) prev.v.y = raw.y;
+        }
+        states.set(m.action, prev);
       });
       for (const k of usedHere) consumed.add(k);
     }
@@ -208,12 +256,13 @@ export class EnhancedInput {
     const out: ActionFiring[] = [];
     const seen = new Set([...states.keys(), ...this.actions.keys()]);
     for (const action of seen) {
-      const now = states.get(action) ?? { state: 'None' as TriggerState, value: false };
+      const now = states.get(action) ?? { state: 'None' as TriggerState, actuated: false, v: { x: 0, y: 0 } };
+      const value = actionValue(project.inputActions?.find((a) => a.id === action)?.valueType, now.actuated, now.v);
       const mem = this.actions.get(action) ?? { state: 'None', elapsed: 0, triggeredSeconds: 0 };
       const events = transitionEvents(mem.state, now.state);
       if (now.state !== 'None') mem.elapsed += dt;
       mem.triggeredSeconds = now.state === 'Triggered' ? mem.triggeredSeconds + dt : 0;
-      for (const event of events) out.push({ action, event, value: now.value, elapsed: mem.elapsed, triggeredSeconds: mem.triggeredSeconds });
+      for (const event of events) out.push({ action, event, value, elapsed: mem.elapsed, triggeredSeconds: mem.triggeredSeconds });
       mem.state = now.state;
       if (now.state === 'None') mem.elapsed = 0;
       this.actions.set(action, mem);

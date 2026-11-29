@@ -2321,6 +2321,16 @@ async def main():
         if not await page.locator('.d-label', has_text='Jump Z Velocity').count():
             errs.append('Character : les Details de CharacterMovement ne montrent pas Jump Z Velocity')
         await shot('131b_character_movement')
+        # 3D-6 (V8.0): an Input Action's Value Type (Axis2D), a mapping's keys and modifiers.
+        await page.evaluate('() => { const s = window.bpStore; s.setFocus({ kind: "inputAction", id: s.project.inputActions[0].id }); }')
+        await page.wait_for_timeout(300)
+        if not await page.locator('.details option', has_text='Axis2D (Vector2D)').count():
+            errs.append('Input Action : Value Type ne propose pas Axis2D (Vector2D)')
+        await page.evaluate('() => { const s = window.bpStore; s.setFocus({ kind: "mappingContext", id: s.project.mappingContexts[0].id }); }')
+        await page.wait_for_timeout(300)
+        if not await page.locator('.details option', has_text='Gamepad Left Thumbstick 2D-Axis').count() or not await page.locator('.details .mod-item', has_text='Negate').count():
+            errs.append('Mapping Context : pas de touche analogique ou pas de Modifiers')
+        await shot('131c_mapping_modifiers')
         # On a phone, opening Details closed the left drawer.
         await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').first.tap()
         await page.wait_for_timeout(200)

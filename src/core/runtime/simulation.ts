@@ -25,7 +25,7 @@ import { Journal, nextId, type ScreenMessage, type SimLogEntry } from './journal
 import { RunRecord, type NoteCode } from './runRecord';
 import { blockedAt, movePlayer, type BlockingHit } from './movement';
 import { moveCharacter, supportUnder, type CharacterMoveResult } from './characterMovement';
-import { characterMovementOf, UE_KILL_Z } from '../model/characterMovement';
+import { characterMovementOf, orientRotationOf, UE_KILL_Z, useControllerYawOf } from '../model/characterMovement';
 import { PLAYER_HEIGHT } from '../model/heights';
 import { endOverlapsWith, updateOverlaps, type Broadcast, type Fire } from './overlaps';
 import { TimerSet } from './timers';
@@ -117,6 +117,9 @@ export interface TravelRequest {
   options: string;
 }
 
+
+/** UE's Sensitivity of the mouse axes (Input settings, Mouse X and Mouse Y): a pixel gives 0,07. */
+export const MOUSE_SENSITIVITY = 0.07;
 export class Simulation implements InterpreterHost {
   time = 0;
   frame = 0;
@@ -133,6 +136,19 @@ export class Simulation implements InterpreterHost {
   trace: TraceEntry[];
   /** Joystick direction, each axis in [-1, 1]. */
   move = { x: 0, y: 0 };
+  /** The Player Controller's Control Rotation, in degrees (3D-7): Add Controller Yaw / Pitch Input, Get Control Rotation. */
+  controlRotation = { pitch: 0, yaw: 0, roll: 0 };
+  /** The player's pawn calls Add Movement Input somewhere: its graph moves it, not the app (3D-7). */
+  movesByGraph = false;
+  private useControllerYaw = true;
+  private orientRotation = false;
+  /** The finger dragged on the right half of the screen since the last frame, in pixels (3D-6): Mouse XY 2D-Axis. */
+  look = { x: 0, y: 0 };
+
+  /** Play's look pad: add a drag of the finger (screen pixels, Y down). */
+  addLook(dx: number, dy: number): void {
+    this.look = { x: this.look.x + dx, y: this.look.y + dy };
+  }
   /** Duration of the frame being played. */
   deltaSeconds = STEP;
   /** Debug lines of Line Traces still on screen. */
@@ -476,6 +492,13 @@ export class Simulation implements InterpreterHost {
       this.player.yaw = spot.yaw;
     }
     this.standCharacter(this.player);
+    // Possess: the Player Controller takes the pawn's rotation as its Control Rotation (3D-7).
+    this.controlRotation = { pitch: 0, yaw: this.player.yaw, roll: 0 };
+    // The pawn's class decides who moves it (3D-7): its graph if it calls Add Movement Input, else the app.
+    const cls = this.player.classId ? findClass(this.project, this.player.classId) : undefined;
+    this.movesByGraph = !!cls && lineage(this.project, cls).some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => n.def === 'pawn.addMovementInput')));
+    this.useControllerYaw = useControllerYawOf(this.project, cls);
+    this.orientRotation = orientRotationOf(this.project, cls);
     // The pawn is spawned now: its Construction Script runs, before every BeginPlay.
     this.interp.construct(this.player);
   }
@@ -614,7 +637,8 @@ export class Simulation implements InterpreterHost {
         // UI Only: the joystick is input too, and the game gets none.
         const move = this.inputMode === 'UIOnly' ? { x: 0, y: 0 } : this.move;
         if (this.player.destroyed) return;
-        if (this.player.character) this.characterMoved(moveCharacter(this.player, move, this.actors, dt, this.levelFloor));
+        if (this.movesByGraph) this.moveByGraph(dt);
+        else if (this.player.character) this.characterMoved(moveCharacter(this.player, move, this.actors, dt, this.levelFloor));
         else for (const h of movePlayer(this.player, move, this.actors, dt)) this.fireHit(h);
       },
       () => {
@@ -880,6 +904,11 @@ export class Simulation implements InterpreterHost {
    * Consume Input in UE.
    */
   private fireActions(dt: number): void {
+    // The analog keys (3D-6, V8.0): the joystick as UE's Gamepad Left Thumbstick (Y forward, up on the screen), the
+    // finger dragged on the right as Mouse XY (Y up), its pixels × UE's mouse Sensitivity (0,07); a drag lasts a frame.
+    this.enhancedInput.setAxis('Gamepad_Left2D', this.move.x, -this.move.y);
+    this.enhancedInput.setAxis('Mouse2D', this.look.x * MOUSE_SENSITIVITY, -this.look.y * MOUSE_SENSITIVITY);
+    this.look = { x: 0, y: 0 };
     for (const f of this.enhancedInput.process(this.project, dt)) {
       // In UI Only, the Player Controller gets no input at all: the widgets have it.
       if (this.inputMode === 'UIOnly') {
@@ -893,6 +922,11 @@ export class Simulation implements InterpreterHost {
       }
       sendAction(this.inputStack(), this.interp, f.action, f.event, { value: f.value, elapsed: f.elapsed, triggeredSeconds: f.triggeredSeconds });
     }
+  }
+
+  /** Does an active Mapping Context map this key (3D-6: the look pad shows only if Mouse XY is mapped)? */
+  mapsKey(key: string): boolean {
+    return this.enhancedInput.activeContexts.some((id) => this.project.mappingContexts?.find((c) => c.id === id)?.mappings.some((m) => m.key === key));
   }
 
   addMappingContext(id: string, priority: number, ignorePressed = true): void {
@@ -1021,6 +1055,32 @@ export class Simulation implements InterpreterHost {
     c.groundZ = s?.h ?? 0;
     c.falling = !s;
     c.base = undefined;
+  }
+
+  /**
+   * The pawn moved by its graph (3D-7), as UE: the sum of this frame's Add Movement Input, at most 1 long, is used up.
+   * A Character walks with it; a Pawn has no movement component here (no Floating Pawn Movement), so it stays, as in
+   * UE. Then its rotation: the Control Rotation's Yaw (Use Controller Rotation Yaw), else toward where it goes at its
+   * Rotation Rate (Orient Rotation to Movement), else unchanged.
+   */
+  private moveByGraph(dt: number): void {
+    const p = this.player;
+    const pending = p.pendingInput ?? { x: 0, y: 0, z: 0 };
+    p.pendingInput = undefined;
+    let { x, y } = pending;
+    const len = Math.hypot(x, y);
+    if (len > 1) {
+      x /= len;
+      y /= len;
+    }
+    if (p.character) this.characterMoved(moveCharacter(p, { x, y }, this.actors, dt, this.levelFloor, false));
+    if (this.useControllerYaw) p.yaw = this.controlRotation.yaw;
+    else if (this.orientRotation && p.character && Math.hypot(x, y) > 1e-6) {
+      const want = (Math.atan2(y, x) * 180) / Math.PI;
+      const diff = ((want - p.yaw + 540) % 360) - 180;
+      const stepMax = p.character.rotationRateYaw * dt;
+      p.yaw += Math.max(-stepMax, Math.min(stepMax, diff));
+    }
   }
 
   /** After a Character's move: Event Hit, Event On Jumped, Event On Landed, then the Kill Z. */

@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 29 novembre 2026, après la V7.99)
+## Reprise par un autre agent (à jour le 29 novembre 2026, après la V8.1)
+
+**29 novembre après-midi : marche C commencée** ([PLAN_MARCHE_C.md](PLAN_MARCHE_C.md)) : 3D-6 (V8.0, Input Actions en Axis1D et Axis2D) et 3D-7 (V8.1, Add Movement Input et Control Rotation) sont faites et poussées. **Pause pour les essais de Tristan** (aucun depuis la V7.80). Ensuite : 3D-8 (Spring Arm et Camera), sur son feu vert. Reportés par 3D-7, à proposer avec 3D-8 ou 3D-9 : **Floating Pawn Movement** (un Pawn déplacé par Add Movement Input), **Set Control Rotation**, Get Control Rotation sur un Controller. **Pitch et Roll** : au BACKLOG (choix de Tristan, question 3 du plan).
 
 **29 novembre : les corrections de la revue de la marche B sont faites** (V7.97, V7.98, V7.99, voir HANDOFF.md), avec la vérification de toutes les étapes en 3D demandée par Tristan. **Rien n'est en cours.** À la reprise : ses essais des V7.81 à V7.99 (« Ce qui attend Tristan », point 0 : les composants du Character dans Components et les Details de CharacterMovement, un saut qui retombe, une plaque de pression en 3D), puis la marche C de la 3D (le personnage et la caméra d'UE), sur son feu vert. Piste notée, pas demandée : faire de la 3D la vue par défaut de Play (aujourd'hui « Vue 3D (essai) »).
 

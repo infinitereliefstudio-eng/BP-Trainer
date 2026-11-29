@@ -113,6 +113,10 @@ export interface WorldApi {
   readonly beforePlayers: boolean;
   /** The Player Starts of the level (actors of the native class PlayerStart). */
   playerStarts(): ActorRT[];
+  /** The player's pawn (3D-7: Add Movement Input and the Control Rotation only act on it, the one a controller has). */
+  readonly player: ActorRT;
+  /** The Player Controller's Control Rotation, in degrees (3D-7). */
+  controlRotation: { pitch: number; yaw: number; roll: number };
 }
 
 export interface ValueCx {

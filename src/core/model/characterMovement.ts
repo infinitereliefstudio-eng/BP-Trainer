@@ -5,7 +5,7 @@
 import { lineage, rootParent } from './inheritance';
 import type { BlueprintClass, CharacterMovementDefaults, Project } from './project';
 
-export type CharacterMovementKey = keyof CharacterMovementDefaults;
+export type CharacterMovementKey = Exclude<keyof CharacterMovementDefaults, 'orientRotationToMovement'>;
 
 /** Every setting, with UE's default for a Character and how the Details call it. */
 export const CHARACTER_MOVEMENT: { key: CharacterMovementKey; label: string; value: number; unit?: string; step: number; min: number }[] = [
@@ -13,9 +13,10 @@ export const CHARACTER_MOVEMENT: { key: CharacterMovementKey; label: string; val
   { key: 'jumpZVelocity', label: 'Jump Z Velocity', value: 420, unit: 'cm/s', step: 10, min: 0 },
   { key: 'gravityScale', label: 'Gravity Scale', value: 1, step: 0.1, min: 0 },
   { key: 'airControl', label: 'Air Control', value: 0.05, step: 0.05, min: 0 },
+  { key: 'rotationRateYaw', label: 'Rotation Rate (Yaw)', value: 360, unit: '°/s', step: 10, min: 0 },
 ];
 
-export type CharacterMovement = Required<CharacterMovementDefaults>;
+export type CharacterMovement = Required<Pick<CharacterMovementDefaults, CharacterMovementKey>>;
 
 export const UE_CHARACTER_MOVEMENT: CharacterMovement = Object.fromEntries(CHARACTER_MOVEMENT.map((s) => [s.key, s.value])) as CharacterMovement;
 
@@ -55,4 +56,22 @@ export function setCharacterMovement(cls: BlueprintClass, key: CharacterMovement
   else own[key] = Math.max(s.min, value);
   if (Object.keys(own).length) cls.characterMovement = own;
   else delete cls.characterMovement;
+}
+
+/** Orient Rotation to Movement (3D-7): its own, else its parent Blueprint's, else UE's (off). */
+export function orientRotationOf(p: Project | undefined, cls: BlueprintClass | undefined): boolean {
+  if (!cls) return false;
+  for (const c of lineage(p, cls)) if (typeof c.characterMovement?.orientRotationToMovement === 'boolean') return c.characterMovement.orientRotationToMovement;
+  return false;
+}
+
+export function setOrientRotation(cls: BlueprintClass, on: boolean): void {
+  cls.characterMovement = { ...(cls.characterMovement ?? {}), orientRotationToMovement: on };
+}
+
+/** Use Controller Rotation Yaw (3D-7): its own, else its parent Blueprint's, else UE's (on). */
+export function useControllerYawOf(p: Project | undefined, cls: BlueprintClass | undefined): boolean {
+  if (!cls) return true;
+  for (const c of lineage(p, cls)) if (typeof c.useControllerRotationYaw === 'boolean') return c.useControllerRotationYaw;
+  return true;
 }

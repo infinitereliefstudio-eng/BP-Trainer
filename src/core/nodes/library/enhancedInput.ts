@@ -6,13 +6,20 @@
  * Add / Remove Mapping Context are called, as in UE, on the Enhanced Input
  * Local Player Subsystem, got from the Player Controller.
  */
-import type { NodeInstance } from '../../model/project';
+import type { InputValueType, NodeInstance } from '../../model/project';
 import { findInputAction, findMappingContext } from '../../operations/inputOps';
-import { T } from '../../types/pins';
+import { type PinType, T } from '../../types/pins';
 import { dataIn, dataOut, execIn, execOut, type NodeContext, type NodeDefinition } from '../definition';
 
 const actionName = (ctx: NodeContext, n: NodeInstance) => (ctx.project && findInputAction(ctx.project, n.config.action)?.name) || 'None';
 const contextName = (ctx: NodeContext, n: NodeInstance) => (ctx.project && findMappingContext(ctx.project, n.config.context)?.name) || 'None';
+
+/** The type of Action Value for a Value Type. */
+export function actionValueType(valueType: InputValueType | undefined): PinType {
+  if (valueType === 'Axis1D') return T.float;
+  if (valueType === 'Axis2D') return T.struct('Vector2D');
+  return T.bool;
+}
 
 const CONTEXT = [
   { key: 'context', label: 'Mapping Context', kind: 'choice' as const, choicesFrom: 'mappingContexts' as const },
@@ -41,13 +48,14 @@ export const enhancedInputNodes: NodeDefinition[] = [
     keywords: ['enhanced', 'input', 'action', 'ia', 'touche'],
     config: [{ key: 'action', label: 'Input Action', kind: 'choice', choicesFrom: 'inputActions' }],
     defaultConfig: { action: '' },
-    pins: [
+    // Action Value takes the action's Value Type (3D-6, V8.0): Boolean, Float or Vector 2D.
+    pins: (n, ctx) => [
       execOut('triggered', 'Triggered'),
       execOut('started', 'Started'),
       execOut('ongoing', 'Ongoing'),
       execOut('canceled', 'Canceled'),
       execOut('completed', 'Completed'),
-      dataOut('value', 'Action Value', T.bool),
+      dataOut('value', 'Action Value', actionValueType(ctx.project && findInputAction(ctx.project, n.config.action)?.valueType)),
       dataOut('elapsed', 'Elapsed Seconds', T.float),
       dataOut('triggeredSeconds', 'Triggered Seconds', T.float),
     ],

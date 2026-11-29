@@ -193,6 +193,11 @@ function migrate(p: Project, from: number): Project {
     // and its Kill Z. Nothing to convert: the number keeps an older app from losing them.
     cur = 20;
   }
+  if (cur === 20) {
+    // v21 (3D-6, V8.0): Input Actions in Axis1D and Axis2D, the analog keys and the modifiers of a mapping; then (3D-7)
+    // a Pawn's movement settings. Nothing to convert: the number keeps an older app from losing them.
+    cur = 21;
+  }
   p.format = cur;
   return p;
 }

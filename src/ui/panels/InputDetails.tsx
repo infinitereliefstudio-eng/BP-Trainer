@@ -3,7 +3,7 @@
  * type), and an Input Mapping Context (its lines: action, key, trigger).
  */
 import type { InputTrigger, InputTriggerKind, KeyName } from '@core/model/project';
-import { KEY_NAMES } from '@core/model/project';
+import { INPUT_VALUE_TYPES, KEY_LABEL, KEY_NAMES, type InputModifier, type InputValueType } from '@core/model/project';
 import {
   addMapping,
   findInputAction,
@@ -16,6 +16,7 @@ import {
   renameInputAction,
   renameMappingContext,
   setMapping,
+  setInputValueType,
   setTriggerWhenPaused,
 } from '@core/operations/inputOps';
 import { useStore } from '../hooks';
@@ -23,7 +24,6 @@ import { NameField } from '../widgets/NameField';
 import { AppHelp, Check, Field, Group, NumberField } from './fields';
 import { Icon } from '../widgets/icons';
 
-const KEY_LABEL: Record<KeyName, string> = { E: 'E', F: 'F', SpaceBar: 'Space Bar' };
 const TRIGGERS: { value: InputTriggerKind | ''; label: string }[] = [
   { value: '', label: 'Aucun (Down implicite)' },
   { value: 'Down', label: 'Down' },
@@ -52,7 +52,17 @@ export function InputActionDetails({ id }: { id: string }) {
           <NameField value={a.name} onCommit={(name) => store.applyProject('Renommer l’Input Action', (p) => renameInputAction(p, id, name))} />
         </Field>
         <Field label="Value Type">
-          <span class="muted">Digital (bool)</span>
+          <select
+            class="field"
+            value={a.valueType}
+            onChange={(e) => warn(store.applyProject('Value Type', (p) => setInputValueType(p, id, (e.target as HTMLSelectElement).value as InputValueType)))}
+          >
+            {INPUT_VALUE_TYPES.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
         </Field>
       </Group>
       <Group title="Action">
@@ -86,10 +96,28 @@ export function InputActionDetails({ id }: { id: string }) {
         <p>
           Trigger when Paused : coché, l’action arrive encore quand le jeu est en pause (Set Game Paused). C’est indispensable pour l’action qui sort de la pause.
         </p>
+        <p>
+          Value Type : Digital (bool) pour une touche (vrai ou faux), Axis1D (float) pour une valeur, Axis2D (Vector2D) pour un X et un Y, comme le
+          joystick (IA_Move) ou le glisser du doigt à droite de l’écran (IA_Look). Action Value prend ce type.
+        </p>
       </AppHelp>
     </>
   );
 }
+
+// Modifiers of a mapping (3D-6, V8.0): Negate (its axes) and Swizzle Input Axis Values, the two the template uses.
+const hasNegate = (m: InputModifier[] | undefined) => !!m?.some((x) => x.kind === 'Negate');
+const negateOf = (m: InputModifier[] | undefined) => (m?.find((x) => x.kind === 'Negate') as { x: boolean; y: boolean } | undefined) ?? { x: true, y: true };
+const setNegate = (m: InputModifier[] | undefined, on: boolean): InputModifier[] => [
+  ...(m ?? []).filter((x) => x.kind !== 'Negate'),
+  ...(on ? [{ kind: 'Negate' as const, x: true, y: true }] : []),
+];
+const setNegateAxis = (m: InputModifier[] | undefined, axis: 'x' | 'y', on: boolean): InputModifier[] =>
+  (m ?? []).map((x) => (x.kind === 'Negate' ? { ...x, [axis]: on } : x));
+const setSwizzle = (m: InputModifier[] | undefined, on: boolean): InputModifier[] => [
+  ...(m ?? []).filter((x) => x.kind !== 'Swizzle'),
+  ...(on ? [{ kind: 'Swizzle' as const }] : []),
+];
 
 function triggerOf(t: InputTrigger | undefined): InputTriggerKind | '' {
   return t?.kind ?? '';
@@ -154,6 +182,27 @@ export function MappingContextDetails({ id }: { id: string }) {
                   </Field>
                 </>
               )}
+              <Field label="Modifiers">
+                <span class="mod-list">
+                  <span class="mod-item">
+                    <Check checked={hasNegate(m.modifiers)} onChange={(v) => change(i, 'Negate', { modifiers: setNegate(m.modifiers, v) })} /> Negate
+                  </span>
+                  {hasNegate(m.modifiers) && (
+                    <>
+                      <span class="mod-item">
+                        <Check checked={negateOf(m.modifiers).x} onChange={(v) => change(i, 'Negate X', { modifiers: setNegateAxis(m.modifiers, 'x', v) })} /> X
+                      </span>
+                      <span class="mod-item">
+                        <Check checked={negateOf(m.modifiers).y} onChange={(v) => change(i, 'Negate Y', { modifiers: setNegateAxis(m.modifiers, 'y', v) })} /> Y
+                      </span>
+                    </>
+                  )}
+                  <span class="mod-item">
+                    <Check checked={!!m.modifiers?.some((x) => x.kind === 'Swizzle')} onChange={(v) => change(i, 'Swizzle Input Axis Values', { modifiers: setSwizzle(m.modifiers, v) })} />{' '}
+                    Swizzle Input Axis Values (YXZ)
+                  </span>
+                </span>
+              </Field>
               <button class="chip danger" aria-label="Supprimer la ligne" onClick={() => warn(store.applyProject('Supprimer une ligne', (p) => removeMapping(p, id, i)))}>
                 <Icon name="close" />
               </button>

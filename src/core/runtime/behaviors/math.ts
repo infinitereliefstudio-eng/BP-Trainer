@@ -105,6 +105,13 @@ export const mathBehaviors: Record<string, Behavior> = {
   'logic.notEqualObject': { pure: (cx) => ({ result: !sameValue(cx.in('a'), cx.in('b')) }) },
   'logic.equalEnum': { pure: (cx) => ({ result: toInt(cx.num('a')) === toInt(cx.num('b')) }) },
 
+  'math.makeVector2D': { pure: (cx) => ({ result: { x: cx.num('x'), y: cx.num('y') } }) },
+  'math.breakVector2D': {
+    pure: (cx) => {
+      const v = cx.in('in') as { x?: number; y?: number } | null;
+      return { x: Number(v?.x) || 0, y: Number(v?.y) || 0 };
+    },
+  },
   'math.makeVector': { pure: (cx) => ({ result: { x: cx.num('x'), y: cx.num('y'), z: cx.num('z') } }) },
   'math.breakVector': {
     pure: (cx) => {

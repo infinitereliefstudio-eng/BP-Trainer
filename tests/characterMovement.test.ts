@@ -319,7 +319,7 @@ describe('format 20', () => {
   it('keeps a Character, its Character Movement, a deleted Floor and the Kill Z', () => {
     const { pb, joueur } = world({ noFloor: true, killZ: -800 });
     setCharacterMovement(joueur.cls, 'gravityScale', 0.5);
-    expect(PROJECT_FORMAT).toBe(20);
+    expect(PROJECT_FORMAT).toBeGreaterThanOrEqual(20);
     const back = parseProject(serializeProject(pb.project));
     const c = back.classes.find((k) => k.name === 'BP_Joueur')!;
     expect([c.parent, c.characterMovement, back.levels[0].noFloor, back.levels[0].killZ]).toEqual(['Character', { gravityScale: 0.5 }, true, -800]);

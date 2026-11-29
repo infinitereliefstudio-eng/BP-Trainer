@@ -9,7 +9,9 @@ import { setInheritedDefault, updateVariable } from '@core/operations/classOps';
 import { sameType } from '@core/types/pins';
 import { useStore } from '../hooks';
 import { ValueInput } from '../widgets/ValueInput';
-import { AppHelp, Field, Group } from './fields';
+import { AppHelp, Check, Field, Group } from './fields';
+import { useControllerYawOf } from '@core/model/characterMovement';
+import { isPawnParent } from '@core/model/project';
 import { GameModeFields } from './GameModeFields';
 import { Icon } from '../widgets/icons';
 
@@ -28,6 +30,21 @@ export function ClassDefaults() {
   };
   return (
     <>
+      {/* A pawn's Class Defaults › Pawn (3D-7): Use Controller Rotation Yaw, for a pawn moved by its graph. */}
+      {isPawnParent(rootParent(store.project, cls)) && (
+        <Group title="Pawn">
+          <Field label="Use Controller Rotation Yaw">
+            <Check
+              checked={useControllerYawOf(store.project, cls)}
+              onChange={(on) =>
+                store.apply('Use Controller Rotation Yaw', (c) => {
+                  c.useControllerRotationYaw = on;
+                })
+              }
+            />
+          </Field>
+        </Group>
+      )}
       {/* A GameMode's own Class Defaults, as UE's: the classes it makes for the player. */}
       {isGameMode && (
         <Group title="Classes">

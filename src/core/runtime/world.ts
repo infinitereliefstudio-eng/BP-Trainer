@@ -68,6 +68,8 @@ export interface ActorRT {
   className: string;
   /** The native class at the top (Actor, Pawn, PlayerController, SaveGame…), for Cast To a native class. */
   native: string;
+  /** Add Movement Input of this frame, summed (3D-7): UE's ControlInputVector, used up by the pawn's move. */
+  pendingInput?: { x: number; y: number; z: number };
   isPlayer: boolean;
   x: number;
   y: number;
@@ -136,6 +138,8 @@ export interface CharacterRT {
   jumpZVelocity: number;
   gravityScale: number;
   airControl: number;
+  /** Rotation Rate (Yaw), °/s (3D-7): how fast Orient Rotation to Movement turns it. */
+  rotationRateYaw: number;
   /** Velocity in cm/s (Get Velocity). */
   vx: number;
   vy: number;

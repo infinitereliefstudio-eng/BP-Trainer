@@ -44,6 +44,7 @@ export function defaultValueFor(t: PinType): Value {
       if (t.subtype === 'TimerHandle') return null; // an unset Timer Handle is invalid
       if (t.subtype === 'RandomStream') return { initial: 0, seed: 0 };
       if (t.subtype === 'Transform') return structuredClone(IDENTITY_TRANSFORM);
+      if (t.subtype === 'Vector2D') return { x: 0, y: 0 };
       return {}; // a project structure: every member at its default
     default:
       return null; // object / class references default to None
@@ -78,6 +79,10 @@ export function formatValue(v: Value, t: PinType, project?: Project): string {
       if (t.subtype === 'TimerHandle') return v ? 'Timer Handle' : 'Invalid';
       if (t.subtype === 'LinearColor') return String(v ?? '');
       if (t.subtype === 'RandomStream') return `Seed ${Number((v as RandomStreamValue | null)?.initial) || 0}`;
+      if (t.subtype === 'Vector2D') {
+        const p = (v ?? { x: 0, y: 0 }) as { x: number; y: number };
+        return `X=${+Number(p.x ?? 0).toFixed(3)} Y=${+Number(p.y ?? 0).toFixed(3)}`;
+      }
       if (t.subtype === 'Transform') {
         const l = ((v as TransformValue | null)?.location ?? { x: 0, y: 0, z: 0 }) as Vec3;
         return `${l.x}, ${l.y}, ${l.z}`;

@@ -239,6 +239,7 @@ select.field { padding-right: 4px; }
   display: flex; align-items: center; justify-content: center;
 }
 .knob { width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); border: 2px solid rgba(255, 255, 255, 0.5); pointer-events: none; }
+.look-pad { position: absolute; left: 50%; right: 0; top: 0; bottom: 0; touch-action: none; }
 .keys { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 50px; display: flex; gap: 10px; align-items: flex-end; }
 .key {
   width: 58px; height: 58px; border-radius: 50%; background: rgba(38, 38, 38, 0.9); border: 2px solid var(--line-2);
@@ -551,6 +552,8 @@ select.field { padding-right: 4px; }
 /* A line of an Input Mapping Context (panels/InputDetails.tsx) */
 .mapping-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .mapping-row .field { width: auto; min-width: 90px; }
+.mod-list { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.mod-item { display: inline-flex; align-items: center; gap: 4px; }
 .mapping-row .d-field { flex-basis: 100%; }
 
 /* ------------------------------------------------ editors laid out like UE (ui/editor/) */

@@ -23,7 +23,8 @@ export class ProjectFileError extends Error {
 
 const GRAPH_KINDS = ['event', 'function', 'construction'];
 const COMPONENT_KINDS = ['Scene', 'StaticMesh', 'PointLight', 'BoxCollision', 'TextRender', 'Widget', 'ActorComponent'];
-const KEYS = ['E', 'F', 'SpaceBar'];
+const KEYS = ['E', 'F', 'SpaceBar', 'Gamepad_Left2D', 'Mouse2D'];
+const VALUE_TYPES = ['Bool', 'Axis1D', 'Axis2D'];
 const TRIGGERS = ['Down', 'Pressed', 'Released', 'Hold'];
 
 type Obj = Record<string, unknown>;
@@ -115,8 +116,11 @@ function checkClass(c: unknown): void {
   // A Character's Character Movement settings (format 20): a value that is not a number is forgotten (UE's default).
   if (cls.characterMovement !== undefined) {
     if (!isObj(cls.characterMovement) || cls.parent !== 'Character') delete cls.characterMovement;
-    else for (const [k, v] of Object.entries(cls.characterMovement)) if (typeof v !== 'number' || !Number.isFinite(v)) delete (cls.characterMovement as Obj)[k];
+    else
+      for (const [k, v] of Object.entries(cls.characterMovement))
+        if (k === 'orientRotationToMovement' ? typeof v !== 'boolean' : typeof v !== 'number' || !Number.isFinite(v)) delete (cls.characterMovement as Obj)[k];
   }
+  if (cls.useControllerRotationYaw !== undefined && typeof cls.useControllerRotationYaw !== 'boolean') delete cls.useControllerRotationYaw;
   const graphs = list(cls, 'graphs', where);
   need(graphs.length > 0, `${where} : aucun graphe (il faut au moins l’Event Graph).`);
   for (const g of graphs) checkGraph(g, String(cls.name));
@@ -164,7 +168,11 @@ function checkAssets(p: Obj): void {
   for (const i of list(p, 'interfaces', 'Projet')) list(named(i, 'Une interface'), 'functions', 'Interface');
   for (const e of list(p, 'enums', 'Projet')) need(list(named(e, 'Une Enum'), 'entries', 'Enum').every(isStr), 'Enum mal formée.');
   for (const s of list(p, 'structs', 'Projet')) list(named(s, 'Une Structure'), 'members', 'Structure');
-  for (const a of list(p, 'inputActions', 'Projet')) named(a, 'Une Input Action');
+  for (const a of list(p, 'inputActions', 'Projet')) {
+    const action = named(a, 'Une Input Action');
+    // An unknown Value Type (a newer app's Axis3D…) becomes Digital (bool), as before 3D-6.
+    if (!VALUE_TYPES.includes(action.valueType as string)) action.valueType = 'Bool';
+  }
   for (const c of list(p, 'mappingContexts', 'Projet')) {
     const imc = named(c, 'Un Input Mapping Context');
     for (const m of list(imc, 'mappings', `Mapping Context « ${imc.name} »`)) {
@@ -175,6 +183,11 @@ function checkAssets(p: Obj): void {
         Array.isArray(line.triggers) && (line.triggers as unknown[]).every((t) => isObj(t) && TRIGGERS.includes(t.kind as string)),
         `Mapping Context « ${imc.name} » : un déclencheur est inconnu.`,
       );
+      // Modifiers (3D-6): an unknown one is dropped.
+      if (line.modifiers !== undefined) {
+        const mods = Array.isArray(line.modifiers) ? (line.modifiers as unknown[]) : [];
+        line.modifiers = mods.filter((x) => isObj(x) && (x.kind === 'Swizzle' || (x.kind === 'Negate' && typeof x.x === 'boolean' && typeof x.y === 'boolean')));
+      }
     }
   }
   for (const t of list(p, 'dataTables', 'Projet')) {

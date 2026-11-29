@@ -191,6 +191,9 @@ const logic: NodeDefinition[] = [
 const vectors: NodeDefinition[] = [
   fn('math.makeVector', 'Make Vector', VEC, 'Construit un vecteur à partir de X, Y et Z (en cm). Dans le niveau, X et Y sont au sol, Z est la hauteur.', ['vector', 'vecteur', 'make', 'position'], [['x', 'X', T.float, 0], ['y', 'Y', T.float, 0], ['z', 'Z', T.float, 0]], [['result', 'Return Value', T.vector]]),
   fn('math.breakVector', 'Break Vector', VEC, 'Sépare un vecteur en X, Y et Z.', ['vector', 'vecteur', 'break', 'x', 'y'], [['in', 'In Vec', T.vector]], [['x', 'X', T.float], ['y', 'Y', T.float], ['z', 'Z', T.float]]),
+  // 3D-6 (V8.0): the Action Value of an Axis2D Input Action (IA_Move, IA_Look) is a Vector 2D.
+  fn('math.makeVector2D', 'Make Vector 2D', 'Math|Vector2D', 'Construit un Vector 2D à partir de X et Y.', ['vector 2d', 'vector2d', 'make', '2d'], [['x', 'X', T.float, 0], ['y', 'Y', T.float, 0]], [['result', 'Return Value', T.struct('Vector2D')]]),
+  fn('math.breakVector2D', 'Break Vector 2D', 'Math|Vector2D', 'Sépare un Vector 2D en X et Y : l’Action Value d’IA_Move donne X (droite) et Y (avant), celle d’IA_Look X (tourner) et Y (lever les yeux).', ['vector 2d', 'vector2d', 'break', 'x', 'y', 'action value'], [['in', 'In Vec', T.struct('Vector2D')]], [['x', 'X', T.float], ['y', 'Y', T.float]]),
   binary('math.addVector', 'Add (Vector)', '+', VEC, T.vector, T.vector, 'Additionne deux vecteurs, coordonnée par coordonnée : déplace une position.', ['add', 'plus', 'vector', 'deplacer']),
   binary('math.subtractVector', 'Subtract (Vector)', '−', VEC, T.vector, T.vector, 'A − B : le vecteur qui va de B vers A.', ['subtract', 'moins', 'vector', 'direction']),
   {

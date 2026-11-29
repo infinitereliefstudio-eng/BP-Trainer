@@ -153,9 +153,14 @@ export function addComponent(cls: BlueprintClass, kind: ComponentKind): Componen
     parent: root?.id,
     props: componentDefaults(kind),
   };
+  // V7.98: a new Box Collision as UE makes it: Box Extent 32 × 32 × 32 (a 64 cm cube) at Location Z 0, on the actor's origin.
+  if (kind === 'BoxCollision') Object.assign(c.props, { sizeX: UE_BOX_SIZE, sizeY: UE_BOX_SIZE, sizeZ: UE_BOX_SIZE, z: 0 });
   cls.components.push(c);
   return c;
 }
+
+/** The side of a new Box Collision in UE: twice its default Box Extent (32 cm). */
+export const UE_BOX_SIZE = 64;
 
 /**
  * Add an Actor Component made in Blueprint (parent ActorComponent) to an

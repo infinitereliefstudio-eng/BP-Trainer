@@ -144,7 +144,7 @@ export const lessonBuildLamp: Lesson = {
     'Content Drawer › + Add › Blueprint Class › Actor. Components › + › Static Mesh, puis + › Point Light. Viewport : glisser la lumière. Niveau : + Place Actors › BP_Lampe, deux fois.',
     'Solution : un Blueprint BP_Lampe (parent Actor) avec un Static Mesh et une Point Light à Location X = 60, posé deux fois dans le niveau. Aucun nœud : tout est dans la construction.',
   ],
-  challenge: 'Ajoute à BP_Lampe une Box Collision autour du pied, puis reprends le graphe de « L’interrupteur » : chaque lampe s’allume quand le joueur approche.',
+  challenge: 'Ajoute à BP_Lampe une Box Collision autour du pied (une Box Collision neuve est un cube de 64 cm, Box Extent 32, comme dans UE : agrandis-la, par exemple Box Extent 100 × 100 × 100 et Location Z 100), puis reprends le graphe de « L’interrupteur » : chaque lampe s’allume quand le joueur approche.',
   setup() {
     const pb = new ProjectBuilder('Construis ta lampe');
     const wall = pb.blueprint(WALL);

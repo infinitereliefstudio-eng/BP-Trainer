@@ -1738,6 +1738,15 @@ Tristan a pris les recommandations des questions 1 et 2 de [REVUE_MARCHE_B.md](R
 - **T1** (avancé ici, avec les textes de C1) : la fiche « Dans UE » de « Le saut » dit que le template Blueprint branche Jump sur Triggered selon les versions (5.1), le C++ sur Started.
 - Tests : `tests/characterHits.test.ts`. Smoke : `131a_character_components`, `131b_character_movement` (Details de CharacterMovement).
 
+## V7.98 (2026-11-29) : revue de la marche B, lot 2
+
+Question 3 de [REVUE_MARCHE_B.md](REVUE_MARCHE_B.md) : Tristan a choisi les valeurs d'UE et l'adaptation des leçons (« pour 3 on va faire comme dans une et adapter les leçons », 29 nov. à 11 h 01).
+
+- **P1, une Box Collision neuve comme dans UE** : `addComponent` (le « + Add » des Components) lui donne Box Extent 32 × 32 × 32 (un cube de 64 cm, `UE_BOX_SIZE`) à Location Z 0, écrits dans le modèle. `componentDefaults` ne change pas : un projet enregistré sans hauteurs garde les hauteurs devinées (rien ne bouge).
+- **Les leçons** : `ClassBuilder.component` écrit la hauteur de chaque zone de leçon (200 cm, ou la sienne) et sa Location Z (la moitié : posée au sol), au lieu de compter sur la hauteur devinée ; les 83 zones gardent exactement leur place (tous les tests passent sans changement). Les deux défis qui font ajouter une Box Collision (« Le lampadaire », « Le vide ») disent quelle Box Extent lui donner. Test : `tests/boxCollisionDefaults.test.ts`.
+- **Note « Dans UE » sur le pivot** (aide des Details d'un composant, `model/heights.ts`) : la base d'un Static Mesh de l'appli ; dans UE, le pivot du mesh (en bas pour les murs et portes du Starter Content, au centre pour le Cube et le Cylinder des Basic Shapes).
+- **D1** : ARCHITECTURE (`editor/world3d/heights.ts` réexporte le cœur), « Le vide » (un peu plus de 10 km), l'aide des World Settings (-500, comme l'étape).
+
 ## Méthode de travail
 
 1. Annoncer l'étape, créer une liste de tâches, travailler par petits fichiers.

@@ -442,7 +442,7 @@ export const lessonVoid: Lesson = {
       title: 'Ce qui est nouveau : la Kill Z',
       body:
         'Chaque niveau a une **Kill Z**, dans ses **World Settings** (Outliner › WorldSettings, section World). Un Character qui tombe plus bas est **détruit** : UE appelle FellOutOfWorld, qui le cache puis fait Destroy Actor. Il reçoit **Event End Play** (Reason : Destroyed) puis **Event Destroyed**.\n\n' +
-        'La valeur d’UE, **-1 048 575** cm, est presque à 10 km sous le sol : il faudrait plus de 4 minutes de chute pour l’atteindre. Dans un niveau où l’on peut tomber, on la remonte, ici à **-500** : 5 m sous le sol, 7 m sous les dalles.\n\n' +
+        'La valeur d’UE, **-1 048 575** cm, est à un peu plus de 10 km sous le sol : il faudrait plus de 4 minutes de chute pour l’atteindre. Dans un niveau où l’on peut tomber, on la remonte, ici à **-500** : 5 m sous le sol, 7 m sous les dalles.\n\n' +
         'Attention à ne pas la mettre au-dessus des dalles : le joueur serait détruit dès son apparition.',
     },
     {
@@ -470,7 +470,7 @@ export const lessonVoid: Lesson = {
     'World Settings › Kill Z ; dans BP_Joueur : Event Destroyed, Open Level (by Name), Get Current Level Name.',
     `Solution : Kill Z = -500 dans les World Settings de ${VOID_LEVEL}. BP_Joueur : Event Destroyed → Open Level (by Name), Level Name = Get Current Level Name.`,
   ],
-  challenge: 'Ajoute une zone de mort à la place : une Box Collision de 4000 × 4000 cm à Z = -300, dont l’overlap fait Set Actor Location du joueur sur la première dalle. Que voit-on de différent ?',
+  challenge: 'Ajoute une zone de mort à la place : une Box Collision de 4000 × 4000 cm (Box Extent 2000 × 2000 × 50) à Location Z -300, dont l’overlap fait Set Actor Location du joueur sur la première dalle. Que voit-on de différent ?',
   setup: voidProject,
   scenario: [{ wait: 0.3 }, { checkpoint: 'debut' }, { walk: [1, 0], seconds: 0.5 }, { wait: 1 }, { checkpoint: 'chute' }, { wait: 3 }, { checkpoint: 'fin' }],
   checks: [

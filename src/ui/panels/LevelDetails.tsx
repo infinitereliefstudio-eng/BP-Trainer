@@ -258,7 +258,7 @@ export function WorldSettingsDetails() {
         <p>Selected GameMode montre (et règle) les classes du GameMode qu’aura ce niveau : son pion et son Player Controller.</p>
         <p>
           <b>Kill Z</b> : un Character qui tombe plus bas est détruit (FellOutOfWorld : Event End Play, Event Destroyed), et rien ne refait un pion. La
-          valeur d’UE, -1 048 575, est si basse qu’une chute dans le vide dure des minutes : on la remonte (par exemple à -1000) dans un niveau où l’on
+          valeur d’UE, -1 048 575, est si basse qu’une chute dans le vide dure des minutes : on la remonte (par exemple à -500) dans un niveau où l’on
           peut tomber.
         </p>
       </AppHelp>

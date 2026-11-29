@@ -11,6 +11,7 @@ import { addPlayerStart, placeActor } from '../operations/levelOps';
 import { addClass } from '../operations/projectOps';
 import { addLevel } from '../operations/levelAssetOps';
 import type { PinType } from '../types/pins';
+import { ZONE_HEIGHT } from '../model/heights';
 import type { Value } from '../types/values';
 
 export class ClassBuilder {
@@ -39,6 +40,12 @@ export class ClassBuilder {
   component(kind: ComponentKind, name: string, props: Partial<ComponentProps> = {}): string {
     const c = addComponent(this.cls, kind);
     c.name = name;
+    // A lesson's zone (V7.98): laid on the floor, 200 cm high unless the lesson says otherwise, its heights written as
+    // in Details (Location Z = half its height), no longer UE's 64 cm cube a new Box Collision is.
+    if (kind === 'BoxCollision') {
+      const sizeZ = props.sizeZ ?? ZONE_HEIGHT;
+      props = { sizeZ, z: sizeZ / 2, ...props };
+    }
     updateComponentProps(this.cls, c.id, props);
     return c.id;
   }

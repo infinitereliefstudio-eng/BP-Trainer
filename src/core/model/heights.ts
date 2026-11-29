@@ -5,8 +5,11 @@
  * written and kept.
  *
  * Where the Z of a component stands on it:
- * - a Static Mesh: its base (its pivot sits on the floor, like the walls and the door of UE's Starter Content);
- * - a Box Collision: its centre, as in UE (Box Extent around the Location);
+ * - a Static Mesh: its base (its pivot sits on the floor, like the walls and the door of UE's Starter Content; UE's
+ *   Basic Shapes Cube and Cylinder have theirs in the centre);
+ * - a Box Collision: its centre, as in UE (Box Extent around the Location). A new one (V7.98) is UE's: Location Z 0,
+ *   Box Extent 32; a lesson's zone is written 200 cm high on the floor (lessons/builder.ts); only a project's box
+ *   saved without heights gets the guessed ones below;
  * - a Point Light, a Text Render, a Widget Component: the point itself.
  *
  * Pure functions, no DOM: tested in tests/heights.test.ts.

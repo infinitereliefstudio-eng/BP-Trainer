@@ -227,7 +227,7 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
         </Group>
       )}
       <AppHelp>
-        {!isRoot && <p><b>Transform</b> : relatif au composant parent (Attach Parent), comme la Relative Location d’UE. <b>Location Z</b> est la hauteur : la base d’un Static Mesh, le centre d’une Box Collision, comme dans UE. Les overlaps, les collisions et les Line Trace en tiennent compte : le joueur passe sous un mesh assez haut.</p>}
+        {!isRoot && <p><b>Transform</b> : relatif au composant parent (Attach Parent), comme la Relative Location d’UE. <b>Location Z</b> est la hauteur : le centre d’une Box Collision, comme dans UE (une neuve : Location Z 0, Box Extent 32) ; la base d’un Static Mesh de l’appli. Dans UE, c’est le pivot du mesh : en bas pour les murs et les portes du Starter Content, au centre pour le Cube et le Cylinder des Basic Shapes (posé au sol, un Cube est à Z = 50). Les overlaps, les collisions et les Line Trace en tiennent compte : le joueur passe sous un mesh assez haut.</p>}
         {c.kind === 'StaticMesh' && <p><b>Static Mesh</b> : dans UE, la forme est un asset (Cube, Cylinder…) ; ici, une forme simple. « Bloque le joueur » résume la collision Block All.</p>}
         {(c.kind === 'PointLight' || c.kind === 'StaticMesh' || c.kind === 'TextRender' || c.kind === 'Widget') && (
           <p><b>Visible</b> est l’état au lancement du jeu. Ta logique peut le changer avec Set Visibility.</p>

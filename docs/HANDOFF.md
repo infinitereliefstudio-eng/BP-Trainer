@@ -10,6 +10,7 @@ Ce fichier suffit pour reprendre le travail sans l'historique des conversations.
 
 ### Où on en est
 
+- **29 novembre, 15 h 39 : pause demandée par Tristan** (« Met a jour le backlog et on arrête ici ») : **rien n'est en cours**, tout est poussé et déployé (8.2.0, page de test à jour). À la reprise : voir BACKLOG.md, « Reprise par un autre agent » (ses essais, puis 3D-9 sur son feu vert).
 - **29 novembre, 15 h 15 : 3D-8 lancée** (« Tu peux lancer la suite ») **et faite** (V8.2) : Spring Arm, Camera, la vue de Play depuis la Camera du pion, le projet Third Person. Prochaine étape : 3D-9 (Possess et Unpossess), sur son feu vert ; ses essais depuis la V7.80 restent à faire.
 - **29 novembre, après-midi : 3D-6 et 3D-7 faites** (V8.0 et V8.1, voir leurs sections), d'affilée comme Tristan l'a choisi ; **pause pour ses essais**. Ensuite : 3D-8 (Spring Arm et Camera, la vue de Play qui suit la Control Rotation, le projet « Third Person »), sur son feu vert.
 - **29 novembre, 12 h 37 : marche C demandée** (« Passe a c ») : plan écrit, [PLAN_MARCHE_C.md](PLAN_MARCHE_C.md) (3D-6 Axis2D, 3D-7 mouvement par le graphe et Control Rotation, 3D-8 Spring Arm et Camera, 3D-9 Possess, 3D-10 étapes ; quatre questions). **Rien n'est codé** : attendre ses réponses.

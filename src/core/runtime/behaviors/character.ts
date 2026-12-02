@@ -108,7 +108,8 @@ export const characterBehaviors: Record<string, Behavior> = {
   'actor.getVelocity': {
     pure: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      const c = a?.character;
+      // A Character's Character Movement, or a Pawn's Floating Pawn Movement (V8.5).
+      const c = a?.character ?? a?.floating;
       return { result: c ? { x: c.vx, y: c.vy, z: c.vz } : { x: 0, y: 0, z: 0 } };
     },
   },

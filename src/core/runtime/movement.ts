@@ -20,7 +20,6 @@ export interface BlockingHit {
 }
 
 export function movePlayer(player: ActorRT, move: { x: number; y: number }, actors: ActorRT[], dt: number): BlockingHit[] {
-  const hits = new Map<string, BlockingHit>();
   let { x: mx, y: my } = move;
   const len = Math.hypot(mx, my);
   if (len < 0.05) return [];
@@ -28,10 +27,16 @@ export function movePlayer(player: ActorRT, move: { x: number; y: number }, acto
     mx /= len;
     my /= len;
   }
-  let nx = player.x + mx * PLAYER_SPEED * dt;
-  let ny = player.y + my * PLAYER_SPEED * dt;
   player.yaw = (Math.atan2(my, mx) * 180) / Math.PI;
-  // Only what stands at the capsule's heights blocks it (V7.94): the player walks under a raised mesh.
+  return slideTo(player, player.x + mx * PLAYER_SPEED * dt, player.y + my * PLAYER_SPEED * dt, actors);
+}
+
+/**
+ * Move the pawn to (nx, ny), pushed out of the meshes that block it at its capsule's heights: what stands at those
+ * heights blocks it (V7.94), it passes under a raised mesh. The app's walk and the Floating Pawn Movement (V8.5) use it.
+ */
+export function slideTo(player: ActorRT, nx: number, ny: number, actors: ActorRT[]): BlockingHit[] {
+  const hits = new Map<string, BlockingHit>();
   const capsule = { z0: feetZ(player), z1: feetZ(player) + PLAYER_HEIGHT };
   for (let iter = 0; iter < 3; iter++) {
     for (const a of actors) {

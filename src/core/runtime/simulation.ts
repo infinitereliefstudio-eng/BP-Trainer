@@ -25,6 +25,7 @@ import { Journal, nextId, type ScreenMessage, type SimLogEntry } from './journal
 import { RunRecord, type NoteCode } from './runRecord';
 import { blockedAt, movePlayer, type BlockingHit } from './movement';
 import { moveCharacter, supportUnder, type CharacterMoveResult } from './characterMovement';
+import { floatingOf, moveFloating } from './floatingMovement';
 import { characterMovementOf, orientRotationOf, UE_KILL_Z, useControllerYawOf } from '../model/characterMovement';
 import { PLAYER_HEIGHT } from '../model/heights';
 import { endOverlapsWith, updateOverlaps, type Broadcast, type Fire } from './overlaps';
@@ -513,6 +514,8 @@ export class Simulation implements InterpreterHost {
     this.movesByGraph = !!cls && lineage(this.project, cls).some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => n.def === 'pawn.addMovementInput')));
     this.useControllerYaw = useControllerYawOf(this.project, cls);
     this.orientRotation = orientRotationOf(this.project, cls);
+    // A Pawn with a Floating Pawn Movement (V8.5): it keeps its Velocity from one possession to the next.
+    if (!this.player.floating) this.player.floating = floatingOf(this.project, cls);
   }
 
   // ---------------------------------------------------------- possession
@@ -1145,10 +1148,10 @@ export class Simulation implements InterpreterHost {
   }
 
   /**
-   * The pawn moved by its graph (3D-7), as UE: the sum of this frame's Add Movement Input, at most 1 long, is used up.
-   * A Character walks with it; a Pawn has no movement component here (no Floating Pawn Movement), so it stays, as in
-   * UE. Then its rotation: the Control Rotation's Yaw (Use Controller Rotation Yaw), else toward where it goes at its
-   * Rotation Rate (Orient Rotation to Movement), else unchanged.
+   * The pawn moved by its graph (3D-7), as UE: the sum of this frame's Add Movement Input is used up. A Character walks
+   * with it (at most 1 long, on the ground); a Pawn with a Floating Pawn Movement (V8.5) flies with it, Z included; a
+   * Pawn without movement component stays, as in UE. Then its rotation: the Control Rotation's Yaw (Use Controller
+   * Rotation Yaw), else toward where it goes at its Rotation Rate (Orient Rotation to Movement), else unchanged.
    */
   private moveByGraph(dt: number): void {
     const p = this.player;
@@ -1161,6 +1164,7 @@ export class Simulation implements InterpreterHost {
       y /= len;
     }
     if (p.character) this.characterMoved(moveCharacter(p, { x, y }, this.actors, dt, this.levelFloor, false));
+    else if (p.floating) for (const h of moveFloating(p, pending, { actors: this.actors, floor: !!this.levelFloor, killZ: this.killZ }, dt)) this.fireHit(h);
     if (this.useControllerYaw) p.yaw = this.controlRotation.yaw;
     else if (this.orientRotation && p.character && Math.hypot(x, y) > 1e-6) {
       const want = (Math.atan2(y, x) * 180) / Math.PI;

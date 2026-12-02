@@ -2381,6 +2381,32 @@ async def main():
         await shot('133_third_person_3d')
         await page.locator('.tb.stop').tap()
         await page.wait_for_timeout(300)
+        # V8.5: the Blueprint's Viewport shows the CameraBoom (a red line) and the FollowCamera at its end; a tap on the
+        # camera selects it.
+        await page.evaluate('() => { const s = window.bpStore; const c = s.project.classes.find(c => c.name === "BP_ThirdPersonCharacter"); s.openClass(c.id); }')
+        await page.wait_for_timeout(400)
+        await page.locator('.doc-tab', has_text='BP_ThirdPersonCharacter').first.tap()
+        await page.wait_for_timeout(300)
+        await page.locator('.graph-tabs .tab', has_text='Viewport').tap()
+        await page.wait_for_timeout(600)
+        if not await page.locator('.viewport3d canvas').count():
+            await page.locator('.vp-bar .vp-btn').first.tap()
+            await page.wait_for_timeout(200)
+            await page.locator('.menu-item', has_text='Perspective').first.tap()
+            await page.wait_for_timeout(800)
+        await shot('133b_viewport_camera')
+        at = await page.evaluate('() => window.bp3dViewport && window.bp3dViewport.screenOf("FollowCamera")')
+        if not at or at.get('behind'):
+            errs.append(f'Viewport : la FollowCamera n’est pas à l’écran ({at})')
+        else:
+            box = await page.locator('.viewport3d canvas').bounding_box()
+            await page.mouse.click(box['x'] + at['x'], box['y'] + at['y'])
+            await page.wait_for_timeout(300)
+            name = await page.evaluate('() => { const s = window.bpStore; const c = s.focus.kind === "component" && s.ctx.cls.components.find(c => c.id === s.focus.id); return c ? c.name : null; }')
+            if name != 'FollowCamera':
+                errs.append(f'Viewport : toucher la caméra choisit {name} au lieu de FollowCamera')
+        await page.locator('.graph-tabs .tab', has_text='Event Graph').first.tap()
+        await page.wait_for_timeout(200)
         await page.locator('button[aria-label="Accueil"]').tap()
         await page.wait_for_timeout(300)
         await open_step(page, 'Le vide', first=True)

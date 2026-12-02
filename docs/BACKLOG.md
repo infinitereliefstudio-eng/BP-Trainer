@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 29 novembre 2026, après la V8.4)
+## Reprise par un autre agent (à jour le 2 décembre 2026, après la V8.5)
+
+**2 décembre, 10 h 22 : Tristan a confirmé l'accueil (« ok pour accueil ») et lancé les trois ajouts puis 3D-10 (« ok pour tes recos d'ajout, tu peux lancer la suite »).** **V8.5 faite** (Floating Pawn Movement, Set Control Rotation, le Spring Arm et la Camera dans les vues ; voir HANDOFF.md). En cours : 3D-10.
 
 **29 novembre, 16 h 52 : correctif V8.4** demandé par Tristan (leçon 10, « La porte sur son gond », infaisable : Attach Parent non modifiable). Components › ⋯ › Attacher à…, le composant garde sa place (voir HANDOFF.md). La suite ci-dessous ne change pas ; ajouter aux essais : la leçon 10 refaite à la main.
 
@@ -532,6 +534,7 @@ Dans tous les cas : demander l'autorisation après une première leçon réussie
 
 ## Déjà fait, noté ici auparavant
 
+- V8.5 (2 décembre 2026), marche C : Floating Pawn Movement (un Pawn qui vole par son graphe), Set Control Rotation, le Spring Arm et la Camera dessinés dans les vues de l'éditeur ; format 23.
 - V7.95 (28 novembre 2026), 3D-5, le Character : classe parente Character, Character Movement (gravité, marche, saut, chute, base de mouvement), Jump, Stop Jumping, Launch Character, Is Falling, Max Walk Speed, Event On Landed, On Jumped ; le Floor à bords et supprimable, World Settings › Kill Z ; format 20, règles 10.
 - V7.96 (28 novembre 2026), 3D-5 : Le saut, L'étage, Le vide (chapitre « Sauter et tomber » de l'Avancé). 158 étapes. **Marche B de la 3D terminée.**
 - V7.61 (21 novembre 2026), revue de la progression, trois entraînements mélangés : M3 Le monte-charge (Intermédiaire), M4 Le stand de tir (Confirmé), M5 Le marché de la station (Avancé). 152 étapes. La revue est entièrement faite.

@@ -144,6 +144,7 @@ const DEFAULT_COMPONENT_NAME: Record<ComponentKind, string> = {
   ActorComponent: 'ActorComponent',
   SpringArm: 'SpringArm',
   Camera: 'Camera',
+  FloatingPawnMovement: 'FloatingPawnMovement',
 };
 
 export function addComponent(cls: BlueprintClass, kind: ComponentKind): Component {
@@ -152,7 +153,8 @@ export function addComponent(cls: BlueprintClass, kind: ComponentKind): Componen
     id: newId('cmp'),
     name: uniqueName(DEFAULT_COMPONENT_NAME[kind], namesInUse(cls)),
     kind,
-    parent: root?.id,
+    // A Floating Pawn Movement (V8.5), as an Actor Component, has no place in the actor: never attached.
+    parent: isSceneComponent({ kind }) ? root?.id : undefined,
     props: componentDefaults(kind),
   };
   // V7.98: a new Box Collision as UE makes it: Box Extent 32 × 32 × 32 (a 64 cm cube) at Location Z 0, on the actor's origin.

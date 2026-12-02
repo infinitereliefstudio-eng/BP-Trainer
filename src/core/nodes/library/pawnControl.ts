@@ -20,7 +20,7 @@ export const pawnControlNodes: NodeDefinition[] = [
     category: CAT,
     kind: 'function',
     description:
-      'Demande au pion d’avancer dans la direction World Direction, multipliée par Scale Value (l’Action Value du joystick). Son composant de mouvement s’en sert à sa prochaine image : le Character Movement d’un Character marche. Dès que le graphe du pion du joueur appelle ce nœud, l’appli ne le déplace plus d’elle-même, comme dans UE.',
+      'Demande au pion d’avancer dans la direction World Direction, multipliée par Scale Value (l’Action Value du joystick). Son composant de mouvement s’en sert à sa prochaine image : le Character Movement d’un Character marche, le Floating Pawn Movement d’un Pawn vole (Z compris) ; un Pawn sans composant de mouvement reste sur place. Dès que le graphe du pion du joueur appelle ce nœud, l’appli ne le déplace plus d’elle-même, comme dans UE.',
     keywords: ['add movement input', 'mouvement', 'deplacer', 'avancer', 'move', 'joystick'],
     pins: (_n, ctx) => [
       execIn(),

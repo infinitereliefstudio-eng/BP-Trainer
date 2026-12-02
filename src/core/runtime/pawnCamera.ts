@@ -8,7 +8,8 @@
  * Pure, no DOM, no three.js: tested in tests/pawnCamera.test.ts; drawn by editor/world3d/World3DCanvas.tsx.
  */
 import { CHANNEL_CAMERA, lineTrace } from './trace';
-import { componentTransform, type ActorRT } from './world';
+import { socketOffset } from '../model/springArm';
+import { componentTransform, type ActorRT, type ComponentRT, type Transform2D } from './world';
 
 export interface PawnView {
   /** Where the camera is, in cm (Z up). */
@@ -70,4 +71,14 @@ export function pawnView(w: CameraWorld): PawnView | undefined {
     ...camRot(rot),
     fov,
   };
+}
+
+/**
+ * Where the editor shows a component (V8.5): a Camera on a Spring Arm at the arm's end, as UE's viewport shows it
+ * (model/springArm.ts); any other component where it is.
+ */
+export function editorTransform(a: ActorRT, c: ComponentRT): Transform2D {
+  const t = componentTransform(a, c);
+  const o = socketOffset(a.components, c, (arm) => componentTransform(a, arm).yaw);
+  return { ...t, x: t.x + o.x, y: t.y + o.y };
 }

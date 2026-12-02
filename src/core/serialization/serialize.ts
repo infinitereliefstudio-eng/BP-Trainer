@@ -202,6 +202,10 @@ function migrate(p: Project, from: number): Project {
     // v22 (3D-8, V8.2): Spring Arm and Camera components. Nothing to convert.
     cur = 22;
   }
+  if (cur === 22) {
+    // v23 (V8.5): the Floating Pawn Movement component. Nothing to convert.
+    cur = 23;
+  }
   p.format = cur;
   return p;
 }

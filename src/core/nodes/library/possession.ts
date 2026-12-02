@@ -7,7 +7,7 @@ import { T } from '../../types/pins';
 import { selfIs } from './actorComponents';
 import { dataIn, dataOut, execIn, execOut, type NodeContext, type NodeDefinition, type PinSpec } from '../definition';
 
-function controllerTarget(ctx: NodeContext): PinSpec {
+export function controllerTarget(ctx: NodeContext): PinSpec {
   return dataIn('target', 'Target', T.object('Controller'), selfIs(ctx, 'Controller') ? { defaultsToSelf: true } : { required: true });
 }
 
@@ -41,6 +41,16 @@ export const possessionNodes: NodeDefinition[] = [
       'Le pion que ce Controller possède en ce moment, None s’il n’en a aucun (après Unpossess, ou si son pion est détruit). C’est l’inverse de Get Controller, qui part du pion.',
     keywords: ['get controlled pawn', 'get pawn', 'pion', 'pawn', 'controller', 'possede'],
     pins: (_n, ctx) => [controllerTarget(ctx), dataOut('result', 'Return Value', T.object('Pawn'))],
+  },
+  {
+    id: 'controller.setControlRotation',
+    title: 'Set Control Rotation',
+    category: 'Pawn',
+    kind: 'function',
+    description:
+      'Remplace la Control Rotation du Controller par New Rotation : là où regarde la caméra d’un Spring Arm à Use Pawn Control Rotation, et le Yaw que prend un pion à Use Controller Rotation Yaw. Sert à remettre la vue droite (Pitch 0) ou à tourner le joueur d’un coup, par exemple après un Possess.',
+    keywords: ['set control rotation', 'control rotation', 'rotation', 'camera', 'vue', 'regard', 'controller', 'tourner'],
+    pins: (_n, ctx) => [execIn(), controllerTarget(ctx), dataIn('rot', 'New Rotation', T.rotator), execOut()],
   },
   {
     id: 'event.possessed',

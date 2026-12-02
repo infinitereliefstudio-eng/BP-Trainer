@@ -167,7 +167,13 @@ export const BUILTIN_HIERARCHY: Record<string, string | undefined> = {
   PointLightComponent: 'SceneComponent',
   TextRenderComponent: 'PrimitiveComponent',
   WidgetComponent: 'PrimitiveComponent',
-  CharacterMovementComponent: 'ActorComponent',
+  SpringArmComponent: 'SceneComponent',
+  CameraComponent: 'SceneComponent',
+  // UE's movement components (V8.5): UMovementComponent › UPawnMovementComponent › Character Movement, Floating Pawn Movement.
+  MovementComponent: 'ActorComponent',
+  PawnMovementComponent: 'MovementComponent',
+  CharacterMovementComponent: 'PawnMovementComponent',
+  FloatingPawnMovement: 'PawnMovementComponent',
   // UMG: a Widget Blueprint is a UserWidget; the widgets of its Designer have UE's classes.
   Visual: 'Object',
   Widget: 'Visual',

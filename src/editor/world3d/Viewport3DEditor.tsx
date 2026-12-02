@@ -13,6 +13,8 @@ import { type Component, findClass } from '@core/model/project';
 import { componentInActor, parentFrame, roundComponentLocation } from '@core/operations/viewportOps';
 import { scaleOf } from '@core/model/scale';
 import { createActor } from '@core/runtime/actorFactory';
+import { socketOffset } from '@core/model/springArm';
+import { editorTransform } from '@core/runtime/pawnCamera';
 import { componentShape } from '@core/runtime/physics';
 import { componentTransform, type ActorRT } from '@core/runtime/world';
 import type { EditorStore } from '@core/store/editorStore';
@@ -93,7 +95,7 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
       const b = { x0: -100, y0: -100, x1: 100, y1: 100, h: 100 };
       for (const c of a.components) {
         const sh = componentShape(a, c);
-        const t = componentTransform(a, c);
+        const t = editorTransform(a, c);
         const r = sh ? (sh.kind === 'circle' ? sh.r : Math.hypot(sh.hx, sh.hy)) : 30;
         const cx = sh ? sh.cx : t.x,
           cy = sh ? sh.cy : t.y;
@@ -111,6 +113,10 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
       const c = all().find((k) => k.id === id);
       if (!c) return undefined;
       const t = componentInActor(all(), id);
+      // A Camera on a Spring Arm is shown at the arm's end (V8.5): the gizmo too. The drag works by differences.
+      const o = socketOffset(all(), c, (arm) => componentInActor(all(), arm.id).yaw);
+      t.x += o.x;
+      t.y += o.y;
       const s = scaleOf(c.props);
       // Its height in the actor (V7.92): the actor as played, whose components have their heights written.
       const a = actor();
@@ -197,7 +203,7 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
       let best: { id: string; d: number } | undefined;
       for (const c of a.components) {
         if (c.kind === 'StaticMesh' || c.kind === 'BoxCollision') continue;
-        const t = componentTransform(a, c);
+        const t = editorTransform(a, c);
         const p = cam.toScreen(t.x, t.y, t.z);
         const d = Math.hypot(p.x - sx, p.y - sy);
         if (d < 26 && (!best || d < best.d)) best = { id: c.id, d };
@@ -333,8 +339,8 @@ export const Viewport3DEditor = forwardRef<ViewportHandle, Props>(function Viewp
           const a = actor();
           const c = a.components.find((k) => k.name === name);
           if (!c) return undefined;
-          const t = componentTransform(a, c);
-          return cam.toScreen(t.x, t.y, c.kind === 'StaticMesh' ? meshHeight(c) / 2 : 20);
+          const t = editorTransform(a, c);
+          return cam.toScreen(t.x, t.y, c.kind === 'StaticMesh' ? meshHeight(c) / 2 : c.kind === 'Camera' || c.kind === 'SpringArm' ? t.z : 20);
         },
         selection: () => {
           const id = selectedId();

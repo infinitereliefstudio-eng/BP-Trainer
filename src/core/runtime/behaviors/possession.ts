@@ -3,6 +3,7 @@
  * Unpossessed of the pawn let go and Event Possessed of the pawn taken run inside the call (APawn::UnPossessed,
  * PossessedBy), before the node's Then, as Destroy Actor runs Event End Play.
  */
+import { toVec } from '../values';
 import type { ActorRT, RValue } from '../world';
 import { RESUME, type Behavior, type ExecCx, type ValueCx } from './types';
 
@@ -45,6 +46,20 @@ export const possessionBehaviors: Record<string, Behavior> = {
       const c = controller(cx);
       if (!c) return ['then'];
       return callAndResume(cx, c, { unpossessed: cx.world.unpossess() });
+    },
+  },
+  'controller.setControlRotation': {
+    exec: (cx) => {
+      const c = controller(cx);
+      if (c) {
+        // UE's AController::SetControlRotation: the rotation as given (X Roll, Y Pitch, Z Yaw), not clamped here.
+        const r = toVec(cx.in('rot'));
+        const cr = cx.world.controlRotation;
+        cr.roll = r.x;
+        cr.pitch = r.y;
+        cr.yaw = r.z;
+      }
+      return ['then'];
     },
   },
   'controller.getControlledPawn': {

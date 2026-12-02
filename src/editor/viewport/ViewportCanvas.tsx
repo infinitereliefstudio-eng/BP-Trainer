@@ -12,7 +12,8 @@ import { findClass } from '@core/model/project';
 import { moveComponentBy, roundComponentLocation } from '@core/operations/viewportOps';
 import { componentShape, overlaps } from '@core/runtime/physics';
 import { createActor } from '@core/runtime/actorFactory';
-import { componentTransform, type ActorRT } from '@core/runtime/world';
+import { editorTransform } from '@core/runtime/pawnCamera';
+import type { ActorRT } from '@core/runtime/world';
 import type { EditorStore } from '@core/store/editorStore';
 import { Camera } from '../camera';
 import { BOTTOM_BAR, FAB_RAIL } from '../framing';
@@ -78,7 +79,8 @@ export const ViewportCanvas = forwardRef<ViewportHandle, Props>(function Viewpor
       x1 = 150,
       y1 = 150;
     for (const comp of a.components) {
-      const t = componentTransform(a, comp);
+      // A Camera on a Spring Arm is shown at the arm's end (V8.5).
+      const t = editorTransform(a, comp);
       const ext = comp.kind === 'StaticMesh' || comp.kind === 'BoxCollision' ? Math.hypot(comp.props.sizeX, comp.props.sizeY) / 2 : comp.kind === 'PointLight' ? 40 : 30;
       x0 = Math.min(x0, t.x - ext);
       y0 = Math.min(y0, t.y - ext);
@@ -134,7 +136,7 @@ export const ViewportCanvas = forwardRef<ViewportHandle, Props>(function Viewpor
     const point = a.components.filter((c) => c.kind !== 'StaticMesh' && c.kind !== 'BoxCollision');
     let best: { id: string; d: number } | undefined;
     for (const comp of point) {
-      const t = componentTransform(a, comp);
+      const t = editorTransform(a, comp);
       const d = Math.hypot(wx - t.x, wy - t.y);
       if (d < 22 / z && (!best || d < best.d)) best = { id: comp.id, d };
     }

@@ -117,6 +117,12 @@ export type ComponentKind =
   | 'SpringArm'
   /** UE's Camera Component (3D-8, V8.2): Play shows what the player's pawn's Camera sees. */
   | 'Camera'
+  /**
+   * UE's Floating Pawn Movement (V8.5): the movement component of a Pawn that flies, without gravity. It moves the pawn
+   * with the Add Movement Input of its graph (Max Speed, Acceleration, Deceleration, Turning Boost). Like an Actor
+   * Component, it has no place in the actor.
+   */
+  | 'FloatingPawnMovement'
   | 'StaticMesh'
   | 'PointLight'
   | 'BoxCollision'
@@ -152,7 +158,7 @@ export interface Component {
  * Scene components have a place in the actor (a transform, a parent). An
  * Actor Component made in Blueprint has none: it only carries logic.
  */
-export const isSceneComponent = (c: { kind: ComponentKind }): boolean => c.kind !== 'ActorComponent';
+export const isSceneComponent = (c: { kind: ComponentKind }): boolean => c.kind !== 'ActorComponent' && c.kind !== 'FloatingPawnMovement';
 
 export type MeshShape = 'cube' | 'cylinder' | 'door';
 
@@ -201,6 +207,11 @@ export interface ComponentProps {
   doCollisionTest?: boolean;
   /** Camera (3D-8): Field Of View, horizontal, degrees (UE: 90). */
   fieldOfView?: number;
+  /** Floating Pawn Movement (V8.5, format 23), UE's defaults: Max Speed 1200 cm/s, Acceleration 4000, Deceleration 8000 cm/s², Turning Boost 8. */
+  maxSpeed?: number;
+  acceleration?: number;
+  deceleration?: number;
+  turningBoost?: number;
 }
 
 /**
@@ -588,7 +599,7 @@ export interface Project {
   updatedAt: number;
 }
 
-export const PROJECT_FORMAT = 22;
+export const PROJECT_FORMAT = 23;
 
 const DEFAULT_PROPS: Record<ComponentKind, Partial<ComponentProps>> = {
   Scene: {},
@@ -602,6 +613,8 @@ const DEFAULT_PROPS: Record<ComponentKind, Partial<ComponentProps>> = {
   // UE's defaults (3D-8): a 300 cm arm that tests collisions; a camera of 90°.
   SpringArm: { targetArmLength: 300, doCollisionTest: true, usePawnControlRotation: false },
   Camera: { fieldOfView: 90, usePawnControlRotation: false },
+  // UE's UFloatingPawnMovement defaults (V8.5).
+  FloatingPawnMovement: { maxSpeed: 1200, acceleration: 4000, deceleration: 8000, turningBoost: 8 },
 };
 
 export function componentDefaults(kind: ComponentKind): ComponentProps {
@@ -662,6 +675,7 @@ export const COMPONENT_CLASS: Record<ComponentKind, string> = {
   ActorComponent: 'ActorComponent',
   SpringArm: 'SpringArmComponent',
   Camera: 'CameraComponent',
+  FloatingPawnMovement: 'FloatingPawnMovement',
 };
 
 export const COMPONENT_LABEL: Record<ComponentKind, string> = {
@@ -674,6 +688,7 @@ export const COMPONENT_LABEL: Record<ComponentKind, string> = {
   ActorComponent: 'Actor Component',
   SpringArm: 'Spring Arm',
   Camera: 'Camera',
+  FloatingPawnMovement: 'Floating Pawn Movement',
 };
 
 // ---------------------------------------------------------------- factories

@@ -136,7 +136,7 @@ export const characterNodes: NodeDefinition[] = [
     category: 'Transformation',
     kind: 'pure',
     description:
-      'La vitesse de l’acteur, en cm/s : direction et vitesse en un seul vecteur (Vector Length donne la vitesse). Un Character a celle de son Character Movement (Z négatif quand il tombe) ; dans l’appli, les autres acteurs n’ont pas de physique et rendent (0, 0, 0).',
+      'La vitesse de l’acteur, en cm/s : direction et vitesse en un seul vecteur (Vector Length donne la vitesse). Un Character a celle de son Character Movement (Z négatif quand il tombe), un Pawn celle de son Floating Pawn Movement ; dans l’appli, les autres acteurs n’ont pas de physique et rendent (0, 0, 0).',
     keywords: ['velocity', 'vitesse', 'get velocity', 'mouvement'],
     pins: [dataIn('target', 'Target', T.object('Actor'), { defaultsToSelf: true }), dataOut('result', 'Return Value', T.vector)],
   },

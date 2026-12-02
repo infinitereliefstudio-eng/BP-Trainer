@@ -2,6 +2,8 @@
  * Top-view drawing of the level, for editing (all components shown) and
  * for Play (hidden components and editor-only icons are not rendered, like in game).
  */
+import { armVector } from '@core/model/springArm';
+import { editorTransform } from '@core/runtime/pawnCamera';
 import { componentShape } from '@core/runtime/physics';
 import { componentTransform, feetZ, PLAYER_RADIUS, type ActorRT, type ComponentRT } from '@core/runtime/world';
 import type { DebugLine } from '@core/runtime/trace';
@@ -316,6 +318,10 @@ function drawActor(c: CanvasRenderingContext2D, a: ActorRT, s: WorldScene): void
       c.lineWidth = 1.5 / z;
       c.strokeStyle = on ? '#fff3c4' : '#6b7280';
       c.stroke();
+    } else if (comp.kind === 'SpringArm' || comp.kind === 'Camera') {
+      // Editor sprites (V8.5), hidden in game as in UE: the arm from its pivot to its end, the camera at that end.
+      if (s.playing) continue;
+      drawCameraSprite(c, a, comp, z);
     } else if (comp.kind === 'Widget') {
       // In Play, the UI draws the widget itself over the level (core/umg Umg.componentLayer).
       if (s.playing) continue;
@@ -353,6 +359,44 @@ function drawActor(c: CanvasRenderingContext2D, a: ActorRT, s: WorldScene): void
     c.textBaseline = 'top';
     c.fillText(a.label, a.x, a.y + r + 6 / z);
   }
+}
+
+/** A Spring Arm (a red line from its pivot to its end) or a Camera (a small camera looking where it faces), seen from above. */
+function drawCameraSprite(c: CanvasRenderingContext2D, a: ActorRT, comp: ComponentRT, z: number): void {
+  const t = editorTransform(a, comp);
+  const k = 1 / Math.max(z, 0.4);
+  c.save();
+  if (comp.kind === 'SpringArm') {
+    const v = armVector(comp, t.yaw);
+    c.strokeStyle = '#e0433a';
+    c.lineWidth = 2 / z;
+    c.beginPath();
+    c.moveTo(t.x, t.y);
+    c.lineTo(t.x + v.x, t.y + v.y);
+    c.stroke();
+    c.fillStyle = '#e0433a';
+    c.beginPath();
+    c.arc(t.x, t.y, 6 * k, 0, Math.PI * 2);
+    c.fill();
+  } else {
+    c.translate(t.x, t.y);
+    c.rotate(t.yaw * DEG);
+    c.fillStyle = '#9aa3ad';
+    c.strokeStyle = '#2b2f36';
+    c.lineWidth = 1.5 / z;
+    c.fillRect(-22 * k, -9 * k, 26 * k, 18 * k);
+    c.strokeRect(-22 * k, -9 * k, 26 * k, 18 * k);
+    // The lens, toward where it looks (+X).
+    c.beginPath();
+    c.moveTo(4 * k, -4 * k);
+    c.lineTo(18 * k, -11 * k);
+    c.lineTo(18 * k, 11 * k);
+    c.lineTo(4 * k, 4 * k);
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
+  c.restore();
 }
 
 /**

@@ -58,6 +58,17 @@ export interface TimelineRT {
   reverse: boolean;
 }
 
+/** A Floating Pawn Movement at run time (V8.5): UE's settings, and its Velocity. */
+export interface FloatingState {
+  maxSpeed: number;
+  acceleration: number;
+  deceleration: number;
+  turningBoost: number;
+  vx: number;
+  vy: number;
+  vz: number;
+}
+
 export interface ActorRT {
   id: string;
   /** Level label, e.g. "BP_Lampe2". */
@@ -70,6 +81,8 @@ export interface ActorRT {
   native: string;
   /** Add Movement Input of this frame, summed (3D-7): UE's ControlInputVector, used up by the pawn's move. */
   pendingInput?: { x: number; y: number; z: number };
+  /** A pawn with a Floating Pawn Movement (V8.5): its settings and Velocity (cm/s), kept while it is not possessed. */
+  floating?: FloatingState;
   isPlayer: boolean;
   x: number;
   y: number;

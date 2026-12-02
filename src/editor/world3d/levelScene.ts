@@ -44,6 +44,8 @@ import {
   type Sprite,
   type Material,
 } from 'three';
+import { armLength } from '@core/model/springArm';
+import { editorTransform } from '@core/runtime/pawnCamera';
 import { componentShape } from '@core/runtime/physics';
 import type { DebugLine } from '@core/runtime/trace';
 import { componentTransform, feetZ, PLAYER_RADIUS, type ActorRT, type ComponentRT } from '@core/runtime/world';
@@ -236,6 +238,21 @@ export class LevelScene {
             item.obj.userData = { actorId: a.id, compId: c.id, prio: 0 };
             this.pickable.push(item.obj);
           }
+        } else if ((c.kind === 'SpringArm' || c.kind === 'Camera') && this.editor) {
+          // V8.5: editor sprites, as in UE's viewports (hidden in game): the arm, a line from its pivot to its end;
+          // the Camera, a small camera at the arm's end (model/springArm.ts) facing where it looks.
+          const t = editorTransform(a, c);
+          const arm = c.kind === 'SpringArm';
+          const item = this.item(key, arm ? `arm|${armLength(c)}` : 'camera', arm ? () => makeArm(armLength(c)) : makeCamera);
+          item.obj.position.set(t.x, t.z, t.y);
+          item.obj.rotation.y = -t.yaw * DEG;
+          item.obj.traverse((o) => {
+            if (!o.userData.hit) return;
+            o.userData.actorId = a.id;
+            o.userData.compId = c.id;
+            o.userData.prio = 0;
+            this.pickable.push(o);
+          });
         }
         // Widget Components are HTML over the view (ComponentWidgets), placed with the camera.
         else continue;
@@ -513,6 +530,34 @@ function placeMesh(item: Item, a: ActorRT, c: ComponentRT, mode: ViewMode, opaci
 }
 
 /** A Point Light's bulb in the editor (UE's light sprite): a small sphere, tappable. */
+/** A Spring Arm in the editor (V8.5): a red line from its pivot back to its end, and a small ball on the pivot that takes the taps. */
+function makeArm(length: number): Group {
+  const g = new Group();
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new Float32BufferAttribute([0, 0, 0, -length, 0, 0], 3));
+  g.add(new LineSegments(geo, new LineBasicMaterial({ color: '#e0433a' })));
+  const pivot = new Mesh(new SphereGeometry(7, 12, 8), new MeshBasicMaterial({ color: '#e0433a' }));
+  pivot.userData.hit = true;
+  g.add(pivot);
+  return g;
+}
+
+/** A Camera in the editor (V8.5), as UE's camera sprite: a grey body and its lens, toward +X (where it looks). */
+function makeCamera(): Group {
+  const g = new Group();
+  const mat = new MeshBasicMaterial({ color: '#9aa3ad' });
+  const body = new Mesh(new BoxGeometry(36, 24, 18), mat);
+  body.position.x = -10;
+  const lens = new Mesh(new ConeGeometry(11, 20, 12), mat);
+  lens.rotation.z = Math.PI / 2;
+  lens.position.x = 16;
+  for (const m of [body, lens]) {
+    m.userData.hit = true;
+    g.add(m);
+  }
+  return g;
+}
+
 function makeBulb(): Mesh {
   return new Mesh(new SphereGeometry(12, 16, 12), new MeshBasicMaterial({ color: '#4b5058' }));
 }

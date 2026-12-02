@@ -6,6 +6,7 @@ import { removeComponent, renameComponent, setWidgetClass, updateComponentProps 
 import { BUILTIN_ENUMS } from '@core/types/enums';
 import type { Value } from '@core/types/values';
 import { useStore } from '../hooks';
+import { FloatingMovementDetails } from './FloatingMovementDetails';
 import { LogicComponentDetails } from './LogicComponentDetails';
 import { NameField } from '../widgets/NameField';
 import { AppHelp, Check, Field, Group, NumberField, TextCommit } from './fields';
@@ -21,6 +22,7 @@ export function ComponentDetails({ id, placeNode, onOpenClass }: { id: string; p
   const c = findComponent(store.cls, id);
   if (!c) return null;
   if (c.kind === 'ActorComponent') return <LogicComponentDetails c={c} placeNode={placeNode} onOpenClass={onOpenClass} />;
+  if (c.kind === 'FloatingPawnMovement') return <FloatingMovementDetails c={c} />;
   const parent = c.parent ? findComponent(store.cls, c.parent) : undefined;
   const set = (patch: Partial<ComponentProps>) => store.apply(`Modifier ${c.name}`, (cl) => updateComponentProps(cl, c.id, patch));
   const p = c.props;

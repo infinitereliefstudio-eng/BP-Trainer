@@ -57,14 +57,15 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
       title: 'Ajouter un composant',
       items: [
         ...logicClasses.map((c) => ({ label: `${c.name} · Actor Component`, action: () => addLogic(c.id) })),
-        ...ADDABLE.map((k) => ({
+        // A Floating Pawn Movement (V8.5) moves a Pawn: offered on a Pawn's Blueprint (not a Character, which has its own).
+        ...[...ADDABLE, ...(cls.parent === 'Pawn' ? (['FloatingPawnMovement'] as const) : [])].map((k) => ({
         label: COMPONENT_LABEL[k],
         action: () => {
           // A child Blueprint attaches new components to the root it inherits.
           const inheritedRoot = store.cls.parentClassId ? store.ctx.cls.components.find((x) => !x.parent)?.id : undefined;
           const c = store.apply(`Ajouter ${COMPONENT_LABEL[k]}`, (cl) => {
             const added = addComponent(cl, k);
-            if (!added.parent && inheritedRoot) added.parent = inheritedRoot;
+            if (!added.parent && inheritedRoot && isSceneComponent(added)) added.parent = inheritedRoot;
             return added;
           });
           store.setFocus({ kind: 'component', id: c.id });
@@ -219,7 +220,7 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
           .filter((c) => !isSceneComponent(c))
           .map((c) => {
             const mine = cls.components.some((o) => o.id === c.id);
-            const of = store.project.classes.find((x) => x.id === c.classId)?.name ?? '?';
+            const of = c.kind === 'FloatingPawnMovement' ? COMPONENT_LABEL[c.kind] : (store.project.classes.find((x) => x.id === c.classId)?.name ?? '?');
             return (
               <Row
                 key={c.id}
@@ -227,7 +228,8 @@ export function MyBlueprint({ openOverlay, placeNode, onOpenDetails }: Props) {
                 onClick={mine ? () => store.setFocus({ kind: 'component', id: c.id }) : fromParent}
                 label={c.name}
                 sub={`${of}${mine ? '' : ' · hérité'}`}
-                actions={[{ label: 'Get', onClick: () => placeNode('var.component', { component: c.id }) }]}
+                // The app reads no Floating Pawn Movement in a graph: no Get (V8.5).
+                actions={c.kind === 'FloatingPawnMovement' ? [] : [{ label: 'Get', onClick: () => placeNode('var.component', { component: c.id }) }]}
               />
             );
           })}

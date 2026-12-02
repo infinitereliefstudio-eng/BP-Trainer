@@ -50,4 +50,5 @@ Ordre de grandeur : **5 versions**, plus la revue. Chaque version laisse l'appli
 | V8.1 | 3D-7, Add Movement Input, Control Rotation, Get Forward / Right Vector, Orient Rotation to Movement, Use Controller Rotation Yaw | **fait** (29 nov.) ; Floating Pawn Movement et Set Control Rotation reportés |
 | V8.2 | 3D-8, Spring Arm et Camera, la vue de Play depuis la Camera du pion, projet Third Person | **fait** (29 nov., lancée à 15 h 15) ; icône de caméra dans les vues : pas encore |
 | V8.3 | 3D-9, Possess et Unpossess, Get Controlled Pawn, Event Possessed / Unpossessed | **fait** (29 nov., lancée à 15 h 42) ; Floating Pawn Movement, Set Control Rotation et l'icône de caméra : toujours à proposer |
-| | 3D-10, les étapes de la marche C | à faire, sur son feu vert |
+| V8.5 | Les trois ajouts : Floating Pawn Movement, Set Control Rotation, le Spring Arm et la Camera dans les vues | **fait** (2 déc., lancé à 10 h 22) |
+| | 3D-10, les étapes de la marche C | lancée le 2 déc. à 10 h 22 |

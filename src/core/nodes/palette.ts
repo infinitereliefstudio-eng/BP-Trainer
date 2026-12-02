@@ -163,7 +163,8 @@ export function paletteEntries(ctx: NodeContext, graph: Pick<Graph, 'id' | 'kind
         keywords: ['overlap', 'collision', 'sortir', 'end', c.name.toLowerCase()],
       });
     }
-    out.push({
+    // The app reads no Floating Pawn Movement in a graph (V8.5): no Get, its settings are in its Details.
+    if (c.kind !== 'FloatingPawnMovement') out.push({
       key: `cmp:${c.id}`,
       title: `Get ${c.name}`,
       category: 'Variables|Components',

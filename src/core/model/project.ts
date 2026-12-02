@@ -521,9 +521,10 @@ export const INPUT_VALUE_TYPES: { value: InputValueType; label: string }[] = [
 
 /**
  * A modifier of a mapping (3D-6, V8.0), as UE's: Negate flips the axes it names; Swizzle Input Axis Values (order
- * YXZ) swaps X and Y, so that a key that gives X (W, a button) drives Y.
+ * YXZ) swaps X and Y, so that a key that gives X (W, a button) drives Y; Scalar (V8.8) multiplies each axis by its
+ * number, as UE's UInputModifierScalar (1, 1 by default: how fast the finger turns the view, for instance).
  */
-export type InputModifier = { kind: 'Negate'; x: boolean; y: boolean } | { kind: 'Swizzle' };
+export type InputModifier = { kind: 'Negate'; x: boolean; y: boolean } | { kind: 'Swizzle' } | { kind: 'Scalar'; x: number; y: number };
 
 /**
  * When a mapped key makes its action fire, as UE's Input Triggers. None

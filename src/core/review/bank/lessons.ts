@@ -1063,8 +1063,8 @@ export const LESSON_QUIZ: QuizQuestion[] = [
   q(
     'l-avancer',
     'Le graphe de BP_Joueur appelle Add Movement Input, World Direction (1, 0, 0), Scale Value = le Y du joystick. Quand le joueur avance-t-il ?',
-    ['À l’image suivante : son Character Movement consomme la demande et marche', 'Tout de suite, téléporté de Scale Value cm', 'Jamais : il faut aussi Set Actor Location', 'Seulement si l’appli le déplace encore au joystick'],
-    'Add Movement Input ne déplace rien lui-même : il additionne une demande que le composant de mouvement du pion (le Character Movement) utilise à sa prochaine image, à Max Walk Speed au plus.',
+    ['Dans la même image, après les entrées : son Character Movement consomme la demande et marche', 'Tout de suite, téléporté de Scale Value cm', 'Jamais : il faut aussi Set Actor Location', 'Seulement si l’appli le déplace encore au joystick'],
+    'Add Movement Input ne déplace rien lui-même : il additionne une demande que le composant de mouvement du pion (le Character Movement) utilise dans la même image, juste après les entrées, à Max Walk Speed au plus.',
   ),
   q(
     'l-camera-epaule',

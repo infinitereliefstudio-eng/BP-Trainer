@@ -1,4 +1,4 @@
-/** 3D-6 (V8.0) : Input Actions en Axis1D et Axis2D, le joystick et le glisser à droite, Negate et Swizzle. */
+/** 3D-6 (V8.0) : Input Actions en Axis1D et Axis2D, le joystick et le glisser à droite, Negate et Swizzle ; Scalar (V8.8). */
 import { describe, expect, it } from 'vitest';
 import { ProjectBuilder } from '../src/core/lessons/builder';
 import { ensurePlayerInput } from '../src/core/lessons/ue5Input';
@@ -84,5 +84,14 @@ describe('Axis2D actions (3D-6)', () => {
     const back = parseProject(serializeProject(pb.project));
     expect(back.inputActions[0].valueType).toBe('Axis2D');
     expect(back.mappingContexts[0].mappings[0].modifiers).toEqual([{ kind: 'Negate', x: true, y: false }]);
+  });
+
+  it('Scalar (V8.8) multiplies each axis by its number, as UE: × 2 on X makes the drag turn twice as fast; kept by the format', () => {
+    const { s, pb } = world('Mouse2D', 'Axis2D', [{ kind: 'Negate', x: false, y: true }, { kind: 'Scalar', x: 2, y: 0.5 }]);
+    s.addLook(100, -50);
+    s.step();
+    expect(prints(s)).toEqual(['X=14.000 Y=-1.750 Z=0.000']);
+    const back = parseProject(serializeProject(pb.project));
+    expect(back.mappingContexts[0].mappings[0].modifiers).toEqual([{ kind: 'Negate', x: false, y: true }, { kind: 'Scalar', x: 2, y: 0.5 }]);
   });
 });

@@ -173,7 +173,7 @@ export const MEMO: MemoCard[] = [
       '- **CameraBoom** (Spring Arm, Use Pawn Control Rotation) et **FollowCamera** : la vue suit la Control Rotation, à Target Arm Length derrière le personnage.\n' +
       '- **Get Forward / Right Vector** du Yaw de la Control Rotation : « vers l’avant » est là où regarde la caméra ; **Orient Rotation to Movement** tourne le personnage vers où il marche (Use Controller Rotation Yaw décoché).\n' +
       '- **Possess** : le Player Controller change de pion (un véhicule, un drone) ; l’ancien reste dans le niveau. Les Input Actions d’un pion ne marchent que tant qu’il est possédé.\n\n' +
-      'Dans BP Trainer, un pion dont le graphe n’appelle aucun Add Movement Input est encore déplacé par l’appli, et un pion sans Camera garde la caméra suiveuse de l’appli. Créer › Mes projets › Third Person monte le personnage du template. Pas simulés : le Pitch et le Roll des acteurs, l’animation, les AI Controllers.',
+      'Dans BP Trainer, un pion qu’aucun graphe ne fait avancer (ni le sien, ni un de ses Actor Components, ni le Player Controller, par Add Movement Input) est encore déplacé par l’appli (« Mouvement de l’appli », en ambre au-dessus du joystick), et un pion sans Camera garde la caméra suiveuse de l’appli. Créer › Mes projets › Third Person monte le personnage du template. Pas simulés : le Pitch et le Roll des acteurs, l’animation, les AI Controllers.',
   },
   {
     id: 'm-umg',

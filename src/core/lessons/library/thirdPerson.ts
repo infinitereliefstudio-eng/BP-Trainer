@@ -165,7 +165,7 @@ export const lessonForward: Lesson = {
   notions: ['Add Movement Input', 'Axis2D', 'Break Vector 2D'],
   recalls: ['enhanced-input'],
   remember:
-    'Le joystick donne une Action Value en Axis2D (un Vector 2D : X à droite, Y vers l’avant). Add Movement Input demande au pion d’avancer dans World Direction × Scale Value ; son composant de mouvement (le Character Movement d’un Character) s’en sert à l’image suivante.',
+    'Le joystick donne une Action Value en Axis2D (un Vector 2D : X à droite, Y vers l’avant). Add Movement Input demande au pion d’avancer dans World Direction × Scale Value ; son composant de mouvement (le Character Movement d’un Character) s’en sert dans la même image, juste après les entrées.',
   cards: [
     {
       title: 'Ce qui est en place',
@@ -185,9 +185,9 @@ export const lessonForward: Lesson = {
       title: 'Les nœuds',
       body:
         '- **Break Vector 2D** sépare l’Action Value en **X** et **Y** (deux Float).\n' +
-        '- **Add Movement Input** (Target : Self) demande au pion d’aller dans **World Direction** (un vecteur du monde), multiplié par **Scale Value**. Plusieurs appels dans la même image s’additionnent. Le **Character Movement** s’en sert à l’image suivante pour marcher, à Max Walk Speed au plus.\n\n' +
+        '- **Add Movement Input** (Target : Self) demande au pion d’aller dans **World Direction** (un vecteur du monde), multiplié par **Scale Value**. Plusieurs appels dans la même image s’additionnent. Le **Character Movement** s’en sert dans la même image, juste après les entrées, pour marcher, à Max Walk Speed au plus (une demande faite plus tard, depuis Event Tick, attend l’image suivante).\n\n' +
         'Dans UE, le monde a **X vers l’avant**, **Y vers la droite**, Z vers le haut : avancer, c’est (1, 0, 0) ; aller à droite, (0, 1, 0).\n\n' +
-        'Tant que le graphe de BP_Joueur n’a **aucun** Add Movement Input, l’appli déplace encore le joueur elle-même, comme dans toutes les étapes d’avant. Dès qu’il en a un, c’est le graphe seul, comme dans UE.',
+        'Tant que le graphe de BP_Joueur n’a **aucun** Add Movement Input, l’appli déplace encore le joueur elle-même, comme dans toutes les étapes d’avant : en Play, « Mouvement de l’appli » le dit en ambre au-dessus du joystick. Dès qu’il en a un, c’est le graphe seul, comme dans UE, et l’étiquette disparaît.',
     },
     {
       title: 'Pas à pas',
@@ -202,7 +202,7 @@ export const lessonForward: Lesson = {
       title: 'Dans UE',
       body:
         'C’est la moitié « Movement Input » du graphe de **BP_ThirdPersonCharacter**. Le template ne prend pas des directions fixes : il les tire de la caméra (Get Control Rotation), pour que « vers l’avant » soit là où l’on regarde. Ce sera « Marcher où l’on regarde », une fois la caméra en place.\n\n' +
-        'Au clavier, le template relie aussi Z, Q, S, D à la même action, avec des modificateurs (Swizzle Input Axis Values, Negate) qui rangent chaque touche sur le bon axe.',
+        'Au clavier, le template relie aussi W, A, S, D (les noms des touches d’un clavier anglais) à la même action, avec des modificateurs (Swizzle Input Axis Values, Negate) qui rangent chaque touche sur le bon axe.',
     },
   ],
   objectives: [`${MOVE} (Triggered) → Add Movement Input, avec le Y du joystick vers +X et le X vers +Y.`, 'Le joueur atteint la Balise 1, puis la Balise 2.', 'Touche Vérifier.'],
@@ -517,7 +517,7 @@ export const lessonLookWalk: Lesson = {
     {
       title: 'Dans UE',
       body:
-        'Tu as refait **BP_ThirdPersonCharacter** : Movement Input, Camera Input et Jump Input, CameraBoom et FollowCamera, Orient Rotation to Movement. Dans UE 5, un nouveau projet Third Person a exactement ce graphe ; ouvre-le et compare. Le template met aussi Rotation Rate à 500 et Max Walk Speed à 500.\n\n' +
+        'Tu as refait **BP_ThirdPersonCharacter** : Movement Input, Camera Input et Jump Input, CameraBoom et FollowCamera, Orient Rotation to Movement. Un nouveau projet Third Person d’UE 5 repose sur le même principe ; ouvre-le et compare. Selon la version, des détails changent : le template Blueprint d’UE 5.1 branche Jump sur Triggered, et depuis UE 5.6 il a des variantes (Combat, Platforming, Side Scroller) et des contrôles tactiles. Le template met aussi Rotation Rate à 500 et Max Walk Speed à 500.\n\n' +
         'Créer › Mes projets › **Third Person** monte ce même personnage dans l’appli, avec un petit parcours.',
     },
   ],
@@ -759,7 +759,7 @@ export const lessonDrone: Lesson = {
     `Nœuds : ${USE} (dans les deux), Is Valid, Set Pilote, Self, Get Controller, Possess. Composant : Floating Pawn Movement.`,
     `Solution : BP_Joueur, ${USE} Started → Is Valid (DroneProche) → Set Pilote (Target DroneProche, valeur Self) → Possess (Target Get Controller, In Pawn DroneProche). BP_Drone : ${USE} Started → Possess (Target Get Controller, In Pawn Pilote) ; + Add › Floating Pawn Movement.`,
   ],
-  challenge: 'Ajoute à BP_Drone un IA_Monter sur Espace : Triggered → Add Movement Input, World Direction (0, 0, 1). Le drone monte-t-il ? Et pourquoi Set Control Rotation (Pitch 0) peut-il servir après un Possess ?',
+  challenge: 'Ajoute à BP_Drone un IA_Monter sur Espace : Triggered → Add Movement Input, World Direction (0, 0, 1). Le drone monte-t-il ? Et en revenant au joueur, la vue se remet dans son dos (Possess prend sa rotation) : comment garder plutôt la direction où regardait le drone, avec Get Control Rotation et Set Control Rotation ?',
   setup: droneProject,
   scenario: DRONE_SCENARIO,
   checks: [

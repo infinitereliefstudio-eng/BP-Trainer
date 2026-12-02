@@ -105,7 +105,8 @@ export function InputActionDetails({ id }: { id: string }) {
   );
 }
 
-// Modifiers of a mapping (3D-6, V8.0): Negate (its axes) and Swizzle Input Axis Values, the two the template uses.
+// Modifiers of a mapping (3D-6, V8.0): Negate (its axes) and Swizzle Input Axis Values, the two the template uses;
+// Scalar (V8.8), to make the finger turn the view faster or slower, as in UE.
 const hasNegate = (m: InputModifier[] | undefined) => !!m?.some((x) => x.kind === 'Negate');
 const negateOf = (m: InputModifier[] | undefined) => (m?.find((x) => x.kind === 'Negate') as { x: boolean; y: boolean } | undefined) ?? { x: true, y: true };
 const setNegate = (m: InputModifier[] | undefined, on: boolean): InputModifier[] => [
@@ -114,6 +115,13 @@ const setNegate = (m: InputModifier[] | undefined, on: boolean): InputModifier[]
 ];
 const setNegateAxis = (m: InputModifier[] | undefined, axis: 'x' | 'y', on: boolean): InputModifier[] =>
   (m ?? []).map((x) => (x.kind === 'Negate' ? { ...x, [axis]: on } : x));
+const scalarOf = (m: InputModifier[] | undefined) => m?.find((x) => x.kind === 'Scalar') as { x: number; y: number } | undefined;
+const setScalar = (m: InputModifier[] | undefined, on: boolean): InputModifier[] => [
+  ...(m ?? []).filter((x) => x.kind !== 'Scalar'),
+  ...(on ? [{ kind: 'Scalar' as const, x: 1, y: 1 }] : []),
+];
+const setScalarAxis = (m: InputModifier[] | undefined, axis: 'x' | 'y', n: number): InputModifier[] =>
+  (m ?? []).map((x) => (x.kind === 'Scalar' ? { ...x, [axis]: n } : x));
 const setSwizzle = (m: InputModifier[] | undefined, on: boolean): InputModifier[] => [
   ...(m ?? []).filter((x) => x.kind !== 'Swizzle'),
   ...(on ? [{ kind: 'Swizzle' as const }] : []),
@@ -201,6 +209,19 @@ export function MappingContextDetails({ id }: { id: string }) {
                     <Check checked={!!m.modifiers?.some((x) => x.kind === 'Swizzle')} onChange={(v) => change(i, 'Swizzle Input Axis Values', { modifiers: setSwizzle(m.modifiers, v) })} />{' '}
                     Swizzle Input Axis Values (YXZ)
                   </span>
+                  <span class="mod-item">
+                    <Check checked={!!scalarOf(m.modifiers)} onChange={(v) => change(i, 'Scalar', { modifiers: setScalar(m.modifiers, v) })} /> Scalar
+                  </span>
+                  {scalarOf(m.modifiers) && (
+                    <>
+                      <span class="mod-item">
+                        X <NumberField value={scalarOf(m.modifiers)!.x} onCommit={(n) => change(i, 'Scalar X', { modifiers: setScalarAxis(m.modifiers, 'x', n) })} />
+                      </span>
+                      <span class="mod-item">
+                        Y <NumberField value={scalarOf(m.modifiers)!.y} onCommit={(n) => change(i, 'Scalar Y', { modifiers: setScalarAxis(m.modifiers, 'y', n) })} />
+                      </span>
+                    </>
+                  )}
                 </span>
               </Field>
               <button class="chip danger" aria-label="Supprimer la ligne" onClick={() => warn(store.applyProject('Supprimer une ligne', (p) => removeMapping(p, id, i)))}>

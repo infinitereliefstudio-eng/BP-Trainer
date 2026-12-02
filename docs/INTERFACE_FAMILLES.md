@@ -53,6 +53,7 @@ Comme dans UE, dans ce menu : Class Settings, Project Settings.
 | Outliner de Play | l'Outliner reste ouvert (`liveOutliner`) | `play/PlayOverlay.tsx` |
 | F du viewport (V7.78) | la touche F cadre l'acteur choisi (`frame`) | `editor/ViewportBar.tsx` |
 | Joystick, E, F, Espace | pas d'appui long (on tient ces touches pour jouer) ; leur équivalent est dans `title` (`joystick`, `keys`) | `play/PlayOverlay.tsx` |
+| « Mouvement de l'appli » (au-dessus du joystick, V8.8) | famille app : quand aucun Add Movement Input ne déplace le pion, l'appli le fait ; le joystick prend un anneau ambre ; appui long sur l'étiquette (`appMove`) | `play/PlayOverlay.tsx` |
 | Sortie de la vue UE pure | — | `App.tsx` |
 
 L'appui long sur le graphe (= clic droit d'UE) n'a pas de marque visible : il est expliqué dans « Aide et gestes ».

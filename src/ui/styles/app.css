@@ -238,6 +238,12 @@ select.field { padding-right: 4px; }
   background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.18); touch-action: none;
   display: flex; align-items: center; justify-content: center;
 }
+/* V8.8: the app moves the pawn (no Add Movement Input in a graph): an amber ring, and a tag above the stick. */
+.joystick.app-moved:not(.ue-pure *) { border-color: var(--app-line); box-shadow: 0 0 0 2px rgba(138, 109, 20, 0.35); }
+.app-move-tag {
+  position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: 184px; padding: 2px 8px; border-radius: var(--r-2);
+  background: var(--app-bg); border: 1px solid var(--app-line); color: var(--app-text); font-size: var(--fs-sm); white-space: nowrap;
+}
 .knob { width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); border: 2px solid rgba(255, 255, 255, 0.5); pointer-events: none; }
 .look-pad { position: absolute; left: 50%; right: 0; top: 0; bottom: 0; touch-action: none; }
 .keys { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 50px; display: flex; gap: 10px; align-items: flex-end; }

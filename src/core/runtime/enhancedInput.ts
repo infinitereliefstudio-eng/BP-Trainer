@@ -23,7 +23,7 @@
  * 5. Analog keys (3D-6, V8.0): the joystick (Gamepad_Left2D) and the finger
  *    dragged on the right of the screen (Mouse2D) give an X and a Y, set each
  *    frame by setAxis. A digital key gives X = 1 while down. The modifiers of
- *    the mapping (Negate, Swizzle) apply, then the action keeps, axis by axis,
+ *    the mapping (Negate, Swizzle, Scalar) apply, then the action keeps, axis by axis,
  *    the value of largest size among its mappings (UE's Take Highest Absolute
  *    Value), and its Value Type decides what Action Value is: a bool (any
  *    mapping actuated), a float (X) or a Vector 2D. An analog key is actuated
@@ -31,7 +31,7 @@
  *    every frame while the stick is pushed or the finger moves.
  *
  * Simplifications: triggers on the mappings only (not on the Input Action
- * asset), Negate and Swizzle only, no chorded actions.
+ * asset), Negate, Swizzle and Scalar only, no chorded actions.
  */
 import { AXIS_KEYS, type InputModifier, type InputTrigger, type InputValueType, type KeyName, type MappingContext, type Project } from '../model/project';
 import type { RValue } from './world';
@@ -97,6 +97,7 @@ function modified(v: Vec2, mods: readonly InputModifier[] | undefined): Vec2 {
   let out = v;
   for (const m of mods ?? []) {
     if (m.kind === 'Negate') out = { x: m.x ? -out.x : out.x, y: m.y ? -out.y : out.y };
+    else if (m.kind === 'Scalar') out = { x: out.x * m.x, y: out.y * m.y };
     else out = { x: out.y, y: out.x };
   }
   return out;

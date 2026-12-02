@@ -132,7 +132,13 @@ export function PlayOverlay({ session }: Pick<Props, 'session'>) {
           {/* 3D-6: the right half of the screen is UE's mouse (Mouse XY 2D-Axis) once a Mapping Context maps it. */}
           {session.game.looks && <LookPad onLook={(dx, dy) => session.game.addLook(dx, dy)} />}
           {/* The game's joystick, not the world's: it still holds after an Open Level. */}
-          <Joystick onMove={(x, y) => (session.game.move = { x, y })} />
+          <Joystick appMoved={sim.possessed && !sim.movesByGraph} onMove={(x, y) => (session.game.move = { x, y })} />
+          {/* V8.8 (review of the C step, A1): the app moves this pawn, not its graph (no Add Movement Input): said in amber. */}
+          {sim.possessed && !sim.movesByGraph && (
+            <span class="app-move-tag" {...family('app', 'appMove')}>
+              Mouvement de l’appli
+            </span>
+          )}
 
           <div class="keys">
             <Key label="E" k="E" session={session} />
@@ -173,7 +179,6 @@ function Key({ label, k, session, wide }: { label: string; k: InputKey; session:
 
 const PAD_R = 56;
 
-/** A virtual stick: drag from the centre, direction and strength in [-1, 1]. */
 /** The look pad (3D-6): a finger dragged on the right half of the screen moves like UE's mouse, Mouse XY 2D-Axis. */
 function LookPad({ onLook }: { onLook: (dx: number, dy: number) => void }) {
   const last = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -198,7 +203,11 @@ function LookPad({ onLook }: { onLook: (dx: number, dy: number) => void }) {
   );
 }
 
-function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
+/**
+ * A virtual stick: drag from the centre, direction and strength in [-1, 1]. Ringed in amber when the app moves the
+ * pawn itself (V8.8): UE would need Add Movement Input in a graph.
+ */
+function Joystick({ onMove, appMoved }: { onMove: (x: number, y: number) => void; appMoved: boolean }) {
   const knob = useRef<HTMLDivElement>(null);
   const origin = useRef<{ x: number; y: number } | null>(null);
   const set = (dx: number, dy: number) => {
@@ -211,7 +220,7 @@ function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
   };
   return (
     <div
-      class="joystick"
+      class={`joystick${appMoved ? ' app-moved' : ''}`}
       data-origin="touch"
       title={UE_HINT.joystick}
       onPointerDown={(e) => {

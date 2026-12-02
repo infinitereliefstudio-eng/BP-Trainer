@@ -10,7 +10,7 @@ Ce fichier suffit pour reprendre le travail sans l'historique des conversations.
 
 ### Où on en est
 
-- **2 décembre, 14 h 05 : corrections de la revue de la marche C lancées** (« ok pour tes recos, tu peux passer aux corrections ») : **V8.7 faite** (lot 1 : Add Movement Input hors du pion, Control Rotation entre 0 et 360). Suivent la V8.8 (lot 2) et la V8.9 (lot 3, « La tourelle »).
+- **2 décembre, 14 h 05 : corrections de la revue de la marche C lancées** (« ok pour tes recos, tu peux passer aux corrections ») : **V8.7 faite** (lot 1 : Add Movement Input hors du pion, Control Rotation entre 0 et 360), **V8.8 faite** (lot 2 : textes, « Mouvement de l'appli » en ambre, modificateur Scalar, écarts notés). Suit la V8.9 (lot 3, « La tourelle »).
 - **2 décembre, 11 h 49 : revue de la marche C faite** ([REVUE_MARCHE_C.md](REVUE_MARCHE_C.md), V8.0 à V8.6), à la demande de Tristan (« passe a la revue »), avant ses essais. Huit constats en trois lots proposés (V8.7 : Add Movement Input hors du pion ignoré, Control Rotation entre 0 et 360 comme UE ; V8.8 : textes, « exactement ce graphe », mouvement de l'appli en ambre, vitesse du regard, écarts au BACKLOG ; V8.9 : une étape sans aide après le chapitre) et quatre questions. **Rien n'est lancé** : attendre ses réponses et son feu vert.
 - **2 décembre, 11 h 17 : pause demandée par Tristan** (« met a jour le backlog on arete ici ») : **rien n'est en cours**, tout est poussé et déployé (8.6.0, page de test à jour). À la reprise : voir BACKLOG.md, « Reprise par un autre agent » (ses essais, puis la revue de la marche C, puis UI-7).
 - **2 décembre, 10 h 22 : les trois ajouts acceptés par Tristan (« ok pour tes recos d'ajout, tu peux lancer la suite ») et 3D-10 lancés.** Il a aussi confirmé ses essais de l'accueil (« ok pour accueil »). **V8.5 faite** : Floating Pawn Movement, Set Control Rotation, le Spring Arm et la Camera dessinés dans les vues de l'éditeur (voir sa section). **V8.6 faite** : 3D-10, les quatre étapes de la marche C, chapitre « Le personnage et la caméra » de l'Avancé (voir sa section) ; 162 étapes. **La marche C est terminée** (sauf sa revue). Prochaine étape : ses essais, puis la revue de la marche C (V8.0 à V8.6), sur son feu vert, puis UI-7 (finitions).
@@ -1889,3 +1889,14 @@ Tristan a pris toutes les recommandations de la revue ([REVUE_MARCHE_C.md](REVUE
 - Tests : `tests/pawnControl.test.ts` (Add Movement Input dans le Player Controller, dans un Actor Component, depuis un autre acteur ; Yaw 270 après des quarts de tour à gauche ; la rotation prise après les entrées ; Get Actor Rotation à -90), deux tests remis aux valeurs d'UE (Pitch 342,5 et 340).
 
 Version 8.7.0.
+
+## V8.8 (2026-12-02) : revue de la marche C, lot 2 (T1, V1, A1, E1, N1)
+
+- **A1, le mouvement de l'appli se voit** : quand le pion possédé n'est déplacé par aucun graphe (`!sim.movesByGraph`), le joystick prend un anneau ambre et une étiquette « Mouvement de l'appli » s'affiche au-dessus (famille app, cachée par « Vue UE pure ») ; appui long sur l'étiquette : `UE_HINT.appMove`. Le joystick lui-même n'a toujours pas d'appui long (on le tient pour jouer). INTERFACE_FAMILLES.md à jour.
+- **E1, le modificateur Scalar** d'UE (`InputModifier` `{ kind: 'Scalar', x, y }`) : simulé (`enhancedInput.ts`), gardé par le format (`validate.ts`, sans changer de numéro : une ancienne version l'ignore), réglable dans Details d'un Mapping Context (case Scalar, X et Y). Les étapes et le projet Third Person ne l'utilisent pas encore : on attend l'essai de Tristan (BACKLOG, « Écarts notés par la revue de la marche C »).
+- **T1, textes** : Add Movement Input sert dans la même image, après les entrées (fiche et À retenir d'*Avancer par le graphe*, glossaire, question de révision) ; le template relie W, A, S, D ; le défi du *Drone* demande comment garder la direction du regard après Possess ; Set Control Rotation dit que Possess remet déjà la rotation ; commentaire du Joystick remis à sa place dans `PlayOverlay.tsx`.
+- **V1** : « Marcher où l'on regarde » ne dit plus « exactement ce graphe », mais le même principe, avec les écarts selon la version (Jump sur Triggered en 5.1, variantes et contrôles tactiles depuis 5.6).
+- **N1** : écarts notés au BACKLOG (« Écarts notés par la revue de la marche C »).
+- Tests : `tests/axisInput.test.ts` (Scalar et son format).
+
+Version 8.8.0.

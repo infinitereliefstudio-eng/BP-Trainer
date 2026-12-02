@@ -430,6 +430,14 @@ Non simulés, à expliquer dans le mémo : versions Async des nœuds de sauvegar
 
 **Analyse faite le 20 novembre** ([PLAN_NIVEAUX.md](PLAN_NIVEAUX.md)) ; Tristan a pris les sept recommandations (« Ok pour tes recos ») : vrai GameMode, pas de Level Blueprint, étapes à l'Avancé après « Le checkpoint », Quit Game simulé, pin Options sans effet, autonomie A4 dans le parcours, `Lvl_Principal`. Les étapes ci-dessus sont remplacées par celles du plan.
 
+### Écarts notés par la revue de la marche C (V8.8, rien n'est lancé)
+
+- **Le Character démarre et s'arrête net** : il atteint sa vitesse en une image. Dans UE, il accélère à Max Acceleration (2048) et freine (Braking Deceleration Walking 2048, Ground Friction 8), soit environ 0,3 s ; les distances des étapes en seraient un peu plus courtes.
+- **Use Controller Rotation Yaw** ne s'applique qu'à un pion déplacé par son graphe : un pion que l'appli déplace ne tourne pas avec Add Controller Yaw Input (dans UE, `FaceRotation` le tourne quoi qu'il arrive).
+- **Event Possessed** ne part que sur le serveur dans UE ; en multijoueur, pour l'interface, on prend Event Receive Controller Changed. Une ligne « Dans UE » suffirait.
+- **La vitesse du regard au doigt** (E1) : 514 pixels pour un quart de tour, plus que la moitié droite de l'écran d'un téléphone en paysage. Le modificateur Scalar d'UE est simulé depuis la V8.8 (Details d'un Mapping Context) ; à mettre sur la ligne Mouse XY des étapes et du projet Third Person si Tristan trouve le regard trop lent à l'essai.
+- À vérifier dans UE 5.6 et suivants : le template Third Person (où se fait Add Mapping Context, sur quel pin est Jump, les contrôles tactiles) ; si les noms de touches d'UE suivent la disposition du clavier (W, A, S, D sur un clavier français).
+
 ### Aller plus loin après 3D-5 (noté pendant la V7.95, rien n'est lancé)
 
 | Idée | Ce qu'elle apprendrait | Pertinence | Difficulté |
@@ -542,6 +550,7 @@ Dans tous les cas : demander l'autorisation après une première leçon réussie
 
 ## Déjà fait, noté ici auparavant
 
+- V8.8 (2 décembre 2026), revue de la marche C, lot 2 : « Mouvement de l'appli » en ambre sur le joystick (A1), modificateur Scalar (E1), textes (T1, V1), écarts notés (N1).
 - V8.7 (2 décembre 2026), revue de la marche C, lot 1 : Add Movement Input compté aussi dans les Actor Components du pion et dans le Player Controller (M1) ; Control Rotation entre 0 et 360 et prise après les entrées, Get Actor Rotation entre -180 et 180 (R1).
 - V8.6 (2 décembre 2026), 3D-10 : Avancer par le graphe, La caméra à l'épaule, Marcher où l'on regarde, Le drone (chapitre « Le personnage et la caméra » de l'Avancé) ; fiche de mémo, glossaire, révision ; scénarios `drag`. 162 étapes. **Marche C de la 3D terminée** (reste sa revue).
 - V8.5 (2 décembre 2026), marche C : Floating Pawn Movement (un Pawn qui vole par son graphe), Set Control Rotation, le Spring Arm et la Camera dessinés dans les vues de l'éditeur ; format 23.

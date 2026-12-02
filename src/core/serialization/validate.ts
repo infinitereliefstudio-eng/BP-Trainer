@@ -186,7 +186,10 @@ function checkAssets(p: Obj): void {
       // Modifiers (3D-6): an unknown one is dropped.
       if (line.modifiers !== undefined) {
         const mods = Array.isArray(line.modifiers) ? (line.modifiers as unknown[]) : [];
-        line.modifiers = mods.filter((x) => isObj(x) && (x.kind === 'Swizzle' || (x.kind === 'Negate' && typeof x.x === 'boolean' && typeof x.y === 'boolean')));
+        const finite = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
+        line.modifiers = mods.filter(
+          (x) => isObj(x) && (x.kind === 'Swizzle' || (x.kind === 'Negate' && typeof x.x === 'boolean' && typeof x.y === 'boolean') || (x.kind === 'Scalar' && finite(x.x) && finite(x.y))),
+        );
       }
     }
   }

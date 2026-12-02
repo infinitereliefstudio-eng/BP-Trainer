@@ -9,6 +9,8 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 
 ## Reprise par un autre agent (à jour le 2 décembre 2026, après la V8.6)
 
+**Pause demandée par Tristan le 2 décembre à 11 h 17 (« met a jour le backlog on arete ici ») : rien n'est en cours, tout est poussé et déployé (8.6.0, CI verte, page de test à jour).** La suite ci-dessous ne change pas : ses essais, puis la revue de la marche C, puis UI-7, sur son feu vert à chaque fois.
+
 **2 décembre, 10 h 22 : Tristan a confirmé l'accueil (« ok pour accueil ») et lancé les trois ajouts puis 3D-10 (« ok pour tes recos d'ajout, tu peux lancer la suite »).** **V8.5 faite** (Floating Pawn Movement, Set Control Rotation, le Spring Arm et la Camera dans les vues) et **V8.6 faite** (3D-10 : quatre étapes, chapitre « Le personnage et la caméra » de l'Avancé ; 162 étapes) ; voir HANDOFF.md. **La marche C est terminée. Rien n'est en cours.** À la reprise, dans l'ordre :
 1. **Ses essais sur téléphone** : l'accueil est confirmé ; restent le reste des V7.81 à V8.4 (voir plus bas) et les quatre nouvelles étapes en Play 3D (le joystick, le glisser à droite, la caméra au bout du bras dans le Viewport, le drone et E).
 2. **La revue de la marche C** (V8.0 à V8.6), sur son feu vert.

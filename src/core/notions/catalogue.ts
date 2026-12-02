@@ -74,6 +74,9 @@ export const NOTIONS: readonly Notion[] = [
   { id: 'game-instance', title: 'GameInstance', covers: 'un objet pour toute la partie : Game Instance Class (Maps & Modes), Get Game Instance, Cast To, Event Init' },
   { id: 'game-mode', title: 'GameMode', covers: 'le GameMode fait apparaître le joueur : Default Pawn Class, Player Controller Class, Default GameMode, GameMode Override d’un niveau' },
   { id: 'character', title: 'Character et Character Movement', covers: 'marcher, sauter et tomber : Jump, Event On Landed, une base qui bouge, Kill Z' },
+  { id: 'movement-input', title: 'Le mouvement par le graphe', covers: 'Input Action en Axis2D, Add Movement Input, le composant de mouvement qui déplace le pion (Character Movement, Floating Pawn Movement)' },
+  { id: 'camera', title: 'Caméra et Control Rotation', covers: 'Spring Arm, Camera, Control Rotation, Add Controller Yaw / Pitch Input, marcher où l’on regarde' },
+  { id: 'possess', title: 'Possess', covers: 'le Player Controller change de pion : Possess, Get Controller, l’ancien pion reste dans le niveau' },
   { id: 'mixed', title: 'Entraînement mélangé', covers: 'choisir soi-même l’outil, sans que la consigne le dise' },
 ];
 

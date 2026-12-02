@@ -181,6 +181,10 @@ function playScenario(lesson: Pick<Lesson, 'scenario' | 'checks' | 'slots' | 'ki
       seen = 0;
     } else if ('fps' in step) dt = 1 / step.fps;
     else if ('look' in step) game.world.player.yaw = step.look;
+    else if ('drag' in step) {
+      game.world.addLook(step.drag[0], step.drag[1]);
+      game.step(dt);
+    }
     else if ('wait' in step) for (let t = 0; t < step.wait - 1e-9; t += dt) game.step(dt);
     else if ('teleport' in step) {
       game.world.teleportPlayer(step.teleport[0], step.teleport[1], step.teleport[2]);

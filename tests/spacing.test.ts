@@ -47,12 +47,17 @@ const KNOWN_GAPS: Record<string, number> = {
   // V7.63: M4 no longer hides its board with E (a feature added only to keep these two under 15): accepted.
   // V7.96 inserted the three Character steps (« Le saut », « L’étage », « Le vide ») between A4 and M5: the gaps that
   // cross them grew by three; actor-components and widget-component went just over 15 (18 and 16).
-  'actor-components': 18,
-  'widget-component': 16,
+  // V8.6 inserted the four Third Person steps (« Avancer par le graphe » to « Le drone ») between « Le vide » and M5:
+  // the gaps that cross them grew by four; game-mode went just over 15 (18). « Marcher où l’on regarde » writes the
+  // template's Jump, which keeps character under 15.
+  'actor-components': 22,
+  'widget-component': 20,
+  'game-mode': 18,
+  'movement-input': 16, // V8.6: runs to the end of the path (« Le drone » is its last writer, then M5 to the Expert)
   input: 16,
   'enhanced-input': 16,
   umg: 31,
-  'ui-input': 56,
+  'ui-input': 60,
   arrays: 29, // lot 3 added Confirmé steps inside this gap: lot 4
   cast: 29, // lot 3 added Confirmé steps inside this gap: lot 4
   components: 27,
@@ -60,12 +65,12 @@ const KNOWN_GAPS: Record<string, number> = {
   'data-tables': 67, // runs to the end of the path
   destroy: 46,
   dispatchers: 27,
-  enum: 43,
-  'flow-memory': 36, // V7.72: X1 out of the path, minus one. V7.70: X6 at the end too. V7.69: X5 at the end too. V7.68: X4 at the end too. V7.67: X3 at the end of the path, the gap to the end grew by one
+  enum: 47,
+  'flow-memory': 40, // V7.72: X1 out of the path, minus one. V7.70: X6 at the end too. V7.69: X5 at the end too. V7.68: X4 at the end too. V7.67: X3 at the end of the path, the gap to the end grew by one
   functions: 39, // lot 3 added Confirmé steps inside this gap: lot 4
-  hit: 36, // V7.72: X1 out of the path, minus one. V7.70: X6 at the end. V7.69: X5 at the end. V7.68: X4 at the end. V7.67: X3 at the end. V7.37: T4 sits after l-caisse (16 then), V7.43 put the Widget Component steps after it;, the only step that writes Event Hit; anywhere earlier it stretched input or events past 15
-  inheritance: 42, // runs to the end of the path
-  interfaces: 25,
+  hit: 40, // V7.72: X1 out of the path, minus one. V7.70: X6 at the end. V7.69: X5 at the end. V7.68: X4 at the end. V7.67: X3 at the end. V7.37: T4 sits after l-caisse (16 then), V7.43 put the Widget Component steps after it;, the only step that writes Event Hit; anywhere earlier it stretched input or events past 15
+  inheritance: 46, // runs to the end of the path
+  interfaces: 29,
   latent: 50, // runs to the end of the path
   locals: 39, // lot 3 added Confirmé steps inside this gap: lot 4
   loops: 22,
@@ -80,12 +85,12 @@ const KNOWN_GAPS: Record<string, number> = {
   sets: 34, // lot 3 added Confirmé steps inside this gap: lot 4
   spawn: 41, // lot 3 added Confirmé steps inside this gap: lot 4
   structs: 60, // runs to the end of the path
-  switch: 43, // V7.72: X1 out of the path, minus one. V7.67: X3 at the end of the path
-  tick: 61, // runs to the end of the path
+  switch: 47, // V7.72: X1 out of the path, minus one. V7.67: X3 at the end of the path
+  tick: 65, // runs to the end of the path
   timeline: 49,
-  timers: 38, // V7.72: X1 out of the path, minus one
-  trace: 25, // V7.50: the level steps sit between M2 and the end of the Avancé
-  visibility: 35, // runs to the end of the path
+  timers: 42, // V7.72: X1 out of the path, minus one
+  trace: 29, // V7.50: the level steps sit between M2 and the end of the Avancé
+  visibility: 39, // runs to the end of the path
 };
 
 const practised = LESSONS.map(practisedBy);

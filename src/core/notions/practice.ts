@@ -59,6 +59,10 @@ const NODE_NOTIONS: [RegExp, string][] = [
   [/^level\./, 'levels'],
   // The Character and its Character Movement (V7.95).
   [/^(character\.|movement\.|event\.(landed|jumped)$|actor\.getVelocity$)/, 'character'],
+  // The Third Person template and Possess (3D-10, V8.6).
+  [/^pawn\.addMovementInput$/, 'movement-input'],
+  [/^(pawn\.(addControllerYawInput|addControllerPitchInput|getControlRotation)|controller\.setControlRotation)$/, 'camera'],
+  [/^(controller\.(possess|unpossess|getControlledPawn)|event\.(possessed|unpossessed))$/, 'possess'],
   [/^(game\.getGameInstance|event\.gameInit|event\.gameShutdown)$/, 'game-instance'],
   [/^game\.getGameMode$/, 'game-mode'],
   [/^(component\.getOwner|actor\.getComponentsByClass|actor\.getComponentByClass|event\.componentDispatcher|dispatcher\.bindNative)$/, 'actor-components'],

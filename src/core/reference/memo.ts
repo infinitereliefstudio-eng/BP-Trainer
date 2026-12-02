@@ -151,12 +151,29 @@ export const MEMO: MemoCard[] = [
       '- **Input Action** (IA_Interagir, IA_Deplacer) : une intention, sans touche. Elle a un type de valeur : Bool pour un bouton, Axis2D pour un stick.\n' +
       '- **Input Mapping Context** (IMC_Defaut) : la table qui relie des touches et boutons à des actions. On peut en avoir plusieurs (à pied, en menu, en véhicule).\n' +
       '- **Add Mapping Context** : au BeginPlay, sur l’Enhanced Input Local Player Subsystem du Player Controller (Get Player Controller, ou Get Controller → Cast To PlayerController comme le template Third Person). Sans lui, aucune action ne se déclenche : c’est l’oubli le plus courant.\n\n' +
-      'Chaque ligne d’un contexte peut avoir un **déclencheur** : Pressed (à l’appui), Released (au relâchement), Hold (après un temps), et d’autres dans UE (Tap, Pulse, Chorded Action). BP Trainer simule Down, Pressed, Released et Hold, pour des actions Bool ; les actions Axis2D (déplacement) et les modificateurs restent à venir.\n\n' +
+      'Chaque ligne d’un contexte peut avoir un **déclencheur** : Pressed (à l’appui), Released (au relâchement), Hold (après un temps), et d’autres dans UE (Tap, Pulse, Chorded Action). BP Trainer simule Down, Pressed, Released et Hold. Depuis la V8.0, une action peut aussi être Axis1D ou Axis2D (le joystick, le doigt glissé sur la droite de l’écran), avec les modificateurs Negate et Swizzle Input Axis Values.\n\n' +
       'Dans le graphe, l’événement de l’action a plusieurs sorties : **Started** (l’appui commence), **Triggered** (à chaque image tant que l’action est active), **Completed** (relâché), plus Ongoing et Canceled.\n\n' +
       'Pour « une fois à l’appui », utilise **Started**. Pour un déplacement continu, **Triggered** et sa pin Action Value.\n\n' +
       'L’intérêt : changer une touche ou ajouter la manette se fait dans le Mapping Context, sans toucher aux graphes.\n\n' +
       'Le **Player Controller** représente le joueur pendant toute la partie et possède son pion. Un Blueprint Player Controller ne sert que s’il est choisi comme **Player Controller Class** dans les Class Defaults du GameMode.\n\n' +
       'Qui reçoit une touche ? Les acteurs abonnés aux entrées forment une pile : le dernier abonné en haut, puis le Player Controller, et le pion du joueur en bas. Un événement de touche avec **Consume Input** (coché par défaut) garde la touche : ceux d’en dessous ne la voient pas. D’où la règle des vrais projets : le joueur (ou son PlayerController) écoute les entrées, et parle aux objets.',
+  },
+  {
+    id: 'm-pion-camera',
+    theme: 'framework',
+    title: 'Le pion, son mouvement et sa caméra',
+    summary: 'Character ou Pawn, Add Movement Input, Spring Arm et Camera, Control Rotation, Possess : le template Third Person.',
+    keywords: ['character', 'pawn', 'add movement input', 'spring arm', 'camera', 'control rotation', 'possess', 'floating pawn movement', 'third person', 'template'],
+    lessons: ['l-saut', 'l-avancer', 'l-camera-epaule', 'l-marcher-regard', 'l-drone'],
+    body:
+      'Un nouveau projet **Third Person** d’UE 5 a un personnage déjà monté, **BP_ThirdPersonCharacter**. Il tient en quelques pièces, refaites dans le chapitre « Le personnage et la caméra ».\n\n' +
+      '- **Character ou Pawn** : un Character marche, saute et tombe avec son **CharacterMovement** ; un Pawn n’a aucun composant de mouvement, il faut lui en ajouter un (**Floating Pawn Movement** pour qu’il vole).\n' +
+      '- **Add Movement Input** : le graphe demande, le composant de mouvement avance. Le joystick est une Input Action **Axis2D** (IA_Move), dont X et Y deviennent deux Add Movement Input.\n' +
+      '- **Control Rotation** : la rotation du Player Controller, là où le joueur regarde. **Add Controller Yaw Input** et **Add Controller Pitch Input** la tournent (IA_Look) ; Set Control Rotation la remplace.\n' +
+      '- **CameraBoom** (Spring Arm, Use Pawn Control Rotation) et **FollowCamera** : la vue suit la Control Rotation, à Target Arm Length derrière le personnage.\n' +
+      '- **Get Forward / Right Vector** du Yaw de la Control Rotation : « vers l’avant » est là où regarde la caméra ; **Orient Rotation to Movement** tourne le personnage vers où il marche (Use Controller Rotation Yaw décoché).\n' +
+      '- **Possess** : le Player Controller change de pion (un véhicule, un drone) ; l’ancien reste dans le niveau. Les Input Actions d’un pion ne marchent que tant qu’il est possédé.\n\n' +
+      'Dans BP Trainer, un pion dont le graphe n’appelle aucun Add Movement Input est encore déplacé par l’appli, et un pion sans Camera garde la caméra suiveuse de l’appli. Créer › Mes projets › Third Person monte le personnage du template. Pas simulés : le Pitch et le Roll des acteurs, l’animation, les AI Controllers.',
   },
   {
     id: 'm-umg',

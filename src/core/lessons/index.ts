@@ -91,6 +91,7 @@ import { autonomyEnergy } from './library/stationEnergy';
 import { debug26, lessonBarPerEnemy, lessonEnemyBar } from './library/widgetBars';
 import { transferNames } from './library/widgetNames';
 import { lessonJump, lessonUpperFloor, lessonVoid } from './library/jumping';
+import { lessonDrone, lessonForward, lessonLookWalk, lessonShoulder } from './library/thirdPerson';
 import { AVOID } from './library/avoid';
 import { QUALITY } from './library/quality';
 import { isNumbered, type Lesson } from './types';
@@ -259,6 +260,11 @@ export const LESSONS: Lesson[] = [
   lessonJump,
   lessonUpperFloor,
   lessonVoid,
+  // 3D-10 (V8.6): the Third Person template rebuilt step by step, then a drone to pilot (Possess) and leave.
+  lessonForward,
+  lessonShoulder,
+  lessonLookWalk,
+  lessonDrone,
   mixedMarket,
   debug26,
   complete6,

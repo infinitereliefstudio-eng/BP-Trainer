@@ -21,6 +21,12 @@ export const MEMO_QUIZ: QuizQuestion[] = [
     'Le Level Blueprint est lié à un seul niveau : rien n’y est réutilisable. La logique d’un objet vit dans sa classe.',
   ),
   q(
+    'm-pion-camera',
+    'Dans le template Third Person, pourquoi le personnage se tourne-t-il vers où il marche, et non avec la caméra ?',
+    ['Use Controller Rotation Yaw est décoché et Orient Rotation to Movement coché', 'Son graphe fait Set Actor Rotation à chaque image', 'La caméra est un enfant de la capsule', 'Add Movement Input tourne toujours le pion'],
+    'Use Controller Rotation Yaw ferait pivoter le pion avec la Control Rotation ; le template le décoche et laisse son CharacterMovement le tourner vers sa direction de marche.',
+  ),
+  q(
     'm-cycle-vie',
     'Quel événement couvre tous les cas où un acteur cesse de jouer (détruit, niveau quitté, fin de partie) ?',
     ['Event End Play', 'Event Destroyed', 'Event Tick', 'Event BeginPlay'],

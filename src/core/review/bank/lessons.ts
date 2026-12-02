@@ -1061,6 +1061,30 @@ export const LESSON_QUIZ: QuizQuestion[] = [
     'Sous la Kill Z, UE détruit le Character (FellOutOfWorld). Relancer le niveau ou refaire un pion est le travail du jeu, par exemple depuis Event Destroyed.',
   ),
   q(
+    'l-avancer',
+    'Le graphe de BP_Joueur appelle Add Movement Input, World Direction (1, 0, 0), Scale Value = le Y du joystick. Quand le joueur avance-t-il ?',
+    ['À l’image suivante : son Character Movement consomme la demande et marche', 'Tout de suite, téléporté de Scale Value cm', 'Jamais : il faut aussi Set Actor Location', 'Seulement si l’appli le déplace encore au joystick'],
+    'Add Movement Input ne déplace rien lui-même : il additionne une demande que le composant de mouvement du pion (le Character Movement) utilise à sa prochaine image, à Max Walk Speed au plus.',
+  ),
+  q(
+    'l-camera-epaule',
+    'Une Camera attachée à un Spring Arm, IA_Regarder branché sur Add Controller Yaw Input. Le doigt glisse, le Yaw de la Control Rotation change, mais la vue ne tourne pas. Que manque-t-il le plus souvent ?',
+    ['Use Pawn Control Rotation, coché sur le Spring Arm', 'Un Set Actor Rotation du joueur à chaque image', 'Un second Spring Arm', 'Rien : la Control Rotation ne tourne jamais la caméra'],
+    'Le Spring Arm suit la rotation du pion, sauf s’il a Use Pawn Control Rotation : il prend alors celle du Player Controller, que changent Add Controller Yaw et Pitch Input.',
+  ),
+  q(
+    'l-marcher-regard',
+    'Les World Direction viennent de Get Forward Vector et Get Right Vector de toute la Control Rotation. Quand on regarde vers le haut, que se passe-t-il ?',
+    ['Le joueur marche plus lentement : l’avant monte, et il en reste moins à plat', 'Rien ne change', 'Le joueur s’envole', 'Le joueur recule'],
+    'Un Character ne garde de la direction que ce qui est à plat : avec un Pitch de 50°, il n’en reste que 64 %. Le template ne garde que le Yaw (Break Rotator → Make Rotator).',
+  ),
+  q(
+    'l-drone',
+    'Le joueur passe dans un drone (un Pawn) par Possess. Le graphe du drone appelle Add Movement Input, et pourtant il ne bouge pas. Pourquoi ?',
+    ['Un Pawn n’a pas de composant de mouvement : il lui faut un Floating Pawn Movement', 'Possess ne donne pas le joystick au nouveau pion', 'Un drone ne peut pas être possédé', 'Il faut d’abord faire Unpossess du personnage'],
+    'Add Movement Input demande, un composant de mouvement exécute. Un Character a le sien (CharacterMovement) ; un Pawn, aucun : + Add › Floating Pawn Movement pour qu’il vole.',
+  ),
+  q(
     'l-couloir',
     'Une porte fait Open Level (by Name) vers Lvl_Atelier. Que devient le niveau quitté ?',
     ['Tout disparaît : acteurs, pion, Player Controller, widgets ; l’atelier démarre comme au premier Play', 'Il reste chargé en arrière-plan, prêt pour le retour', 'Seuls ses acteurs posés disparaissent, le joueur garde son pion', 'Rien ne change avant la fin de la chaîne suivante'],

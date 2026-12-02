@@ -69,3 +69,5 @@ Bonne nouvelle pour les étapes à touche : le modèle Third Person d'UE fait to
 | 3D-6 (Axis1D / Axis2D, joystick et glisser, Negate, Swizzle) et 3D-7 (Add Movement Input, Control Rotation) | V8.0, V8.1 | **fait** le 29 nov. ; pause pour les essais ; ensuite 3D-8 |
 | 3D-8 : Spring Arm et Camera, la vue de Play depuis la Camera du pion, le projet Third Person | V8.2 | **fait** le 29 nov. |
 | 3D-9 : Possess et Unpossess | V8.3 | **fait** le 29 nov. ; ensuite 3D-10 (les étapes) |
+| Ajouts : Floating Pawn Movement, Set Control Rotation, le Spring Arm et la Camera dans les vues | V8.5 | **fait** le 2 déc. |
+| 3D-10 : les étapes (Avancer par le graphe, La caméra à l'épaule, Marcher où l'on regarde, Le drone) | V8.6 | **fait** le 2 déc. : **phase 5 (marche C) terminée** ; prochaine étape : la revue de la marche C, sur son feu vert, puis UI-7 |

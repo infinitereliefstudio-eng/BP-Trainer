@@ -54,6 +54,7 @@ export const CHAPTERS: readonly Chapter[] = [
   { level: 'avance', title: 'Dialogues et sauvegarde', from: 'l-interrogatoire' },
   { level: 'avance', title: 'Niveaux et GameInstance', from: 'l-couloir' },
   { level: 'avance', title: 'Sauter et tomber', from: 'l-saut' },
+  { level: 'avance', title: 'Le personnage et la caméra', from: 'l-avancer' },
   { level: 'avance', title: 'Fin du niveau', from: 'm5-marche' },
 
   { level: 'expert', title: 'Projets', from: 'x2-atelier' },

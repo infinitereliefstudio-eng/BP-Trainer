@@ -169,6 +169,10 @@ export const LESSON_NOTIONS: Record<string, StepNotions> = {
   'l-saut': N(['character'], ['enhanced-input', 'player-controller', 'print']),
   'l-etage': N(['character', 'rotation'], ['timeline', 'overlap', 'cast', 'variables']),
   'l-vide': N(['character'], ['destroy', 'levels', 'character']),
+  'l-avancer': N(['movement-input'], ['enhanced-input', 'character']),
+  'l-camera-epaule': N(['camera'], ['movement-input', 'build-actor', 'enhanced-input']),
+  'l-marcher-regard': N(['movement-input', 'camera'], ['rotation', 'character']),
+  'l-drone': N(['possess', 'movement-input'], ['overlap', 'cast', 'references', 'other-bp', 'camera']),
   's4-fusibles': N([], ['save-game', 'cast', 'other-bp', 'destroy', 'overlap', 'input', 'enhanced-input', 'trace', 'interfaces', 'game-instance', 'visibility', 'loops', 'actor-components', 'functions', 'player-controller']),
   // Expert. V7.72: each project declares everything its solution writes (tests/lot2), X1 is out of the path.
   'x3-arene': N(['inheritance'], ['actor-components', 'dispatchers', 'tick', 'trace', 'data-tables', 'structs', 'random', 'spawn', 'timers', 'cast', 'umg', 'ui-input', 'save-game', 'game-mode', 'functions', 'input', 'enhanced-input', 'arrays', 'latent', 'sequence', 'other-bp', 'player-controller', 'overlap', 'destroy']),

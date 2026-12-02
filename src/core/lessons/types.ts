@@ -30,6 +30,11 @@ export type ScenarioStep =
   | { click: string; nth?: number; row?: string }
   /** Turn the player to face this yaw, in degrees (0 = +X, 90 = +Y, towards the bottom of the screen). */
   | { look: number }
+  /**
+   * The finger dragged on the right half of the screen (3D-10, V8.6): Mouse XY 2D-Axis, in screen pixels (Y down), during
+   * one frame. 514 px to the right turn the Control Rotation 90° through Add Controller Yaw Input (× 0,07 × 2,5).
+   */
+  | { drag: [number, number] }
   /** Frames per second from here on (60 by default): Delta Seconds changes with it, as on a slower device. */
   | { fps: number }
   /**

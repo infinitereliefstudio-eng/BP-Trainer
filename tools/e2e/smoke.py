@@ -443,14 +443,14 @@ async def main():
         await page.wait_for_timeout(500)
         await show_level(page, 'Avancé')
         await shot('20_home_advanced')
-        # UI-2 (V7.85): levels and chapters are folded but the step to do next; « Tout déplier » shows the 158 steps (V7.96).
+        # UI-2 (V7.85): levels and chapters are folded but the step to do next; « Tout déplier » shows the 162 steps (V8.6).
         folded = await page.locator('.lesson-item').count()
         if folded >= 60:
             errs.append(f'Parcours : {folded} étapes visibles, les niveaux et chapitres ne sont pas repliés')
         await page.locator('.path-tool', has_text='Tout déplier').tap()
         await page.wait_for_timeout(300)
-        if await page.locator('.lesson-item').count() != 158:
-            errs.append(f"Parcours : {await page.locator('.lesson-item').count()} étapes au lieu de 158 une fois tout déplié")
+        if await page.locator('.lesson-item').count() != 162:
+            errs.append(f"Parcours : {await page.locator('.lesson-item').count()} étapes au lieu de 162 une fois tout déplié")
         await page.locator('.path-tool', has_text='Tout replier').tap()
         await page.wait_for_timeout(200)
         await page.locator('.path-tool', has_text='Codes').tap()
@@ -2407,6 +2407,39 @@ async def main():
                 errs.append(f'Viewport : toucher la caméra choisit {name} au lieu de FollowCamera')
         await page.locator('.graph-tabs .tab', has_text='Event Graph').first.tap()
         await page.wait_for_timeout(200)
+        # 3D-10 (V8.6): « Le drone » solved: Vérifier passes in the app; BP_Drone lists its Floating Pawn Movement under
+        # its components, with UE's Details.
+        await page.evaluate(PUT, ['project:lesson:l-drone', (HERE / 'out' / 'l-drone.json').read_text()])
+        await page.goto(home)
+        await page.wait_for_timeout(500)
+        await show_step(page, 'Le drone')
+        drone = page.locator('.lesson-item').filter(has=page.locator('strong', has_text=re.compile(r'^Le drone$')))
+        await drone.first.tap()
+        await page.wait_for_timeout(600)
+        await page.locator('button', has_text='Vérifier').first.tap()
+        await page.wait_for_timeout(1500)
+        if await page.locator('.success').count() == 0:
+            errs.append('Le drone : la solution de référence ne passe pas dans l’appli')
+        await shot('134_lesson_drone_passed')
+        await close_finish(page)
+        await page.evaluate('() => { const s = window.bpStore; const c = s.project.classes.find(k => k.name === "BP_Drone"); s.openClass(c.id); s.setFocus({ kind: "none" }); }')
+        await page.wait_for_timeout(400)
+        await page.locator('.doc-tab.bp .doc-open', has_text='BP_Drone').first.tap()
+        await page.wait_for_timeout(400)
+        await page.locator('button[aria-label="Ouvrir My Blueprint"]').tap()
+        await page.wait_for_timeout(300)
+        fpm = page.locator('.drawer.left .mb-main', has_text='FloatingPawnMovement')
+        if not await fpm.count():
+            errs.append('Le drone : Components ne montre pas FloatingPawnMovement')
+        else:
+            await fpm.first.tap()
+            await page.wait_for_timeout(400)
+            if not await page.locator('.d-label', has_text='Max Speed').count():
+                errs.append('Floating Pawn Movement : ses Details ne montrent pas Max Speed')
+        await shot('134a_floating_pawn_movement')
+        if await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').count():
+            await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').first.tap()
+            await page.wait_for_timeout(200)
         await page.locator('button[aria-label="Accueil"]').tap()
         await page.wait_for_timeout(300)
         await open_step(page, 'Le vide', first=True)

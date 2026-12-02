@@ -32,7 +32,7 @@ export const UE_HINT = {
   liveOutliner: 'Dans UE : l’Outliner reste ouvert pendant Play et montre les acteurs en direct.',
   joystick: 'Dans UE : les touches Z, Q, S, D (W, A, S, D sur un clavier anglais) ou le stick gauche d’une manette.',
   keys: 'Dans UE : les touches du clavier (E, F, la barre Espace).',
-  appMove: 'Dans UE : un pion ne bouge que si un graphe (le sien, ou celui du Player Controller) appelle Add Movement Input. Ce pion n’en a aucun : c’est l’appli qui le déplace au joystick (Mouvement de l’appli). Voir « Avancer par le graphe ».',
+  appMove: 'Dans UE : un pion ne bouge que si un graphe (le sien, ou celui du Player Controller) appelle Add Movement Input. Ce pion n’a ni Add Movement Input ni Add Controller Yaw / Pitch Input : c’est l’appli qui le déplace au joystick (Mouvement de l’appli). Voir « Avancer par le graphe ».',
   frame: 'Dans UE : la touche F cadre l’acteur choisi dans le viewport (un double-clic dans l’Outliner aussi).',
 } as const;
 

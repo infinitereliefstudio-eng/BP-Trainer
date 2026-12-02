@@ -1,9 +1,10 @@
-/** Les quatre étapes de « Le personnage et la caméra » (3D-10, V8.6) : le template Third Person refait, puis le drone. */
+/** Les étapes de « Le personnage et la caméra » (3D-10, V8.6) : le template Third Person refait, puis le drone ; A5 « Le canon » (V8.9). */
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../src/core/lessons';
 import { edit } from '../src/core/lessons/builder';
 import { CHAPTERS } from '../src/core/lessons/chapters';
 import { lessonDrone, lessonForward, lessonLookWalk, lessonShoulder } from '../src/core/lessons/library/thirdPerson';
+import { autonomyCannon } from '../src/core/lessons/library/thirdPersonCannon';
 import { runLesson } from '../src/core/lessons/runner';
 import type { Lesson } from '../src/core/lessons/types';
 import type { Graph, Project } from '../src/core/model/project';
@@ -27,7 +28,7 @@ describe('« Le personnage et la caméra » (3D-10)', () => {
   it('four steps after « Le vide », in their own chapter of the Avancé, the player a Character', () => {
     const ids = LESSONS.map((l) => l.id);
     const at = ids.indexOf('l-vide');
-    expect(ids.slice(at + 1, at + 6)).toEqual(['l-avancer', 'l-camera-epaule', 'l-marcher-regard', 'l-drone', 'm5-marche']);
+    expect(ids.slice(at + 1, at + 7)).toEqual(['l-avancer', 'l-camera-epaule', 'l-marcher-regard', 'l-drone', 'a5-canon', 'm5-marche']);
     expect(CHAPTERS.find((c) => c.from === 'l-avancer')?.title).toBe('Le personnage et la caméra');
     expect(LESSON_NOTIONS['l-avancer'].teaches).toEqual(['movement-input']);
     expect(LESSON_NOTIONS['l-camera-epaule'].teaches).toEqual(['camera']);
@@ -138,5 +139,48 @@ describe('« Le personnage et la caméra » (3D-10)', () => {
     });
     expect(r.passed).toBe(false);
     expect(failing(r)).toContain('no-errors');
+  });
+});
+
+describe('A5 « Le canon » (V8.9, review of the C step, P1)', () => {
+  const l = autonomyCannon;
+
+  it('an autonomy step of possess two days after « Le drone », a brief only, with its notions', () => {
+    expect(l.chain).toEqual({ notion: 'possess', step: 'autonomy', after: { lesson: 'l-drone', days: 2 } });
+    expect(l.cards.map((c) => c.title)).toEqual(['Cahier des charges', 'Comment t’y prendre']);
+    expect(LESSON_NOTIONS['a5-canon'].teaches).toEqual(['possess', 'camera']);
+  });
+
+  it('the starting project fails from the seat on; the reference solution passes', () => {
+    expect(failing(play(l, () => undefined))).toContain('seat');
+    expect(failing(play(l, (p) => l.solve(p)))).toEqual([]);
+  });
+
+  it('a ray along the world’s X, not the view, hits the target ahead but misses the side one', () => {
+    const r = play(l, (p) => {
+      l.solve(p);
+      const c = edit(p, 'BP_Canon');
+      const fwd = Object.values(c.graph.nodes).find((n) => n.def === 'math.getForwardVector')!;
+      for (const [id, k] of Object.entries(c.graph.links)) if (k.to.node === fwd.id) delete c.graph.links[id];
+    });
+    expect(failing(r)).toEqual(['fire']);
+  });
+
+  it('a cannon that does not turn its view misses the side target', () => {
+    const r = play(l, (p) => {
+      l.solve(p);
+      drop(edit(p, 'BP_Canon').graph, ['pawn.addControllerYawInput']);
+    });
+    expect(failing(r)).toEqual(expect.arrayContaining(['aim', 'fire']));
+  });
+
+  it('without Pilote filled in, E at the cannon does not give the controls back', () => {
+    const r = play(l, (p) => {
+      l.solve(p);
+      const j = edit(p, 'BP_Joueur');
+      const set = Object.values(j.graph.nodes).find((n) => n.def === 'var.setExternal')!;
+      for (const [id, k] of Object.entries(j.graph.links)) if (k.to.node === set.id && k.to.pin === 'value') delete j.graph.links[id];
+    });
+    expect(failing(r)).toContain('back');
   });
 });

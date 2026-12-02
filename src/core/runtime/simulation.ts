@@ -122,6 +122,9 @@ export interface TravelRequest {
 
 /** UE's Sensitivity of the mouse axes (Input settings, Mouse X and Mouse Y): a pixel gives 0,07. */
 export const MOUSE_SENSITIVITY = 0.07;
+/** The nodes by which a graph drives the possessed pawn as in UE: then the app no longer moves it (3D-7, V8.9). */
+const DRIVES_PAWN = new Set(['pawn.addMovementInput', 'pawn.addControllerYawInput', 'pawn.addControllerPitchInput']);
+
 export class Simulation implements InterpreterHost {
   time = 0;
   frame = 0;
@@ -527,13 +530,15 @@ export class Simulation implements InterpreterHost {
   }
 
   /**
-   * The possessed pawn's class decides who moves it (3D-7): its graph if it calls Add Movement Input, else the app.
+   * The possessed pawn's class decides who moves it (3D-7): its graph if it drives it the UE way, else the app.
    * V8.7 (review of the C step, M1): the graphs that count are those of the pawn's class and its parents, of its Actor
    * Components, and of the Player Controller's class (Target: Get Controlled Pawn), where UE projects often put it.
+   * V8.9: driving it the UE way is Add Movement Input, or Add Controller Yaw / Pitch Input (a turret that only turns):
+   * then nothing but its graph moves it, as in UE, and Use Controller Rotation Yaw turns it.
    */
   private adoptPawnClass(): void {
     const cls = this.player.classId ? findClass(this.project, this.player.classId) : undefined;
-    this.movesByGraph = this.movementClasses(cls).some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => n.def === 'pawn.addMovementInput')));
+    this.movesByGraph = this.movementClasses(cls).some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => DRIVES_PAWN.has(n.def))));
     this.useControllerYaw = useControllerYawOf(this.project, cls);
     this.orientRotation = orientRotationOf(this.project, cls);
     // A Pawn with a Floating Pawn Movement (V8.5): it keeps its Velocity from one possession to the next.

@@ -21,8 +21,8 @@ describe('the Character steps (V7.96)', () => {
   it('sit in the Avancé after A4, in their own chapter, before M5', () => {
     const ids = LESSONS.map((l) => l.id);
     const at = ids.indexOf('a4-reprendre');
-    // V8.6: the four steps of « Le personnage et la caméra » come between « Le vide » and M5.
-    expect(ids.slice(at + 1, at + 9)).toEqual(['l-saut', 'l-etage', 'l-vide', 'l-avancer', 'l-camera-epaule', 'l-marcher-regard', 'l-drone', 'm5-marche']);
+    // V8.6: the four steps of « Le personnage et la caméra » come between « Le vide » and M5 (then A5, V8.9).
+    expect(ids.slice(at + 1, at + 9)).toEqual(['l-saut', 'l-etage', 'l-vide', 'l-avancer', 'l-camera-epaule', 'l-marcher-regard', 'l-drone', 'a5-canon']);
     expect(CHAPTERS.find((c) => c.from === 'l-saut')?.title).toBe('Sauter et tomber');
     for (const id of ['l-saut', 'l-etage', 'l-vide']) expect(LESSON_NOTIONS[id].teaches).toContain('character');
     // The player is a Character in each one.

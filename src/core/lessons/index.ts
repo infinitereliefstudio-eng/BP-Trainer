@@ -92,6 +92,7 @@ import { debug26, lessonBarPerEnemy, lessonEnemyBar } from './library/widgetBars
 import { transferNames } from './library/widgetNames';
 import { lessonJump, lessonUpperFloor, lessonVoid } from './library/jumping';
 import { lessonDrone, lessonForward, lessonLookWalk, lessonShoulder } from './library/thirdPerson';
+import { autonomyCannon } from './library/thirdPersonCannon';
 import { AVOID } from './library/avoid';
 import { QUALITY } from './library/quality';
 import { isNumbered, type Lesson } from './types';
@@ -265,6 +266,8 @@ export const LESSONS: Lesson[] = [
   lessonShoulder,
   lessonLookWalk,
   lessonDrone,
+  // V8.9 (review of the C step, P1): the chapter's autonomy step, two days after « Le drone ».
+  autonomyCannon,
   mixedMarket,
   debug26,
   complete6,

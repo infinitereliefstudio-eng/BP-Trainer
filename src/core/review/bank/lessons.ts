@@ -1085,6 +1085,12 @@ export const LESSON_QUIZ: QuizQuestion[] = [
     'Add Movement Input demande, un composant de mouvement exécute. Un Character a le sien (CharacterMovement) ; un Pawn, aucun : + Add › Floating Pawn Movement pour qu’il vole.',
   ),
   q(
+    'a5-canon',
+    'Au canon, un Line Trace part du Viseur. Pour qu’il aille droit devant la vue, une fois le canon tourné, d’où vient sa direction ?',
+    ['Get Forward Vector de Get Control Rotation : là où regarde le joueur', 'Get Actor Forward Vector du personnage resté au sol', 'Toujours (1, 0, 0) : l’avant du monde', 'Get Player Pawn : le rayon va vers le joueur'],
+    'La vue du canon suit la Control Rotation (Add Controller Yaw Input la tourne) : son Get Forward Vector est « droit devant la vue ». End = Start + cette direction × la portée.',
+  ),
+  q(
     'l-couloir',
     'Une porte fait Open Level (by Name) vers Lvl_Atelier. Que devient le niveau quitté ?',
     ['Tout disparaît : acteurs, pion, Player Controller, widgets ; l’atelier démarre comme au premier Play', 'Il reste chargé en arrière-plan, prêt pour le retour', 'Seuls ses acteurs posés disparaissent, le joueur garde son pion', 'Rien ne change avant la fin de la chaîne suivante'],

@@ -443,14 +443,14 @@ async def main():
         await page.wait_for_timeout(500)
         await show_level(page, 'Avancé')
         await shot('20_home_advanced')
-        # UI-2 (V7.85): levels and chapters are folded but the step to do next; « Tout déplier » shows the 162 steps (V8.6).
+        # UI-2 (V7.85): levels and chapters are folded but the step to do next; « Tout déplier » shows the 163 steps (V8.9).
         folded = await page.locator('.lesson-item').count()
         if folded >= 60:
             errs.append(f'Parcours : {folded} étapes visibles, les niveaux et chapitres ne sont pas repliés')
         await page.locator('.path-tool', has_text='Tout déplier').tap()
         await page.wait_for_timeout(300)
-        if await page.locator('.lesson-item').count() != 162:
-            errs.append(f"Parcours : {await page.locator('.lesson-item').count()} étapes au lieu de 162 une fois tout déplié")
+        if await page.locator('.lesson-item').count() != 163:
+            errs.append(f"Parcours : {await page.locator('.lesson-item').count()} étapes au lieu de 163 une fois tout déplié")
         await page.locator('.path-tool', has_text='Tout replier').tap()
         await page.wait_for_timeout(200)
         await page.locator('.path-tool', has_text='Codes').tap()
@@ -2440,6 +2440,20 @@ async def main():
         if await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').count():
             await page.locator('.drawer.right .drawer-head .btn[aria-label="Fermer"]').first.tap()
             await page.wait_for_timeout(200)
+        # V8.9 (review of the C step, P1): A5 « Le canon » solved: Vérifier passes in the app.
+        await page.evaluate(PUT, ['project:lesson:a5-canon', (HERE / 'out' / 'a5-canon.json').read_text()])
+        await page.goto(home)
+        await page.wait_for_timeout(500)
+        await show_step(page, 'Le canon')
+        cannon = page.locator('.lesson-item').filter(has=page.locator('strong', has_text=re.compile(r'^Le canon$')))
+        await cannon.first.tap()
+        await page.wait_for_timeout(600)
+        await page.locator('button', has_text='Vérifier').first.tap()
+        await page.wait_for_timeout(1500)
+        if await page.locator('.success').count() == 0:
+            errs.append('Le canon : la solution de référence ne passe pas dans l’appli')
+        await shot('135_lesson_cannon_passed')
+        await close_finish(page)
         await page.locator('button[aria-label="Accueil"]').tap()
         await page.wait_for_timeout(300)
         await open_step(page, 'Le vide', first=True)

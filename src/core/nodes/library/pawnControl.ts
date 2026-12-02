@@ -37,7 +37,7 @@ export const pawnControlNodes: NodeDefinition[] = [
     category: CAT,
     kind: 'function',
     description:
-      'Tourne la Control Rotation du Player Controller à droite (Val positif) ou à gauche : c’est ce que fait IA_Look avec le X du glisser. Elle tourne une fois par image, après les entrées. La caméra et le pion (Use Controller Rotation Yaw) suivent cette rotation.',
+      'Tourne la Control Rotation du Player Controller à droite (Val positif) ou à gauche : c’est ce que fait IA_Look avec le X du glisser. Elle tourne une fois par image, après les entrées. La caméra et le pion (Use Controller Rotation Yaw) suivent cette rotation. Comme Add Movement Input, il fait du graphe le seul pilote du pion : l’appli ne le déplace plus (un canon qui ne fait que tourner reste en place, comme dans UE).',
     keywords: ['add controller yaw input', 'yaw', 'tourner', 'regarder', 'look', 'camera'],
     pins: (_n, ctx) => [execIn(), pawnTarget(ctx), dataIn('val', 'Val', T.float, { default: 0 }), execOut()],
   },

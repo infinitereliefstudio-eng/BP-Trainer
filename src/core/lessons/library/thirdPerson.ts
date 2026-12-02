@@ -829,3 +829,15 @@ export const lessonDrone: Lesson = {
     },
   ],
 };
+
+// ------------------------------------------------- for « Le canon » (A5, V8.9)
+
+export { QUARTER, NAMES as TP_NAMES, action as tpAction, characterPlayer as tpCharacterPlayer, input as tpInput };
+
+/** BP_Joueur as « Marcher où l'on regarde » leaves it: it walks where the camera looks, looks, jumps. */
+export function tpPlayerDone(player: ClassBuilder): void {
+  wireFixedMove(player);
+  addCamera(player);
+  wireLook(player);
+  solveLookWalk(player.project!);
+}

@@ -111,12 +111,29 @@ describe('the pawn moved by its graph (3D-7)', () => {
     expect(s.player.x).toBe(0);
   });
 
-  it('without Add Movement Input, the app still moves the pawn (the 158 steps)', () => {
-    const { s } = template('Character', undefined, false);
+  it('without Add Movement Input nor Add Controller input, the app still moves the pawn (the 158 steps)', () => {
+    const pb = new ProjectBuilder('t');
+    const j = pb.blueprint('BP_Joueur', 'Character');
+    setPlayerClass(pb.project, j.cls.id);
+    pb.playerStart(0, 0);
+    const s = new Simulation(pb.project);
+    s.start();
+    s.step();
     expect(s.movesByGraph).toBe(false);
     s.move = { x: 1, y: 0 };
     run(s, 0.5);
-    expect(s.player.x).toBeGreaterThan(250);
+    expect(Math.hypot(s.player.x, s.player.y)).toBeGreaterThan(250);
+  });
+
+  it('a pawn whose graph only turns the view (V8.9, a turret): the app no longer moves it, and it turns with the Control Rotation', () => {
+    const { s } = template('Pawn', undefined, false);
+    expect(s.movesByGraph).toBe(true);
+    s.move = { x: 1, y: 0 };
+    run(s, 0.5);
+    expect(Math.hypot(s.player.x, s.player.y)).toBeLessThan(1);
+    s.addLook(514.2857, 0);
+    s.step();
+    expect(s.player.yaw).toBeCloseTo(90, 2);
   });
 
   it('format 21 keeps Orient Rotation to Movement, Rotation Rate and Use Controller Rotation Yaw', () => {

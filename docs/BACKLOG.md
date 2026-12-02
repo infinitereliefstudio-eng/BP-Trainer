@@ -9,7 +9,7 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 
 ## Reprise par un autre agent (à jour le 2 décembre 2026, après la revue de la marche C)
 
-**2 décembre, 11 h 49 : revue de la marche C faite** ([REVUE_MARCHE_C.md](REVUE_MARCHE_C.md)), à la demande de Tristan (« passe a la revue »). **Rien n'est lancé** : huit constats (M1, R1, A1, E1, T1, V1, P1, N1), trois lots proposés (V8.7, V8.8, V8.9) et **quatre questions** à lui poser (Control Rotation entre 0 et 360, le joystick en ambre quand l'appli déplace le pion, la vitesse du regard après son essai, une étape sans aide « La tourelle »). À la reprise, dans l'ordre : ses réponses et son feu vert pour le lot 1 ; ses essais sur téléphone (toujours rien depuis la V7.80 sauf l'accueil, 26 versions) ; puis UI-7. Le reste de cette section ne change pas.
+**2 décembre, 14 h 05 : corrections de la revue de la marche C faites** ([REVUE_MARCHE_C.md](REVUE_MARCHE_C.md)), Tristan ayant pris toutes les recommandations (« ok pour tes recos, tu peux passer aux corrections ») : **V8.7** (Add Movement Input hors du pion, Control Rotation entre 0 et 360), **V8.8** (« Mouvement de l'appli » en ambre, modificateur Scalar, textes, écarts notés), **V8.9** (Autonomie A5 « Le canon », placée après « Le drone » ; le titre « La tourelle » existait déjà au Confirmé). **Rien n'est en cours.** À la reprise, dans l'ordre : **ses essais sur téléphone** (rien depuis la V7.80 sauf l'accueil, 29 versions ; en priorité le chapitre « Le personnage et la caméra » en Play 3D, Le canon, l'étiquette « Mouvement de l'appli », et la vitesse du regard au doigt : si elle est trop lente, mettre un Scalar sur la ligne Mouse XY des étapes, voir « Écarts notés par la revue de la marche C ») ; puis **UI-7**, sur son feu vert. Le reste de cette section ne change pas.
 
 **Pause demandée par Tristan le 2 décembre à 11 h 17 (« met a jour le backlog on arete ici ») : rien n'est en cours, tout est poussé et déployé (8.6.0, CI verte, page de test à jour).** La suite ci-dessous ne change pas : ses essais, puis la revue de la marche C, puis UI-7, sur son feu vert à chaque fois.
 
@@ -433,7 +433,7 @@ Non simulés, à expliquer dans le mémo : versions Async des nœuds de sauvegar
 ### Écarts notés par la revue de la marche C (V8.8, rien n'est lancé)
 
 - **Le Character démarre et s'arrête net** : il atteint sa vitesse en une image. Dans UE, il accélère à Max Acceleration (2048) et freine (Braking Deceleration Walking 2048, Ground Friction 8), soit environ 0,3 s ; les distances des étapes en seraient un peu plus courtes.
-- **Use Controller Rotation Yaw** ne s'applique qu'à un pion déplacé par son graphe : un pion que l'appli déplace ne tourne pas avec Add Controller Yaw Input (dans UE, `FaceRotation` le tourne quoi qu'il arrive).
+- ~~**Use Controller Rotation Yaw** ne s'appliquait qu'à un pion déplacé par son graphe~~ : réglé en V8.9, un graphe qui appelle Add Controller Yaw / Pitch Input pilote aussi le pion (l'appli ne le déplace plus, et Use Controller Rotation Yaw le tourne).
 - **Event Possessed** ne part que sur le serveur dans UE ; en multijoueur, pour l'interface, on prend Event Receive Controller Changed. Une ligne « Dans UE » suffirait.
 - **La vitesse du regard au doigt** (E1) : 514 pixels pour un quart de tour, plus que la moitié droite de l'écran d'un téléphone en paysage. Le modificateur Scalar d'UE est simulé depuis la V8.8 (Details d'un Mapping Context) ; à mettre sur la ligne Mouse XY des étapes et du projet Third Person si Tristan trouve le regard trop lent à l'essai.
 - À vérifier dans UE 5.6 et suivants : le template Third Person (où se fait Add Mapping Context, sur quel pin est Jump, les contrôles tactiles) ; si les noms de touches d'UE suivent la disposition du clavier (W, A, S, D sur un clavier français).
@@ -550,6 +550,7 @@ Dans tous les cas : demander l'autorisation après une première leçon réussie
 
 ## Déjà fait, noté ici auparavant
 
+- V8.9 (2 décembre 2026), revue de la marche C, lot 3 : Autonomie A5 « Le canon » après « Le drone » (P1) ; Add Controller Yaw / Pitch Input font du graphe le pilote du pion.
 - V8.8 (2 décembre 2026), revue de la marche C, lot 2 : « Mouvement de l'appli » en ambre sur le joystick (A1), modificateur Scalar (E1), textes (T1, V1), écarts notés (N1).
 - V8.7 (2 décembre 2026), revue de la marche C, lot 1 : Add Movement Input compté aussi dans les Actor Components du pion et dans le Player Controller (M1) ; Control Rotation entre 0 et 360 et prise après les entrées, Get Actor Rotation entre -180 et 180 (R1).
 - V8.6 (2 décembre 2026), 3D-10 : Avancer par le graphe, La caméra à l'épaule, Marcher où l'on regarde, Le drone (chapitre « Le personnage et la caméra » de l'Avancé) ; fiche de mémo, glossaire, révision ; scénarios `drag`. 162 étapes. **Marche C de la 3D terminée** (reste sa revue).

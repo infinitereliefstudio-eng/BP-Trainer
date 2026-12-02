@@ -51,4 +51,5 @@ Ordre de grandeur : **5 versions**, plus la revue. Chaque version laisse l'appli
 | V8.2 | 3D-8, Spring Arm et Camera, la vue de Play depuis la Camera du pion, projet Third Person | **fait** (29 nov., lancée à 15 h 15) ; icône de caméra dans les vues : pas encore |
 | V8.3 | 3D-9, Possess et Unpossess, Get Controlled Pawn, Event Possessed / Unpossessed | **fait** (29 nov., lancée à 15 h 42) ; Floating Pawn Movement, Set Control Rotation et l'icône de caméra : toujours à proposer |
 | V8.5 | Les trois ajouts : Floating Pawn Movement, Set Control Rotation, le Spring Arm et la Camera dans les vues | **fait** (2 déc., lancé à 10 h 22) |
-| V8.6 | 3D-10, les étapes : Avancer par le graphe, La caméra à l'épaule, Marcher où l'on regarde, Le drone (chapitre « Le personnage et la caméra ») | **fait** (2 déc., lancée à 10 h 22) : **marche C terminée** ; reste sa revue |
+| V8.6 | 3D-10, les étapes : Avancer par le graphe, La caméra à l'épaule, Marcher où l'on regarde, Le drone (chapitre « Le personnage et la caméra ») | **fait** (2 déc., lancée à 10 h 22) : **marche C terminée** |
+| *Revue* | [REVUE_MARCHE_C.md](REVUE_MARCHE_C.md) : huit constats, trois lots proposés (V8.7 à V8.9), quatre questions | **faite** (2 déc., 11 h 49) ; corrections en attente de son feu vert |

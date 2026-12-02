@@ -7,7 +7,9 @@ Deux numérotations se croisent : les **lots du backlog** (1 à 8, ci-dessous) e
 **Pertinence** : ★★★ change vraiment l'apprentissage ou l'usage quotidien ; ★★ utile ; ★ confort ou cas rare.
 **Difficulté** : S, une passe courte ; M, une étape comme celles de la V3 ; L, plusieurs étapes ; XL, un chantier (une nouvelle version).
 
-## Reprise par un autre agent (à jour le 2 décembre 2026, après la V8.6)
+## Reprise par un autre agent (à jour le 2 décembre 2026, après la revue de la marche C)
+
+**2 décembre, 11 h 49 : revue de la marche C faite** ([REVUE_MARCHE_C.md](REVUE_MARCHE_C.md)), à la demande de Tristan (« passe a la revue »). **Rien n'est lancé** : huit constats (M1, R1, A1, E1, T1, V1, P1, N1), trois lots proposés (V8.7, V8.8, V8.9) et **quatre questions** à lui poser (Control Rotation entre 0 et 360, le joystick en ambre quand l'appli déplace le pion, la vitesse du regard après son essai, une étape sans aide « La tourelle »). À la reprise, dans l'ordre : ses réponses et son feu vert pour le lot 1 ; ses essais sur téléphone (toujours rien depuis la V7.80 sauf l'accueil, 26 versions) ; puis UI-7. Le reste de cette section ne change pas.
 
 **Pause demandée par Tristan le 2 décembre à 11 h 17 (« met a jour le backlog on arete ici ») : rien n'est en cours, tout est poussé et déployé (8.6.0, CI verte, page de test à jour).** La suite ci-dessous ne change pas : ses essais, puis la revue de la marche C, puis UI-7, sur son feu vert à chaque fois.
 

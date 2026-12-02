@@ -127,8 +127,10 @@ export interface WorldApi {
   possess(pawn: ActorRT | null): { unpossessed?: ActorRT; possessed?: ActorRT };
   /** Unpossess (3D-9): the pawn let go, whose Event Unpossessed the node then calls; nothing if it had none. */
   unpossess(): ActorRT | undefined;
-  /** The Player Controller's Control Rotation, in degrees (3D-7). */
+  /** The Player Controller's Control Rotation, in degrees (3D-7): each axis between 0 and 360, as in UE (V8.7). */
   controlRotation: { pitch: number; yaw: number; roll: number };
+  /** What Add Controller Yaw / Pitch Input added this frame; the Control Rotation takes it after the input (V8.7). */
+  rotationInput: { pitch: number; yaw: number; roll: number };
 }
 
 export interface ValueCx {

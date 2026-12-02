@@ -25,6 +25,7 @@ import { Journal, nextId, type ScreenMessage, type SimLogEntry } from './journal
 import { RunRecord, type NoteCode } from './runRecord';
 import { blockedAt, movePlayer, type BlockingHit } from './movement';
 import { moveCharacter, supportUnder, type CharacterMoveResult } from './characterMovement';
+import { updateControlRotation } from './controlRotation';
 import { floatingOf, moveFloating } from './floatingMovement';
 import { characterMovementOf, orientRotationOf, UE_KILL_Z, useControllerYawOf } from '../model/characterMovement';
 import { PLAYER_HEIGHT } from '../model/heights';
@@ -145,6 +146,8 @@ export class Simulation implements InterpreterHost {
   move = { x: 0, y: 0 };
   /** The Player Controller's Control Rotation, in degrees (3D-7): Add Controller Yaw / Pitch Input, Get Control Rotation. */
   controlRotation = { pitch: 0, yaw: 0, roll: 0 };
+  /** Add Controller Yaw / Pitch Input of this frame, applied after the input (V8.7, as APlayerController::UpdateRotation). */
+  rotationInput = { pitch: 0, yaw: 0, roll: 0 };
   /** The player's pawn calls Add Movement Input somewhere: its graph moves it, not the app (3D-7). */
   movesByGraph = false;
   private useControllerYaw = true;
@@ -500,7 +503,7 @@ export class Simulation implements InterpreterHost {
     }
     this.standCharacter(this.player);
     // Possess: the Player Controller takes the pawn's rotation as its Control Rotation (3D-7).
-    this.controlRotation = { pitch: 0, yaw: this.player.yaw, roll: 0 };
+    this.takeRotationOf(this.player);
     this.adoptPawnClass();
     // The pawn is spawned now: its Construction Script runs, before every BeginPlay.
     this.interp.construct(this.player);
@@ -508,14 +511,47 @@ export class Simulation implements InterpreterHost {
     this.fire(this.player, (n) => n.def === 'event.possessed', 'then', { newController: { ref: 'actor', id: this.controller.id } });
   }
 
-  /** The possessed pawn's class decides who moves it (3D-7): its graph if it calls Add Movement Input, else the app. */
+  /**
+   * Possess: the Player Controller takes the pawn's rotation as its Control Rotation (UE's OnPossess), and drops what
+   * the frame's Add Controller input had added.
+   */
+  private takeRotationOf(pawn: ActorRT): void {
+    this.rotationInput = { pitch: 0, yaw: 0, roll: 0 };
+    this.controlRotation = updateControlRotation({ pitch: 0, yaw: pawn.yaw, roll: 0 }, this.rotationInput);
+  }
+
+  /** One frame of UE's APlayerController::UpdateRotation (V8.7): the Rotation Input added, then the camera manager's limits. */
+  private updateRotation(): void {
+    this.controlRotation = updateControlRotation(this.controlRotation, this.rotationInput);
+    this.rotationInput = { pitch: 0, yaw: 0, roll: 0 };
+  }
+
+  /**
+   * The possessed pawn's class decides who moves it (3D-7): its graph if it calls Add Movement Input, else the app.
+   * V8.7 (review of the C step, M1): the graphs that count are those of the pawn's class and its parents, of its Actor
+   * Components, and of the Player Controller's class (Target: Get Controlled Pawn), where UE projects often put it.
+   */
   private adoptPawnClass(): void {
     const cls = this.player.classId ? findClass(this.project, this.player.classId) : undefined;
-    this.movesByGraph = !!cls && lineage(this.project, cls).some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => n.def === 'pawn.addMovementInput')));
+    this.movesByGraph = this.movementClasses(cls).some((c) => c.graphs.some((g) => Object.values(g.nodes).some((n) => n.def === 'pawn.addMovementInput')));
     this.useControllerYaw = useControllerYawOf(this.project, cls);
     this.orientRotation = orientRotationOf(this.project, cls);
     // A Pawn with a Floating Pawn Movement (V8.5): it keeps its Velocity from one possession to the next.
     if (!this.player.floating) this.player.floating = floatingOf(this.project, cls);
+  }
+
+  /** The classes whose graphs may move the possessed pawn: its lineage, its Actor Components', the Player Controller's. */
+  private movementClasses(cls: BlueprintClass | undefined): BlueprintClass[] {
+    const out: BlueprintClass[] = [];
+    const add = (c: BlueprintClass | undefined) => {
+      if (c) for (const k of lineage(this.project, c)) if (!out.includes(k)) out.push(k);
+    };
+    if (cls) {
+      add(cls);
+      for (const c of inheritedView(cls, this.project).components) if (c.kind === 'ActorComponent' && c.classId) add(findClass(this.project, c.classId));
+    }
+    add(this.controller.classId ? findClass(this.project, this.controller.classId) : undefined);
+    return out;
   }
 
   // ---------------------------------------------------------- possession
@@ -545,7 +581,7 @@ export class Simulation implements InterpreterHost {
       const again = !this.possessed;
       this.possessed = true;
       pawn.receivesInput = true;
-      this.controlRotation = { pitch: 0, yaw: pawn.yaw, roll: 0 };
+      this.takeRotationOf(pawn);
       return again ? { possessed: pawn } : {};
     }
     const i = this.actors.indexOf(pawn);
@@ -560,7 +596,7 @@ export class Simulation implements InterpreterHost {
     pawn.pendingInput = undefined;
     // A Character gets its Character Movement now, standing on what is under it (the app gives it only to the pawn).
     if (!pawn.character) this.makeCharacter(pawn);
-    this.controlRotation = { pitch: 0, yaw: pawn.yaw, roll: 0 };
+    this.takeRotationOf(pawn);
     this.adoptPawnClass();
     return { unpossessed: old, possessed: pawn };
   }
@@ -720,13 +756,20 @@ export class Simulation implements InterpreterHost {
       // The player's input first, as UE's PlayerController ticks before the pawn moves.
       () => this.fireActions(dt),
       () => {
+        // The Control Rotation takes this frame's Add Controller input (UE's UpdateRotation, after the input).
+        this.updateRotation();
         // UI Only: the joystick is input too, and the game gets none.
         const move = this.inputMode === 'UIOnly' ? { x: 0, y: 0 } : this.move;
         // After Unpossess (3D-9), nothing moves the pawn: it has no controller.
         if (this.player.destroyed || !this.possessed) return;
         if (this.movesByGraph) this.moveByGraph(dt);
-        else if (this.player.character) this.characterMoved(moveCharacter(this.player, move, this.actors, dt, this.levelFloor));
-        else for (const h of movePlayer(this.player, move, this.actors, dt)) this.fireHit(h);
+        else {
+          // Moved by the app: an Add Movement Input aimed at it from elsewhere (another actor) is used up unused, as UE's
+          // movement component consumes its input every frame; it does not pile up (V8.7).
+          this.player.pendingInput = undefined;
+          if (this.player.character) this.characterMoved(moveCharacter(this.player, move, this.actors, dt, this.levelFloor));
+          else for (const h of movePlayer(this.player, move, this.actors, dt)) this.fireHit(h);
+        }
       },
       () => {
         updateOverlaps([...(this.player.destroyed ? [] : [this.player]), ...this.actors.filter((a) => !a.destroyed)], this.fire, this.broadcast);

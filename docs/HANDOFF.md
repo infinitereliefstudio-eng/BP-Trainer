@@ -4,12 +4,13 @@ Ce fichier suffit pour reprendre le travail sans l'historique des conversations.
 
 À lire ensuite : [ARCHITECTURE.md](ARCHITECTURE.md) (le code), [BACKLOG.md](BACKLOG.md) (noté pour plus tard, à ne pas faire sans demande, avec l'ordre des prochains chantiers), [REVUE_MARCHE_B.md](REVUE_MARCHE_B.md) (la dernière revue, celle de la marche B de la 3D, V7.92 à V7.96, rien de lancé), [REVUE_INTERFACE.md](REVUE_INTERFACE.md) (celle de l'interface et des corrections 3D, V7.81 à V7.89, corrigée), [REVUE_MARCHE_A.md](REVUE_MARCHE_A.md) (celle de la marche A de la 3D, corrigée), [REVUE_EXPERT_FINAL.md](REVUE_EXPERT_FINAL.md) (celle du chantier n° 5, corrigée), [REVUE_PROGRESSION_V7_61.md](REVUE_PROGRESSION_V7_61.md), [REVUE_PARCOURS_EXERCICES.md](REVUE_PARCOURS_EXERCICES.md), [REVUE_NIVEAUX.md](REVUE_NIVEAUX.md), [REVUE_ANNEXE_WIDGET_PROJETS.md](REVUE_ANNEXE_WIDGET_PROJETS.md), [REVUE_UMG.md](REVUE_UMG.md) et [REVUE_V7.md](REVUE_V7.md). Les plans ([PLAN_PARCOURS.md](PLAN_PARCOURS.md), [PLAN_COMPOSANTS.md](PLAN_COMPOSANTS.md), [PLAN_V3.md](PLAN_V3.md), [PLAN_V2.md](PLAN_V2.md), [PLAN_V1.md](PLAN_V1.md)) sont terminés.
 
-## Reprise rapide (2026-12-02, après la V8.6)
+## Reprise rapide (2026-12-02, corrections de la revue de la marche C)
 
 **Reprise par un autre agent : lire d'abord la section « Reprise par un autre agent » de [BACKLOG.md](BACKLOG.md)** (état exact après la dernière version, ce qui attend Tristan, ce qui reste à vérifier dans UE, piège du déploiement). Les puces ci-dessous sont l'historique des journées, la plus récente en haut.
 
 ### Où on en est
 
+- **2 décembre, 14 h 05 : corrections de la revue de la marche C lancées** (« ok pour tes recos, tu peux passer aux corrections ») : **V8.7 faite** (lot 1 : Add Movement Input hors du pion, Control Rotation entre 0 et 360). Suivent la V8.8 (lot 2) et la V8.9 (lot 3, « La tourelle »).
 - **2 décembre, 11 h 49 : revue de la marche C faite** ([REVUE_MARCHE_C.md](REVUE_MARCHE_C.md), V8.0 à V8.6), à la demande de Tristan (« passe a la revue »), avant ses essais. Huit constats en trois lots proposés (V8.7 : Add Movement Input hors du pion ignoré, Control Rotation entre 0 et 360 comme UE ; V8.8 : textes, « exactement ce graphe », mouvement de l'appli en ambre, vitesse du regard, écarts au BACKLOG ; V8.9 : une étape sans aide après le chapitre) et quatre questions. **Rien n'est lancé** : attendre ses réponses et son feu vert.
 - **2 décembre, 11 h 17 : pause demandée par Tristan** (« met a jour le backlog on arete ici ») : **rien n'est en cours**, tout est poussé et déployé (8.6.0, page de test à jour). À la reprise : voir BACKLOG.md, « Reprise par un autre agent » (ses essais, puis la revue de la marche C, puis UI-7).
 - **2 décembre, 10 h 22 : les trois ajouts acceptés par Tristan (« ok pour tes recos d'ajout, tu peux lancer la suite ») et 3D-10 lancés.** Il a aussi confirmé ses essais de l'accueil (« ok pour accueil »). **V8.5 faite** : Floating Pawn Movement, Set Control Rotation, le Spring Arm et la Camera dessinés dans les vues de l'éditeur (voir sa section). **V8.6 faite** : 3D-10, les quatre étapes de la marche C, chapitre « Le personnage et la caméra » de l'Avancé (voir sa section) ; 162 étapes. **La marche C est terminée** (sauf sa revue). Prochaine étape : ses essais, puis la revue de la marche C (V8.0 à V8.6), sur son feu vert, puis UI-7 (finitions).
@@ -1877,3 +1878,14 @@ Lancée par Tristan le 2 déc. à 10 h 22 avec les ajouts de la V8.5 (« tu peux
 - Pas fait, noté au BACKLOG : + Add qui attache le nouveau composant au composant sélectionné, comme UE (l'appli l'attache toujours à la racine ; la leçon passe par Attacher à… et le dit).
 
 Version 8.6.0.
+
+## V8.7 (2026-12-02) : revue de la marche C, lot 1 (M1, R1)
+
+Tristan a pris toutes les recommandations de la revue ([REVUE_MARCHE_C.md](REVUE_MARCHE_C.md)) et lancé les corrections à 14 h 05 (« ok pour tes recos, tu peux passer aux corrections »).
+
+- **M1, qui déplace le pion** (`Simulation.adoptPawnClass`, `movementClasses`) : le pion est déplacé par le graphe dès qu'un Add Movement Input existe dans la lignée de sa classe, dans les classes de ses Actor Components ou dans la classe du Player Controller (Target : Get Controlled Pawn). Quand l'appli déplace le pion, une demande venue d'ailleurs (un autre acteur) est jetée à chaque image, comme le `ConsumeInputVector` d'UE : elle ne s'empile plus.
+- **R1, la Control Rotation d'UE** (`core/runtime/controlRotation.ts`) : Add Controller Yaw / Pitch Input s'ajoutent à `rotationInput` ; la Control Rotation les prend une fois par image, juste après les entrées (`updateRotation`, comme `APlayerController::UpdateRotation`), puis le Pitch est borné à ±89,9° (`clampAngle`) et chaque axe ramené entre 0 et 360 (`clampAxis`). Possess et le lancement la remettent à la rotation du pion, ramenée de même. Get Actor Rotation rend désormais son Yaw entre -180 et 180 (`normalizeAxis`), comme UE ; la vue d'une Camera (`pawnView`) aussi. Set Control Rotation reste tel quel jusqu'à l'image suivante, comme UE.
+- Contrôles de « La caméra à l'épaule » : lus entre -180 et 180 ; les messages affichent la valeur d'UE (0 à 360). Glossaire « Caméra et Control Rotation » : le piège des deux intervalles. Descriptions d'Add Movement Input (même image, où le nœud compte), Add Controller Yaw / Pitch Input, Get Control Rotation, Set Control Rotation (Possess remet déjà la rotation).
+- Tests : `tests/pawnControl.test.ts` (Add Movement Input dans le Player Controller, dans un Actor Component, depuis un autre acteur ; Yaw 270 après des quarts de tour à gauche ; la rotation prise après les entrées ; Get Actor Rotation à -90), deux tests remis aux valeurs d'UE (Pitch 342,5 et 340).
+
+Version 8.7.0.

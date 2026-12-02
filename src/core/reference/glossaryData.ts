@@ -701,7 +701,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     names: ['Spring Arm', 'Camera', 'Control Rotation', 'Add Controller Yaw Input', 'Add Controller Pitch Input', 'Use Pawn Control Rotation', 'Get Control Rotation', 'Set Control Rotation'],
     what: 'La vue de Play est la Camera du pion possédé. Attachée à un Spring Arm, elle reste à Target Arm Length derrière lui, rapprochée quand un mur se met entre eux. Le Player Controller a sa propre rotation, la Control Rotation : là où le joueur regarde. Add Controller Yaw Input et Add Controller Pitch Input la tournent ; un Spring Arm à Use Pawn Control Rotation la suit.',
     when: 'Pour une caméra qu’on tourne autour du personnage (troisième personne), ou une Camera sans bras à Use Pawn Control Rotation pour la première personne.',
-    trap: 'Oublier Use Pawn Control Rotation sur le Spring Arm : la Control Rotation tourne, la vue non. Ou tourner le pion lui-même pour tourner la vue.',
+    trap: 'Oublier Use Pawn Control Rotation sur le Spring Arm : la Control Rotation tourne, la vue non. Ou tourner le pion lui-même pour tourner la vue. Et comparer des chiffres : Get Control Rotation rend chaque axe entre 0 et 360 (regarder 10° vers le bas donne Pitch 350, un quart de tour à gauche Yaw 270), Get Actor Rotation entre -180 et 180.',
     pattern: 'IA_Regarder (Triggered) → Add Controller Yaw Input (X) → Add Controller Pitch Input (Y)',
   },
   {

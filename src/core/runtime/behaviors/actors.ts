@@ -1,4 +1,5 @@
 /** Actor functions: destroy and spawn, find by class, location and rotation. */
+import { normalizeAxis } from '../controlRotation';
 import { spawnPins } from '../../model/project';
 import { rootComponent, scaleOf, writeScale } from '../../model/scale';
 import { copyValue, toVec } from '../values';
@@ -154,7 +155,8 @@ export const actorBehaviors: Record<string, Behavior> = {
   'actor.getRotation': {
     pure: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      return { result: { x: 0, y: 0, z: a ? a.yaw : 0 } };
+      // UE's actor rotation comes from a quaternion: each axis between -180 and 180 (V8.7; Get Control Rotation: 0 to 360).
+      return { result: { x: 0, y: 0, z: a ? normalizeAxis(a.yaw) : 0 } };
     },
   },
 

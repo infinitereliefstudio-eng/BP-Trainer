@@ -48,7 +48,7 @@ export const possessionNodes: NodeDefinition[] = [
     category: 'Pawn',
     kind: 'function',
     description:
-      'Remplace la Control Rotation du Controller par New Rotation : là où regarde la caméra d’un Spring Arm à Use Pawn Control Rotation, et le Yaw que prend un pion à Use Controller Rotation Yaw. Sert à remettre la vue droite (Pitch 0) ou à tourner le joueur d’un coup, par exemple après un Possess.',
+      'Remplace la Control Rotation du Controller par New Rotation : là où regarde la caméra d’un Spring Arm à Use Pawn Control Rotation, et le Yaw que prend un pion à Use Controller Rotation Yaw. Sert à remettre la vue droite (Pitch 0) ou à tourner le joueur d’un coup. Possess, lui, la remet déjà à la rotation du nouveau pion : pour garder la direction où l’on regardait, lis Get Control Rotation avant le Possess et rends-la après. Comme dans UE, elle est ramenée entre 0 et 360 à l’image suivante.',
     keywords: ['set control rotation', 'control rotation', 'rotation', 'camera', 'vue', 'regard', 'controller', 'tourner'],
     pins: (_n, ctx) => [execIn(), controllerTarget(ctx), dataIn('rot', 'New Rotation', T.rotator), execOut()],
   },

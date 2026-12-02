@@ -542,6 +542,7 @@ Dans tous les cas : demander l'autorisation après une première leçon réussie
 
 ## Déjà fait, noté ici auparavant
 
+- V8.7 (2 décembre 2026), revue de la marche C, lot 1 : Add Movement Input compté aussi dans les Actor Components du pion et dans le Player Controller (M1) ; Control Rotation entre 0 et 360 et prise après les entrées, Get Actor Rotation entre -180 et 180 (R1).
 - V8.6 (2 décembre 2026), 3D-10 : Avancer par le graphe, La caméra à l'épaule, Marcher où l'on regarde, Le drone (chapitre « Le personnage et la caméra » de l'Avancé) ; fiche de mémo, glossaire, révision ; scénarios `drag`. 162 étapes. **Marche C de la 3D terminée** (reste sa revue).
 - V8.5 (2 décembre 2026), marche C : Floating Pawn Movement (un Pawn qui vole par son graphe), Set Control Rotation, le Spring Arm et la Camera dessinés dans les vues de l'éditeur ; format 23.
 - V7.95 (28 novembre 2026), 3D-5, le Character : classe parente Character, Character Movement (gravité, marche, saut, chute, base de mouvement), Jump, Stop Jumping, Launch Character, Is Falling, Max Walk Speed, Event On Landed, On Jumped ; le Floor à bords et supprimable, World Settings › Kill Z ; format 20, règles 10.

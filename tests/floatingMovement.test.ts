@@ -214,7 +214,8 @@ describe('Set Control Rotation (V8.5)', () => {
     });
     run(s, 0.1);
     expect(s.controlRotation.yaw).toBe(90);
-    expect(s.controlRotation.pitch).toBe(-20);
+    // The camera manager brings it back between 0 and 360 at the next frame (V8.7): 20° down is Pitch 340, as in UE.
+    expect(s.controlRotation.pitch).toBeCloseTo(340, 6);
     expect(s.player.yaw).toBe(90);
   });
 });

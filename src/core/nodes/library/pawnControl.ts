@@ -20,7 +20,7 @@ export const pawnControlNodes: NodeDefinition[] = [
     category: CAT,
     kind: 'function',
     description:
-      'Demande au pion d’avancer dans la direction World Direction, multipliée par Scale Value (l’Action Value du joystick). Son composant de mouvement s’en sert à sa prochaine image : le Character Movement d’un Character marche, le Floating Pawn Movement d’un Pawn vole (Z compris) ; un Pawn sans composant de mouvement reste sur place. Dès que le graphe du pion du joueur appelle ce nœud, l’appli ne le déplace plus d’elle-même, comme dans UE.',
+      'Demande au pion d’avancer dans la direction World Direction, multipliée par Scale Value (l’Action Value du joystick). Son composant de mouvement s’en sert dans la même image, après les entrées : le Character Movement d’un Character marche, le Floating Pawn Movement d’un Pawn vole (Z compris) ; un Pawn sans composant de mouvement reste sur place. Dès qu’un graphe du pion du joueur, d’un de ses Actor Components ou du Player Controller appelle ce nœud, l’appli ne le déplace plus d’elle-même, comme dans UE.',
     keywords: ['add movement input', 'mouvement', 'deplacer', 'avancer', 'move', 'joystick'],
     pins: (_n, ctx) => [
       execIn(),
@@ -37,7 +37,7 @@ export const pawnControlNodes: NodeDefinition[] = [
     category: CAT,
     kind: 'function',
     description:
-      'Tourne la Control Rotation du Player Controller à droite (Val positif) ou à gauche : c’est ce que fait IA_Look avec le X du glisser. La caméra et le pion (Use Controller Rotation Yaw) suivent cette rotation.',
+      'Tourne la Control Rotation du Player Controller à droite (Val positif) ou à gauche : c’est ce que fait IA_Look avec le X du glisser. Elle tourne une fois par image, après les entrées. La caméra et le pion (Use Controller Rotation Yaw) suivent cette rotation.',
     keywords: ['add controller yaw input', 'yaw', 'tourner', 'regarder', 'look', 'camera'],
     pins: (_n, ctx) => [execIn(), pawnTarget(ctx), dataIn('val', 'Val', T.float, { default: 0 }), execOut()],
   },
@@ -47,7 +47,7 @@ export const pawnControlNodes: NodeDefinition[] = [
     category: CAT,
     kind: 'function',
     description:
-      'Lève ou baisse la Control Rotation du Player Controller : IA_Look avec le Y du glisser. Le Pitch reste entre -89,9° et 89,9°, comme dans UE.',
+      'Lève ou baisse la Control Rotation du Player Controller : IA_Look avec le Y du glisser. Le Pitch reste entre -89,9° et 89,9° ; comme dans UE, Get Control Rotation le rend entre 0 et 360 (10° vers le bas : 350).',
     keywords: ['add controller pitch input', 'pitch', 'lever', 'baisser', 'regarder', 'look', 'camera'],
     pins: (_n, ctx) => [execIn(), pawnTarget(ctx), dataIn('val', 'Val', T.float, { default: 0 }), execOut()],
   },
@@ -57,7 +57,7 @@ export const pawnControlNodes: NodeDefinition[] = [
     category: CAT,
     kind: 'pure',
     description:
-      'La rotation de son Player Controller : là où le joueur regarde (la caméra), pas là où le pion est tourné. Avec Get Forward Vector et Get Right Vector, elle donne l’avant et la droite pour Add Movement Input.',
+      'La rotation de son Player Controller : là où le joueur regarde (la caméra), pas là où le pion est tourné. Comme dans UE, chaque axe est entre 0 et 360 (un quart de tour à gauche : Yaw 270), alors que Get Actor Rotation va de -180 à 180. Avec Get Forward Vector et Get Right Vector, elle donne l’avant et la droite pour Add Movement Input.',
     keywords: ['get control rotation', 'controle', 'rotation', 'camera', 'regard'],
     pins: (_n, ctx) => [pawnTarget(ctx), dataOut('result', 'Return Value', T.rotator)],
   },

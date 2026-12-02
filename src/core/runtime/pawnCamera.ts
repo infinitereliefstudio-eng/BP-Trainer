@@ -7,6 +7,7 @@
  *
  * Pure, no DOM, no three.js: tested in tests/pawnCamera.test.ts; drawn by editor/world3d/World3DCanvas.tsx.
  */
+import { normalizeAxis } from './controlRotation';
 import { CHANNEL_CAMERA, lineTrace } from './trace';
 import { socketOffset } from '../model/springArm';
 import { componentTransform, type ActorRT, type ComponentRT, type Transform2D } from './world';
@@ -47,7 +48,8 @@ export function pawnView(w: CameraWorld): PawnView | undefined {
   if (p.destroyed || w.possessed === false) return undefined;
   const cam = p.components.find((c) => c.kind === 'Camera');
   if (!cam) return undefined;
-  const control = w.controlRotation;
+  // The view's world rotation, as a component's in UE: -180 to 180 (the Control Rotation is 0 to 360, V8.7).
+  const control = { yaw: normalizeAxis(w.controlRotation.yaw), pitch: normalizeAxis(w.controlRotation.pitch) };
   const arm = cam.parent ? p.components.find((c) => c.id === cam.parent && c.kind === 'SpringArm') : undefined;
   const fov = cam.props.fieldOfView ?? 90;
   const camRot = (own: { yaw: number; pitch: number }) => (cam.props.usePawnControlRotation ? { yaw: control.yaw, pitch: control.pitch } : own);

@@ -17,6 +17,7 @@ import { inheritedView } from '../../model/inheritance';
 import type { Project } from '../../model/project';
 import { setInputValueType, setMapping } from '../../operations/inputOps';
 import { setPlayerClass } from '../../operations/projectOps';
+import { normalizeAxis } from '../../runtime/controlRotation';
 import { pawnView } from '../../runtime/pawnCamera';
 import { T } from '../../types/pins';
 import { type ClassBuilder, edit, ProjectBuilder } from '../builder';
@@ -370,11 +371,12 @@ export const lessonShoulder: Lesson = {
       label: 'Glisser vers la droite tourne la Control Rotation d’un quart de tour',
       at: 'tourne',
       test: (cx) => {
-        const r = cx.sim.controlRotation;
+        // Between 0 and 360, as UE's Get Control Rotation (V8.7): read here from -180 to 180.
+        const r = { yaw: normalizeAxis(cx.sim.controlRotation.yaw), pitch: normalizeAxis(cx.sim.controlRotation.pitch) };
         if (Math.abs(r.yaw - 90) < 3) return true;
         if (Math.abs(r.pitch) > 20) return 'Glisser vers la droite a levé ou baissé la vue : le X va vers Add Controller Yaw Input, le Y vers Add Controller Pitch Input.';
         if (Math.abs(r.yaw + 90) < 3) return 'La vue tourne à gauche quand le doigt va à droite : Val = X, sans le changer de signe.';
-        return `La Control Rotation n’a pas tourné (Yaw = ${round(r.yaw)}°) : ${LOOK} (Triggered) → Add Controller Yaw Input, Val = le X de l’Action Value.`;
+        return `La Control Rotation n’a pas tourné (Yaw = ${round(cx.sim.controlRotation.yaw)}°) : ${LOOK} (Triggered) → Add Controller Yaw Input, Val = le X de l’Action Value.`;
       },
     },
     {
@@ -395,14 +397,15 @@ export const lessonShoulder: Lesson = {
       label: 'Glisser vers le haut fait regarder vers le haut',
       at: 'haut',
       test: (cx) => {
-        const pitch = cx.sim.controlRotation.pitch;
+        // 0 to 360 in UE (V8.7): 340 is 20° down. Read here from -180 to 180.
+        const pitch = normalizeAxis(cx.sim.controlRotation.pitch);
         const view = pawnView(cx.sim);
         // The pawn turns with the Control Rotation's Yaw (Use Controller Rotation Yaw), so an arm without Use Pawn
         // Control Rotation follows the Yaw anyway: only looking up tells.
         if (pitch > 20 && view && view.pitch > 20) return true;
         if (pitch > 20) return 'La Control Rotation regarde vers le haut, mais pas la caméra : coche Use Pawn Control Rotation sur le Spring Arm (sinon il ne suit que le pion, qui ne lève jamais la tête).';
         if (pitch < -20) return 'Glisser vers le haut fait regarder vers le bas : Val = le Y de l’Action Value, tel quel (le Negate de la ligne de IMC_Joueur le retourne déjà).';
-        return `La vue ne s’est pas levée (Pitch = ${round(pitch)}°) : → Add Controller Pitch Input, Val = le Y de l’Action Value.`;
+        return `La vue ne s’est pas levée (Pitch = ${round(cx.sim.controlRotation.pitch)}°) : → Add Controller Pitch Input, Val = le Y de l’Action Value.`;
       },
     },
     noRuntimeErrors(),

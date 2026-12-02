@@ -6,8 +6,6 @@ const DEG = Math.PI / 180;
 /** UE's legacy input scales of the Player Controller (Input Yaw Scale 2,5, Input Pitch Scale -2,5). */
 export const INPUT_YAW_SCALE = 2.5;
 export const INPUT_PITCH_SCALE = -2.5;
-/** The Pitch limits of UE's camera manager (View Pitch Min / Max). */
-const PITCH_MAX = 89.9;
 
 /** UE's rotator, as the app keeps it: X Roll, Y Pitch, Z Yaw. */
 const rotator = (r: { pitch: number; yaw: number; roll: number }) => ({ x: r.roll, y: r.pitch, z: r.yaw });
@@ -16,7 +14,7 @@ export const pawnControlBehaviors: Record<string, Behavior> = {
   'pawn.addMovementInput': {
     exec: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      // Only a controlled pawn moves (UE: no controller, the input is dropped unless Force).
+      // Only a controlled pawn moves: one no controller has gets no movement from its movement component (UE).
       if (a && a === cx.world.controlledPawn()) {
         const d = toVec(cx.in('direction'));
         const k = cx.num('scale');
@@ -29,17 +27,15 @@ export const pawnControlBehaviors: Record<string, Behavior> = {
   'pawn.addControllerYawInput': {
     exec: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      if (a && a === cx.world.controlledPawn()) cx.world.controlRotation.yaw += cx.num('val') * INPUT_YAW_SCALE;
+      // Added to the controller's Rotation Input; the Control Rotation turns once per frame, after the input (V8.7).
+      if (a && a === cx.world.controlledPawn()) cx.world.rotationInput.yaw += cx.num('val') * INPUT_YAW_SCALE;
       return ['then'];
     },
   },
   'pawn.addControllerPitchInput': {
     exec: (cx) => {
       const a = cx.world.actor(cx.in('target'), 'Target');
-      if (a && a === cx.world.controlledPawn()) {
-        const r = cx.world.controlRotation;
-        r.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, r.pitch + cx.num('val') * INPUT_PITCH_SCALE));
-      }
+      if (a && a === cx.world.controlledPawn()) cx.world.rotationInput.pitch += cx.num('val') * INPUT_PITCH_SCALE;
       return ['then'];
     },
   },
